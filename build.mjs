@@ -25,7 +25,9 @@ const inline = {
       const portraits = Object.fromEntries(fs.existsSync(pdir) ? fs.readdirSync(pdir).filter((f) => /\.png$/i.test(f)).map((f) => [f.replace(/\.png$/i, ''), `data:image/png;base64,${fs.readFileSync(`${pdir}/${f}`).toString('base64')}`]) : []);
       const music = `<script>window.__MUSIC = ${JSON.stringify(tracks)}; window.__PORTRAITS = ${JSON.stringify(portraits)}; window.__WEB = ${web};</script>`;
       const html = fs.readFileSync('src/index.html', 'utf8')
-        .replace('<!--BUNDLE-->', () => `${music}\n<script>\n${js}\n</script>`);
+        .replace('<!--BUNDLE-->', () => `${music}\n<script>\n${js}\n</script>`)
+        // studio branding for the title screen: {{brand:name}} -> assets/brand/name.png as a data URL
+        .replace(/\{\{brand:(\w+)\}\}/g, (_, n) => `data:image/png;base64,${fs.readFileSync(`assets/brand/${n}.png`).toString('base64')}`);
       if (tracks.length) console.log(`[build] ${tracks.length} jukebox track(s) embedded`);
       fs.mkdirSync(OUT.split('/')[0], { recursive: true });
       fs.writeFileSync(OUT, html);

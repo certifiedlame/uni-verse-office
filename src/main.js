@@ -376,7 +376,7 @@ function collide(nx, nz) {
 function zoneAt(x, z) { for (let i = ZONES.length - 1; i >= 0; i--) { const q = ZONES[i]; if (x >= q.minX && x <= q.maxX && z >= q.minZ && z <= q.maxZ) return q.name; } return ''; }
 
 // ------------------------------------------------------------ game flow: title -> walk in -> play -> walk out -> close
-const title = document.getElementById('title');
+const title = document.getElementById('title'), clockEl = document.getElementById('clock');
 const fadeEl = document.getElementById('fade');
 const endEl = document.getElementById('endcard');
 let state = 'title', stateT = 0, doorFade = false;
@@ -786,6 +786,7 @@ function frame(nowMs) {
   placeShadow(skyFill, SKYFILL_DIR, sc, 14, FILL_MAP);
   dialog.update(dt, elapsed); sign.update(dt);
   document.getElementById('help').style.visibility = dialog.open || brawl.isOpen || state !== 'play' ? 'hidden' : 'visible';
+  clockEl.style.visibility = state === 'title' ? 'hidden' : 'visible';   // the title screen has its own studio clock
   if (state === 'title') { // slow drift over the canal behind the title card
     camera = persp;
     const a = elapsed * 0.08;

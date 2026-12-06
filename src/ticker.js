@@ -14,7 +14,7 @@ export function createTicker() {
   // the message strip: rendered once per message at matrix resolution, then scrolled through
   const strip = document.createElement('canvas'), sg = strip.getContext('2d', { willReadFrequently: true });
   let bits = null, stripW = 0, x = 0, acc = 0, lastCol = -1;
-  const api = { texture: tex, source: () => 'UNI_VERSE  *  LIJNBAANSGRACHT 297H  *  AMSTERDAM' };
+  const api = { texture: tex, source: () => 'UNI_VERSE  *  SENSORY S(T)IMULATION SINCE 2019 (B.C.)' };
 
   function next() {
     const text = '     ' + api.source() + '     *';
