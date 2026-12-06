@@ -305,7 +305,7 @@ export function buildWorld(scene, T) {
   // floors
   k.floorQuad(0.15, -25, 6.55, 24.7, floorConcrete, 0.001, 2);
   k.floorQuad(-6.2, -22, 6.05, 21.7, floorConcrete, 0.001, 2);
-  k.floorQuad(-5.7, -16.2, 5.0, 6.2, M('terrazzo'), 0.01, 1.5);   // the worn pink patch on the workfloor
+  k.floorQuad(-5.7, -18.8, 5.0, 6.2, M('terrazzo'), 0.01, 1.5);   // the worn pink patch on the workfloor
   k.floorQuad(-6.2, -0.75, 6.05, 0.45, M('terrazzo'), 0.01, 1.5);
   // inner skin of the front walls (plaster), part of the 'front' cut group
   const inner = (a, b, y0, h) => k.wall(a, -0.45, b - a, 0.15, h, plaster, 'front', { y0, tile: 2, collide: y0 < 1 });
