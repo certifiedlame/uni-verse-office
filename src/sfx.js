@@ -53,6 +53,7 @@ function jingle(t, intensity) {
 export function createSfx() {
   let leg = 0, idleJingleArmed = false, wasMoving = false;
   return {
+    unlock() { if (init() && ctx.state !== 'running') ctx.resume(); },
     toggleMute() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.9; },
     step(run) {
       if (muted || !init()) return;

@@ -79,49 +79,42 @@ const WANDER = [
 const MEET_A = { x: 1.6, z: -20.25, yaw: -PI / 2 }, MEET_B = { x: 6.0, z: -20.25, yaw: PI / 2 };
 
 // ------------------------------------------------------------ what people say
-const CHAT = ['Koffie?', 'Gezellig!', 'Did it render?', 'Lunch at 12:30?', 'Ja toch?', 'Lekker bezig!', 'Wait, show me that', 'Send me the file?',
-  'Is it Friday yet?', 'Borrel later?', 'Same, honestly.', 'Haha no way', 'Who broke the build?', 'Looks sick!', 'One more tweak...', 'Klopt.', 'Echt?', 'Nice nice nice'];
+const CHAT = ['Coffee?', 'Did it render?', 'Lunch at 12:30?', 'Right?', 'Nice work!', 'Wait, show me that', 'Send me the file?',
+  'Is it Friday yet?', 'Drinks later?', 'Same, honestly.', 'Haha no way', 'Who broke the build?', 'Looks sick!', 'One more tweak...', 'True.', 'Really?', 'Nice nice nice'];
 const DEBATE = ['Hot take:', 'No no, hear me out', "That's not true!", 'Okay but aesthetically?', 'Agree to disagree.', 'Source??', 'Wrong. Next.', 'Fair point...', 'Hmm. Debatable.', 'Literally no.', 'Name ONE example.'];
 const CALL = ['Yes... yes...', 'Love that.', "Let's circle back.", "You're on mute!", 'Super, super nice.', "We'll send the deck.", 'Can you see my screen?', 'Totally, totally.'];
 const DAP = ['Ayyy!', 'Dommm!', 'My guy!'];
 const CLEANING = ['Who left this mug?', 'Lunch at 12:30!', 'Mind the wet floor!', 'Soup of the day: surprise', 'Squeaky clean.'];
 const YOGA_LINES = ['Breathe in...', '...and out.', 'Hold it...', 'Namaste.'];
 const SMASH_LINES = ['I dont remember this one', 'As IF dude', 'This is actually my worst guy', 'oh fuck this'];   // (Owen, verbatim)
-const GENERIC = ['Hey Dom!', 'Busy busy. Talk at lunch?', 'Did you see the latest render?', 'Koffie straks?', "Can't talk, deadline.", 'Gezellig dat je er bent!', 'Wanna see something cool? ...later.'];
+const GENERIC = ["Hey, what's up?"];   // anyone without their own script
 
 // ------------------------------------------------------------ the crew
 // m: 1 = he, 0 = she, null = not specified (Luka)
 const S = (skin) => skin;
 const CREW = [
   { id: 'daan', name: 'Daan', m: 1, role: 'boss', look: { skin: S('#e3b08c'), hair: '#4a3626', hairStyle: 'slick', jacket: 0x23314f, shirt: 0xf2f2f0, pants: 0x2a2c33, shoes: 0x5a3a24 },
-    lines: ['Ayy Dom! My guy.', 'Quick call later? Super quick one.', "Gotta run at two - client thing. Back at five. Probably."] },
-  { id: 'perre', name: 'Perre', m: 1, role: 'perre', look: { skin: S('#d9a47e'), hair: '#2a1d15', hairStyle: 'slick', jacket: 0xb8875a, shirt: 0x111111, pants: 0xe6dcc6, shoes: 0xf4f4f4, glasses: 'shades' },
-    lines: ['Okay, hot take incoming...', 'Love the fit today, Dom.', "Can't stay long - in at twelve, gone at four."] },
+    lines: ["Ayyy! What's up, my guy?"] },
+  { id: 'perre', name: 'Perre', m: 1, role: 'perre', look: { skin: S('#d9a47e'), hair: '#2a1d15', hairStyle: 'slick', jacket: 0xb8875a, shirt: 0x111111, pants: 0xe6dcc6, shoes: 0xf4f4f4, glasses: 'shades' } },
   { id: 'bente', name: 'Bente', m: 0, look: { skin: S('#f0c4a4'), hair: '#c9a066', hairStyle: 'long', shirt: 0xc75b5b, pants: 0x2f3a55, slim: true } },
   { id: 'samira', name: 'Samira', m: 0, look: { skin: S('#b9825e'), hair: '#1c1412', hairStyle: 'bun', shirt: 0xe3c27a, pants: 0x22252b, slim: true } },
   { id: 'jip', name: 'Jip', m: 0, look: { skin: S('#eebc98'), hair: '#6b3f26', hairStyle: 'bob', shirt: 0x6c8f6a, pants: 0x2a2a2e, glasses: true, slim: true } },
-  { id: 'yana', name: 'Yana', m: 0, role: 'yana', look: { skin: S('#f2cdb2'), hair: '#ece4d4', hairStyle: 'long', hat: { type: 'bucket', color: 0x141414 }, shirt: 0x151515, accent: 0x9dff3a, pants: 0x6b6f72, shoes: 0x111111, slim: true },
-    lines: ['Pryvit, Dom!', 'I brought my own laptop. The office PC is... not my vibe.', 'Party this weekend. You coming?'] },
-  { id: 'rein', name: 'Rein', m: 1, look: { skin: S('#eab896'), hair: '#8a6a45', shirt: 0x3b5b7a, pants: 0x30333a, beard: '#7a5a3a' },
-    lines: ['Have you met Frietje? My windhond.', "Don't take it personally - she runs away from everyone.", 'Except when she is in her bed. Then she is the queen.'] },
-  { id: 'tom', name: 'Tom', m: 1, look: { skin: S('#e8b48f'), hair: '#2a221c', hairStyle: 'buzz', shirt: 0x9a9a9a, pants: 0x1e2a3a } },
+  { id: 'yana', name: 'Yana', m: 0, role: 'yana', look: { skin: S('#f0c8a8'), hair: '#4a3020', hairStyle: 'bun', shirt: 0x151515, accent: 0x9dff3a, pants: 0x6b6f72, shoes: 0x111111, slim: true } },
+  { id: 'rein', name: 'Rein', m: 1, look: { skin: S('#eab896'), hair: '#8a6a45', shirt: 0x3b5b7a, pants: 0x30333a, beard: '#7a5a3a' } },
+  { id: 'tom', name: 'Tom', m: 1, look: { skin: S('#c98a5e'), hair: '#3a2418', hat: { type: 'cap', color: 0x7a5a3c }, glasses: 'shades', beard: '#5a3420', shirt: 0xf2f0ea, pants: 0x2a2f38 } },
   { id: 'rob', name: 'Rob', m: 1, look: { skin: S('#dfa985'), hair: '#5a4030', hairStyle: 'curly', shirt: 0x2e5e4e, pants: 0x2b2b30, glasses: true } },
   { id: 'sjoerd', name: 'Sjoerd', m: 1, look: { skin: S('#f0c09c'), hair: '#c49a5a', shirt: 0xf0eee8, pants: 0x34404e, beard: '#b08850' } },
   { id: 'erifili', name: 'Erifili', m: 0, look: { skin: S('#d8a27c'), hair: '#20150f', hairStyle: 'long', shirt: 0x7a4a8a, pants: 0x1f1f24, slim: true } },
-  { id: 'sem', name: 'Sem', m: 1, role: 'drifter', look: { skin: S('#e6b18c'), hair: '#3a2818', hat: { type: 'beanie', color: 0xd46a2a }, shirt: 0x3a3a3a, pants: 0x2f3d2f },
-    lines: ['Just popping in!', "Don't mind me.", 'Is this desk still free?'] },
-  { id: 'geri', name: 'Geri', m: 1, look: { skin: S('#e2ad86'), hair: '#1d1a18', hairStyle: 'slick', shirt: 0x8a2a2a, pants: 0x222226, beard: '#1d1a18' } },
+  { id: 'sem', name: 'Sem', m: 1, role: 'drifter', look: { skin: S('#e6b18c'), hair: '#3a2818', hat: { type: 'beanie', color: 0xd46a2a }, shirt: 0x3a3a3a, pants: 0x2f3d2f } },
+  { id: 'geri', name: 'Geri', m: 1, look: { skin: S('#e6bfa2'), hair: '#2e1d16', hairStyle: 'long', shirt: 0x6e7c8c, pants: 0x2a2c33, beard: '#3a2a1c' } },
   { id: 'joep', name: 'Joep', m: 1, look: { skin: S('#f0c4a0'), hair: '#a07a4a', shirt: 0x4a7ab5, pants: 0x2a2d35, glasses: true } },
   { id: 'aurelion', name: 'Aurelion', m: 1, look: { skin: S('#a8724e'), hair: '#141010', hairStyle: 'bun', shirt: 0x222226, pants: 0x3a3a40 } },
   { id: 'quirine', name: 'Quirine', m: 0, look: { skin: S('#f3c9a8'), hair: '#d8b070', hairStyle: 'ponytail', shirt: 0xf0d0d8, pants: 0x3a4a6a, slim: true } },
   { id: 'denise', name: 'Denise', m: 0, look: { skin: S('#e9b796'), hair: '#3a2418', hairStyle: 'bob', shirt: 0x3a6e8a, pants: 0x26262b, glasses: true, slim: true } },
-  { id: 'liselot', name: 'Liselot', m: 0, role: 'yoga', look: { skin: S('#efc3a0'), hair: '#b8864e', hairStyle: 'bun', shirt: 0x9cb59a, pants: 0x1c1c1e, shoes: 0xd0d0d0, slim: true },
-    lines: ['Breathe in... and out.', 'Yoga again next week. Bring a mat!', 'Namaste, Dom.'] },
+  { id: 'liselot', name: 'Liselot', m: 0, role: 'yoga', look: { skin: S('#efc3a0'), hair: '#b8864e', hairStyle: 'bun', shirt: 0x9cb59a, pants: 0x1c1c1e, shoes: 0xd0d0d0, slim: true } },
   { id: 'enzo', name: 'Enzo', m: 1, look: { skin: S('#c99068'), hair: '#241a14', hairStyle: 'curly', shirt: 0xe07a3a, pants: 0x2a2a30 } },
-  { id: 'owen', name: 'Owen', m: 1, role: 'owen', look: { skin: S('#ecb994'), hair: '#5a3e2a', shirt: 0x2d3540, pants: 0x22252a, shoes: 0xeeeeee },
-    lines: ["Hm? I'm in the zone.", 'Unless... you want to throw down?', '(strike a pose at him and find out)'] },
-  { id: 'kiara', name: 'Kiara', m: 0, role: 'chef', look: { skin: S('#c48a62'), hair: '#2a1a12', hairStyle: 'ponytail', hat: { type: 'chef', color: 0xf8f8f8 }, shirt: 0xf4f4f0, apron: 0x2a2a2a, pants: 0x2a2a2a, shoes: 0x1a1a1a },
-    lines: ['Hands off the island, I just cleaned it!', "Lunch is at 12:30. Don't be late.", 'Who keeps leaving mugs everywhere?!'] },
+  { id: 'owen', name: 'Owen', m: 1, role: 'owen', look: { skin: S('#ecb994'), hair: '#5a3e2a', shirt: 0x2d3540, pants: 0x22252a, shoes: 0xeeeeee } },
+  { id: 'kiara', name: 'Kiara', m: 0, role: 'chef', look: { skin: S('#c48a62'), hair: '#2a1a12', hairStyle: 'ponytail', hat: { type: 'chef', color: 0xf8f8f8 }, shirt: 0xf4f4f0, apron: 0x2a2a2a, pants: 0x2a2a2a, shoes: 0x1a1a1a } },
   { id: 'kris', name: 'Kris', m: 1, look: { skin: S('#f1c6a2'), hair: '#e0c080', shirt: 0x5a5ab0, pants: 0x2b2b33 } },
   { id: 'joe', name: 'Joe', m: 1, look: { skin: S('#7a4e34'), hair: '#2a2a2a', hairStyle: 'afro', shirt: 0xf2f2f2, pants: 0x2a3040 } },
   { id: 'luka', name: 'Luka', m: null, look: { skin: S('#e4b08a'), hair: '#3a2a20', hairStyle: 'curly', shirt: 0x6a7a5a, pants: 0x2d2d32 } },
@@ -255,7 +248,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     const atHome = n.at === n.home;
     if (role === 'chef') {
       const spot = pick(CLEAN.filter((c) => c !== n.at));
-      if (Math.random() < 0.18) { n.plan.push(goTo(n, COFFEE), stay(COFFEE, rnd(5, 9), { arms: 'none', start: () => say(n, pick(['Koffie, anyone?', 'Break time.', 'Mmm.'])) })); return; }
+      if (Math.random() < 0.18) { n.plan.push(goTo(n, COFFEE), stay(COFFEE, rnd(5, 9), { arms: 'none', start: () => say(n, pick(['Coffee, anyone?', 'Break time.', 'Mmm.'])) })); return; }
       n.plan.push(goTo(n, spot), stay(spot, rnd(7, 15), { arms: 'wipe', tick: (dt) => { if (Math.random() < dt * 0.06) say(n, pick(CLEANING)); } }));
       return;
     }
@@ -264,7 +257,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       if (h < 9.5) {
         if (!atHome) { n.plan.push(goTo(n, YOGA)); return; }
         n.plan.push(stay(YOGA, rnd(6, 10), { arms: Math.random() < 0.6 ? 'yoga' : 'none', start: () => say(n, pick(YOGA_LINES)) }));
-      } else n.plan.push(goTo(n, COFFEE), stay(COFFEE, rnd(20, 40), { arms: 'talk', tick: (dt) => { if (Math.random() < dt * 0.15) say(n, pick(['Koffie is life.', 'Same time next week!', 'Gezellig!', 'Namaste!'])); } }));
+      } else n.plan.push(goTo(n, COFFEE), stay(COFFEE, rnd(20, 40), { arms: 'talk', tick: (dt) => { if (Math.random() < dt * 0.15) say(n, pick(['Coffee is life.', 'Same time next week!', 'So cozy!', 'Namaste!'])); } }));
       return;
     }
     if (!atHome) { n.plan.push(goTo(n, n.home), stay(n.home, rnd(20, 60), { arms: 'type', work: role !== 'yana' })); return; }
@@ -288,7 +281,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       const t = present().filter((m) => m !== n && seated(m) && !m.busy && m.home.via && Math.hypot(m.x - n.x, m.z - n.z) < 14);
       if (t.length) { chatWith(n, pick(t), CHAT, rnd(7, 14)); return; }
     }
-    if (r < 0.4) { n.plan.push(goTo(n, COFFEE), stay(COFFEE, rnd(5, 10), { start: () => say(n, pick(['Koffie!', 'Need. Coffee.', 'Another one...', 'Is there oat milk?'])) })); return; }
+    if (r < 0.4) { n.plan.push(goTo(n, COFFEE), stay(COFFEE, rnd(5, 10), { start: () => say(n, pick(['Coffee!', 'Need. Coffee.', 'Another one...', 'Is there oat milk?'])) })); return; }
     if (r < 0.5) { const w = pick(WANDER); n.plan.push(goTo(n, w, { speed: role === 'perre' ? 1.5 : undefined }), stay(w, rnd(4, 9))); return; }
     n.plan.push(stay(n.home, rnd(25, 80) * (role === 'perre' ? 0.4 : 1), { arms: 'type', work: role !== 'yana' }));
   }
@@ -311,8 +304,8 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
   }
 
   // --- Frietje, Rein's windhond. Very anxious: she always slinks away from you - unless she's in her bed.
-  const BED = { x: -1.4, z: -6.25 }, BED_VIA = [-1.6, -4.55];
-  const dogAv = buildDog();
+  const BED = { x: -0.8, z: -8.6 }, BED_VIA = [-1.5, -8.6];
+  const dogAv = buildDog({ coat: 0xe2dfd6, white: 0xf6f4ee, patch: 0x9a948a });   // white with grey ticking (see her portrait)
   dogAv.root.visible = false; scene.add(dogAv.root);
   const dog = { av: dogAv, x: BED.x, z: BED.z, yaw: 0.8, yawT: 0.8, speed: 0, here: false, state: 'bed', path: [], goSpeed: 1, t: 0, calm: 0, rethink: 0, inBed: false, repath: 0 };
   const inRooms = (x, z) => (x > -6.0 && x < -0.35 && z > -21.8 && z < -0.75) || (x > 0.35 && x < 6.5 && z > -19.3 && z < -0.75);
@@ -504,12 +497,6 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       smash.t += dt; smash.cool -= dt;
       if (smash.phase === 'waiting' && smash.t > 40) endSmash('Scared? Thought so.');
       if (smash.phase === 'playing') {
-        if (smash.t > smash.next) {
-          const line = pick(SMASH_LINES); say(owen, line, 2.6);
-          if (line === 'oh fuck this') { owen.armsO = 'facepalm'; owen.armsOT = 1.3; }
-          smash.next = smash.t + rnd(4.5, 8);
-        }
-        if (smash.t > 55) endSmash(pick(['GG. Rematch tomorrow.', 'Okay that one was lag.', 'Best of five?']));
       }
       if (world.smashTV) {
         const tv = world.smashTV, on = smash.phase === 'waiting' || smash.phase === 'playing';
@@ -533,10 +520,12 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     trySit(P) {
       if (smash.phase !== 'waiting' || Math.hypot(P.x - SOFA_DOM.x, P.z - SOFA_DOM.z) > 1.7) return null;
       smash.phase = 'playing'; smash.t = 0; smash.next = 2;
-      say(owen, 'Pick your fighter.', 2.2);
-      return SOFA_DOM;
+        return SOFA_DOM;
     },
-    domStood() { if (smash.phase === 'playing') endSmash('Rage quit?? Wow.'); },
+    domStood(line = 'Rage quit?? Wow.') { if (smash.phase === 'playing') endSmash(line); },
+    owenSay(line) { say(owen, line, 2.6); if (line === 'oh fuck this') { owen.armsO = 'facepalm'; owen.armsOT = 1.3; } },
+    // Dominic is talking to someone: they stop what they're doing, turn to him and stay until the chat is over
+    endTalk() { for (const n of npcs) n.talking = false; },
     get smashOn() { return smash.phase === 'playing'; },
     // the crew member Dom is facing (for the A button)
     nearest(P) {
@@ -553,7 +542,12 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       return best;
     },
     talk(n) {
-      n.faceT = 3;
+      n.talking = true;
+      if (!(n.step && n.step.hold)) {
+        const sit = n.av.pose === 'sit';
+        interrupt(n, { hold: true, wait: 1.8, at: sit ? n.at : null, pose: sit ? 'sit' : 'stand', arms: 'talk',
+          tick: () => { if (n.talking) { n.t = 0; n.faceT = 0.3; } } });
+      }
       const a = pick(GENERIC), lines = n.def.lines || [a, pick(GENERIC.filter((l) => l !== a))];
       return lines.map((l) => `${n.name.toUpperCase()}: ${l}`);
     },

@@ -379,6 +379,7 @@ export function buildWorld(scene, T) {
     k.cyl(tx + face * 0.05, 0, z1 - 0.3, 0.1, 0.09, 0.28, C(0xdcdcdc), 6);  // little bin
     const p = new THREE.PointLight(0xfff0d8, 1.2, 3.5, 1.5); p.position.set((x0 + x1) / 2, 2.6, (z0 + z1) / 2); k.add(p); k.lights.push(p);
     k.talk((x0 + x1) / 2, (z0 + z1) / 2, 1.1, 'wc' + id, ['A tiny toilet with a tiny sink', 'and an even tinier mirror.', 'Best acoustics in the building.']);
+    k.talk(sx, z0 + 0.45, 0.35, 'mirror', []);   // the mirror: Dominic checks himself out (main.js)
   };
   toilet(-8.2, -6.5, -7.1, -4.7, 'r', 'wcL');
   toilet(7.0, 8.7, -7.3, -4.9, 'l', 'wcR');
@@ -769,10 +770,10 @@ export function buildWorld(scene, T) {
     k.collide(-2.35, -21.225, 2.2, 1.5);
     // closets (white, built-in)
     const closet = (x0, z0, w, d) => {
-      k.box(x0, 0, z0, w, 2.2, d, M('whitePaint'), { collide: true, shadow: true, tile: 0.6 });
+      k.box(x0, 0, z0, w, 2.2, d, C(0x1d1d1f), { collide: true, shadow: true, tile: 0.6 });
       const front = w < d ? (x0 < -3 ? x0 + w + 0.005 : x0 - 0.005) : null;
-      for (let i = 1; i < 3; i++) k.box(front - 0.005, 0.05, z0 + (d * i) / 3 - 0.005, 0.01, 2.1, 0.01, C(0xc9c4ba));
-      k.talk(x0 + w / 2, z0 + d / 2, 0.9, 'closet', ['A big white closet.', 'Cables. Adapters. A drone. Three more cables.']);
+      for (let i = 1; i < 3; i++) k.box(front - 0.005, 0.05, z0 + (d * i) / 3 - 0.005, 0.01, 2.1, 0.01, C(0x3a3a3e));
+      k.talk(x0 + w / 2, z0 + d / 2, 0.9, 'closet', ['A big black closet.', 'Cables. Adapters. A drone. Three more cables.']);
     };
     closet(-6.2, -22.0, 0.62, 1.55);
     closet(-0.77, -16.05, 0.62, 1.55);
@@ -838,10 +839,10 @@ export function buildWorld(scene, T) {
       k.talk(-1.1, -18.1, 0.9, 'jukebox', ['The jukebox, hooked up to the studio iPad.', 'Somebody always has a playlist ready.']);
     } plant(-0.55, -1.15, 1.9);
     plant(-5.75, -10.4, 1.2, { type: 'bush' });
-    // Frietje's bed under the middle-front pod, between Rein and Tom (Frietje herself: see crew.js)
-    const bed = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.12, 4, 10), C(0x5a2e28)); bed.rotation.x = -Math.PI / 2; bed.position.set(-1.4, 0.1, -6.25); k.add(bed);
-    k.cyl(-1.4, 0, -6.25, 0.31, 0.31, 0.06, C(0x6e3a33), 10);
-    k.talk(-1.4, -6.25, 1.2, 'dogbed', ["Frietje's bed.", 'Hers. Nobody else\'s. Ever.']);
+    // Frietje's bed, out in the open behind Rein and Tom's desks (Frietje herself: see crew.js)
+    const bed = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.12, 4, 10), C(0x5a2e28)); bed.rotation.x = -Math.PI / 2; bed.position.set(-0.8, 0.1, -8.6); k.add(bed);
+    k.cyl(-0.8, 0, -8.6, 0.31, 0.31, 0.06, C(0x6e3a33), 10);
+    k.talk(-0.8, -8.6, 1.0, 'dogbed', ["Frietje's bed.", 'Hers. Nobody else\'s. Ever.']);
     // coat rack, art, fan, bin
     k.cyl(-5.75, 0, -1.6, 0.22, 0.25, 0.03, black); k.cyl(-5.75, 0, -1.6, 0.025, 0.025, 1.75, black, 4);
     for (let i = 0; i < 4; i++) { const a = k.cbox(-5.75, 1.6, -1.6, 0.03, 0.03, 0.35, black); a.rotation.set(0.5, i * Math.PI / 2, 0); }

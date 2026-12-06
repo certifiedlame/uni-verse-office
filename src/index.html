@@ -18,6 +18,9 @@
   #endcard .hint { font-size: calc(var(--px) * 3); opacity: .6; margin-top: calc(var(--px) * 6); min-height: 1.2em; }
   @keyframes fadein { from { opacity: 0; } }
   canvas.hud { position: fixed; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #portrait { display: none; left: calc(50% - var(--px) * 120); bottom: calc(var(--px) * 53); width: calc(var(--px) * 42); height: calc(var(--px) * 42); }
+  #brawl { display: none; position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(92vw, 150vh); aspect-ratio: 16 / 9; image-rendering: pixelated; image-rendering: crisp-edges;
+           border: calc(var(--px) * 1.5) solid #111; outline: calc(var(--px) * .75) solid #444; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45); }
   #dialog { display: none; left: 50%; bottom: calc(var(--px) * 4); width: calc(var(--px) * 240); height: calc(var(--px) * 48); transform: translateX(-50%); }
   #loc { left: calc(var(--px) * 4); top: calc(var(--px) * 2); width: calc(var(--px) * 120); height: calc(var(--px) * 20); transform: translateY(-120%); }
   #clock { right: calc(var(--px) * 4); top: calc(var(--px) * 3); width: calc(var(--px) * 64); height: calc(var(--px) * 26); }
@@ -45,7 +48,7 @@
   /* speech bubbles over the crew */
   #bubbles { position: fixed; inset: 0; pointer-events: none; }
   .bubble { position: fixed; transform: translate(-50%, -100%); background: #f8f8f8; color: #303030; border: calc(var(--px) * .75) solid #383838;
-            padding: calc(var(--px) * .5) calc(var(--px) * 1.6); font: bold calc(var(--px) * 3.1) / 1.2 Verdana, sans-serif; white-space: nowrap;
+            padding: calc(var(--px) * .6) calc(var(--px) * 1.8); font: bold max(calc(var(--px) * 3.4), 12px) / 1.2 Verdana, Tahoma, sans-serif; white-space: nowrap;
             box-shadow: calc(var(--px) * .75) calc(var(--px) * .75) 0 rgba(0,0,0,.28); }
   .bubble::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: calc(var(--px) * 1.3) solid transparent; border-top-color: #383838; }
   /* the menacing pose */
@@ -82,7 +85,9 @@
 <canvas id="clock" class="hud"></canvas>
 <div id="bubbles"></div>
 <canvas id="prompt" class="hud"></canvas>
+<canvas id="portrait" class="hud"></canvas>
 <canvas id="dialog" class="hud"></canvas>
+<canvas id="brawl"></canvas>
 <div id="help">
   <div class="slider">EMERALD <input type="range" id="camT" min="0" max="100" value="0"> LEGENDS <b id="camVal" class="val">0</b></div>
   <div class="slider">TIME&nbsp;&nbsp;&nbsp;&nbsp; <input type="range" id="timeT" min="0" max="1439" step="5" value="720"> <b id="timeVal" class="val">--:--</b> <b id="timeNow" class="btn">NOW</b></div>

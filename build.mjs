@@ -20,7 +20,10 @@ const inline = {
         name: f.replace(/\.[^.]+$/, '').replace(/_/g, ' ').replace(/\s*\([\d.:\s-]+\)/g, '').replace(/\s+/g, ' ').trim(),
         url: `data:${types[f.split('.').pop().toLowerCase()]};base64,${fs.readFileSync(`${dir}/${f}`).toString('base64')}`,
       })) : [];
-      const music = `<script>window.__MUSIC = ${JSON.stringify(tracks)};</script>`;
+      // portraits for the dialog box: assets/portraits/<id>.png
+      const pdir = 'assets/portraits';
+      const portraits = Object.fromEntries(fs.existsSync(pdir) ? fs.readdirSync(pdir).filter((f) => /\.png$/i.test(f)).map((f) => [f.replace(/\.png$/i, ''), `data:image/png;base64,${fs.readFileSync(`${pdir}/${f}`).toString('base64')}`]) : []);
+      const music = `<script>window.__MUSIC = ${JSON.stringify(tracks)}; window.__PORTRAITS = ${JSON.stringify(portraits)}; window.__WEB = ${web};</script>`;
       const html = fs.readFileSync('src/index.html', 'utf8')
         .replace('<!--BUNDLE-->', () => `${music}\n<script>\n${js}\n</script>`);
       if (tracks.length) console.log(`[build] ${tracks.length} jukebox track(s) embedded`);

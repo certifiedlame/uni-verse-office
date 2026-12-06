@@ -13,10 +13,10 @@ export function pixelText(g, text, x, y, color, shadow, font = FONT) {
   sg.font = font; sg.textBaseline = 'top'; sg.fillStyle = '#fff';
   sg.fillText(text, 0, 2);
   const w = Math.min(scratch.width, Math.ceil(sg.measureText(text).width) + 2);
-  const id = sg.getImageData(0, 0, w, 16).data;
+  const id = sg.getImageData(0, 0, w, 24).data;
   const plot = (ox, oy, c) => {
     g.fillStyle = c;
-    for (let yy = 0; yy < 16; yy++) for (let xx = 0; xx < w; xx++) if (id[(yy * w + xx) * 4 + 3] > 120) g.fillRect(x + xx + ox, y + yy - 2 + oy, 1, 1);
+    for (let yy = 0; yy < 24; yy++) for (let xx = 0; xx < w; xx++) if (id[(yy * w + xx) * 4 + 3] > 120) g.fillRect(x + xx + ox, y + yy - 2 + oy, 1, 1);
   };
   if (shadow) { plot(1, 0, shadow); plot(0, 1, shadow); plot(1, 1, shadow); }
   plot(0, 0, color);
@@ -30,14 +30,31 @@ function makeCanvas(id, w, h) {
   return [c, g];
 }
 
-// Classic red/blue framed text box
+// Classic red/blue framed text box (drawn at 2x the game's pixel size, so the text stays easy to read),
+// with an optional framed portrait of whoever is talking sitting on top of it.
+const DFONT = 'bold 15px Verdana, Tahoma, sans-serif';
 export class Dialog {
   constructor() {
-    [this.cv, this.g] = makeCanvas('dialog', 240, 48);
-    this.open = false; this.lines = []; this.page = 0; this.shown = 0; this.onBlip = null;
+    [this.cv, this.g] = makeCanvas('dialog', 480, 96);
+    [this.pcv, this.pg] = makeCanvas('portrait', 136, 136);
+    this.open = false; this.lines = []; this.page = 0; this.shown = 0; this.onBlip = null; this.portrait = null;
   }
-  show(lines) { this.lines = lines; this.page = 0; this.shown = 0; this.open = true; this.cv.style.display = 'block'; }
-  close() { this.open = false; this.cv.style.display = 'none'; }
+  show(lines, portrait = null) {
+    this.lines = lines; this.page = 0; this.shown = 0; this.open = true; this.cv.style.display = 'block';
+    this.portrait = portrait; this.pcv.style.display = portrait ? 'block' : 'none';
+    if (portrait) { if (portrait.complete === false) portrait.onload = () => this.drawPortrait(); this.drawPortrait(); }
+  }
+  close() { this.open = false; this.cv.style.display = 'none'; this.pcv.style.display = 'none'; }
+  drawPortrait() {
+    const g = this.pg, p = this.portrait; if (!p) return;
+    g.clearRect(0, 0, 136, 136);
+    g.fillStyle = '#383838'; g.fillRect(0, 0, 136, 136);
+    g.fillStyle = '#e05a3a'; g.fillRect(1, 1, 134, 134);
+    g.fillStyle = '#f8f8f8'; g.fillRect(3, 3, 130, 130);
+    g.fillStyle = '#6890c8'; g.fillRect(4, 4, 128, 128);
+    g.imageSmoothingEnabled = false;
+    try { g.drawImage(p, 0, 0, p.width, p.height, 4, 4, 128, 128); } catch (_) { /* not loaded yet */ }
+  }
   get pageText() { return [this.lines[this.page * 2] ?? '', this.lines[this.page * 2 + 1] ?? '']; }
   advance() {
     const total = this.pageText.join('').length;
@@ -49,18 +66,18 @@ export class Dialog {
     const before = Math.floor(this.shown);
     this.shown = Math.min(this.shown + dt * 45, this.pageText.join('').length);
     if (Math.floor(this.shown) !== before && Math.floor(this.shown) % 3 === 0 && this.onBlip) this.onBlip();
-    const g = this.g, W = 240, H = 48;
+    const g = this.g, W = 480, H = 96;
     g.clearRect(0, 0, W, H);
-    g.fillStyle = '#383838'; g.fillRect(1, 1, W - 2, H - 2);
-    g.fillStyle = '#e05a3a'; g.fillRect(2, 2, W - 4, H - 4);   // red frame (LeafGreen-ish)
-    g.fillStyle = '#f8f8f8'; g.fillRect(4, 4, W - 8, H - 8);
-    g.fillStyle = '#6890c8'; g.fillRect(5, 5, W - 10, 1); g.fillRect(5, H - 6, W - 10, 1); g.fillRect(5, 5, 1, H - 10); g.fillRect(W - 6, 5, 1, H - 10);
+    g.fillStyle = '#383838'; g.fillRect(2, 2, W - 4, H - 4);
+    g.fillStyle = '#e05a3a'; g.fillRect(4, 4, W - 8, H - 8);   // red frame (LeafGreen-ish)
+    g.fillStyle = '#f8f8f8'; g.fillRect(8, 8, W - 16, H - 16);
+    g.fillStyle = '#6890c8'; g.fillRect(10, 10, W - 20, 2); g.fillRect(10, H - 12, W - 20, 2); g.fillRect(10, 10, 2, H - 20); g.fillRect(W - 12, 10, 2, H - 20);
     let left = Math.floor(this.shown);
     const [a, b] = this.pageText;
-    pixelText(g, a.slice(0, left), 12, 10, '#404040', '#d0d0c8'); left -= a.length;
-    if (left > 0) pixelText(g, b.slice(0, left), 12, 26, '#404040', '#d0d0c8');
+    pixelText(g, a.slice(0, left), 24, 20, '#383838', '#d4d4cc', DFONT); left -= a.length;
+    if (left > 0) pixelText(g, b.slice(0, left), 24, 54, '#383838', '#d4d4cc', DFONT);
     if (this.shown >= (a + b).length && Math.floor(t * 3) % 2 === 0) { // blinking arrow
-      g.fillStyle = '#e05a3a'; g.fillRect(W - 17, 36, 7, 1); g.fillRect(W - 16, 37, 5, 1); g.fillRect(W - 15, 38, 3, 1); g.fillRect(W - 14, 39, 1, 1);
+      g.fillStyle = '#e05a3a'; for (let i = 0; i < 5; i++) g.fillRect(W - 36 + i * 2, 70 + i * 2, 14 - i * 4, 2);
     }
   }
 }

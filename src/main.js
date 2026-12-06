@@ -8,6 +8,7 @@ import { optimizeWorld } from './merge.js';
 import { Dialog, LocationSign, Clock, Prompt } from './hud.js';
 import { createSfx } from './sfx.js';
 import { createCrew, SOFA_DOM } from './crew.js';
+import { createBrawl } from './brawl.js';
 
 // ------------------------------------------------------------ renderer (low-res, integer-upscaled)
 const canvas = document.getElementById('game');
@@ -108,7 +109,7 @@ const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 // ------------------------------------------------------------ cameras
 // Main view: orthographic, steep 3/4 angle, pixel-snapped -> reads like a GBA map.
 const PITCH = THREE.MathUtils.degToRad(56);
-let VIEW_H = 12.5;                               // metres of world visible vertically (+/- zooms)
+let VIEW_H = matchMedia('(pointer: coarse)').matches ? 8.5 : 12.5;   // metres of world visible vertically (+/- zooms); phones get a closer view
 const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 140);
 const persp = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 160);  // Legends cam + title drift
 let camera = ortho;
@@ -258,7 +259,7 @@ function readPad() {
   const edge = (i) => now[i] && !padPrev[i];
   padPrev = now;
   const dz = (v) => (Math.abs(v) < 0.18 ? 0 : v);
-  return { lx: dz(p.axes[0]), ly: dz(p.axes[1]), rx: dz(p.axes[2] ?? 0), a: edge(0), b: btn(1), y: edge(3), start: edge(9), pose: edge(6) || edge(7) || edge(2), dleft: btn(14), dright: btn(15), dup: btn(12), ddown: btn(13) };
+  return { lx: dz(p.axes[0]), ly: dz(p.axes[1]), rx: dz(p.axes[2] ?? 0), a: edge(0), b: btn(1), y: edge(3), start: edge(9), pose: edge(6) || edge(7) || edge(2), bE: edge(1), xE: edge(2), dleft: btn(14), dright: btn(15), dup: btn(12), ddown: btn(13) };
 }
 
 // ------------------------------------------------------------ audio blips (tiny, generated)
@@ -317,6 +318,27 @@ const dialog = new Dialog(); dialog.onBlip = () => blip(1200, 0.02, 0.015);
 const sign = new LocationSign();
 const clock = new Clock();
 const prompt = new Prompt();
+// portraits shown next to the dialog (assets/portraits/<id>.png, baked in by build.mjs); others fall back to their pixel face
+const PORTRAITS = {};
+for (const [id, url] of Object.entries(window.__PORTRAITS || {})) { const im = new Image(); im.src = url; PORTRAITS[id] = im; }
+const portraitOf = (n) => PORTRAITS[n.id] || n.av.face;
+// GRACHT BRAWL: the Smash-style game on the lounge TV (see brawl.js)
+const brawl = createBrawl({
+  canvas: document.getElementById('brawl'),
+  onQuip: (line) => crew.owenSay(line),
+  onSfx: (k) => ({ jump: () => blip(520, 0.05, 0.03), swing: () => blip(300, 0.03, 0.025, 'triangle'), charge: () => blip(180, 0.12, 0.03, 'sawtooth'),
+    hit: () => blip(140, 0.06, 0.06, 'square'), bighit: () => { blip(90, 0.16, 0.08, 'sawtooth'); blip(60, 0.2, 0.06); },
+    ko: () => { blip(880, 0.08, 0.05); setTimeout(() => blip(440, 0.25, 0.06, 'sawtooth'), 80); },
+    game: () => { blip(660, 0.1, 0.05); setTimeout(() => blip(990, 0.2, 0.05), 120); }, select: () => blip(990, 0.05, 0.04) }[k]?.()),
+  onEnd: (winner) => { brawl.close(); standUp(); crew.domStood(winner === 'dom' ? 'Rematch tomorrow. Watch.' : 'GG. Good game.'); },
+});
+// phones only play sound once it's been unlocked by a tap: do that on the very first touch / key
+function unlockAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) { /* iOS 17+: play even on silent */ }
+  try { actx = actx || new AudioContext(); if (actx.state !== 'running') actx.resume(); } catch (_) { /* no audio */ }
+  sfx.unlock();
+}
+for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, unlockAudio, { passive: true });
 
 // ------------------------------------------------------------ collision
 function collide(nx, nz) {
@@ -580,7 +602,7 @@ function playTrack(i) {
   return true;
 }
 function jukeboxPress() {
-  if (!music.list.length) return ['The jukebox, hooked up to the studio iPad.', 'No tracks loaded yet...', 'Somebody queue something up!'];
+  if (!music.list.length) return window.__WEB ? ['The jukebox, hooked up to the studio iPad.', 'No music in the online version (copyright!).', 'The USB stick version has the tunes.'] : ['The jukebox, hooked up to the studio iPad.', 'No tracks loaded yet...', 'Somebody queue something up!'];
   if (music.playing && music.i === music.list.length - 1) { music.el.pause(); music.playing = false; return ['The jukebox goes quiet.', 'Press again to start the playlist over.']; }
   playTrack(music.i + 1);
   const [artist, ...rest] = music.list[music.i].name.split(' - ');
@@ -638,10 +660,23 @@ function frame(nowMs) {
     move((DOOR.x - P.x) * 2, -1, dt, 2.2, false);
     if (!doorFade && P.z < -0.35) { doorFade = true; fadeTarget = 1; fadeSpeed = 7; blip(440, 0.06, 0.04); }
     if (doorFade && fadeTarget === 1 && fade >= 0.99) { fadeTarget = 0; fadeSpeed = 5; snapCamera = true; }
-    if (doorFade && P.z < -1.9) { doorFade = false; P.speed = 0; setState('play'); }
+    if (doorFade && P.z < -1.9) { doorFade = false; P.speed = 0; fadeTarget = 0; fadeSpeed = 5; setState('play'); }
   }
   else if (state === 'play') {
-    if (dialog.open) { if (act) { dialog.advance(); blip(700, 0.03, 0.03); } }
+    if (brawl.isOpen) {                       // on the sofa playing GRACHT BRAWL
+      P.speed = 0;
+      const ix = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + (pad ? pad.lx + (pad.dright ? 1 : 0) - (pad.dleft ? 1 : 0) : 0) + touch.ix;
+      const up = keys.has('KeyW') || keys.has('ArrowUp') || (pad && (pad.ly < -0.5 || pad.dup)) || touch.iz < -0.6;
+      const down = keys.has('KeyS') || keys.has('ArrowDown') || (pad && (pad.ly > 0.5 || pad.ddown)) || touch.iz > 0.6;
+      const jump = pressed.has('ArrowUp') || pressed.has('KeyW') || pressed.has('KeyZ') || pressed.has('Space') || (pad && pad.a);
+      const atk = pressed.has('KeyX') || pressed.has('ShiftLeft') || pressed.has('ShiftRight') || pressed.has('KeyJ') || pressed.has('KeyK') || (pad && (pad.bE || pad.xE || pad.pose));
+      brawl.update(dt, { ix: Math.max(-1, Math.min(1, ix)), up, down, jump, atk, confirm: jump || atk || pressed.has('Enter') });
+      if (pressed.has('Escape')) { brawl.close(); standUp(); crew.domStood(); }
+    }
+    else if (dialog.open) {
+      move(0, 0, dt, 0);                       // stand still while talking (no walk cycle running on)
+      if (act) { dialog.advance(); blip(700, 0.03, 0.03); if (!dialog.open) crew.endTalk(); }
+    }
     else {
       let ix = 0, iz = 0;
       if (keys.has('KeyW') || keys.has('ArrowUp')) iz -= 1;
@@ -662,9 +697,14 @@ function frame(nowMs) {
       if (act) {
         const seat = !P.seat && crew.trySit(P);
         const n = seat ? null : crew.nearest(P), it = seat ? null : nearestTalk();
-        if (seat) { P.seat = seat; P.x = seat.x; P.z = seat.z; P.yaw = seat.yaw; blip(990, 0.05, 0.04); }
-        else if (n && (!it || Math.hypot(n.x - P.x, n.z - P.z) < Math.hypot(it.x - P.x, it.z - P.z) + 0.3)) { dialog.show(crew.talk(n)); blip(990, 0.05, 0.04); }
-        else if (it) { dialog.show(it.name === 'jukebox' ? jukeboxPress() : it.name === 'dogbed' ? dogBedLines() : it.lines); blip(990, 0.05, 0.04); }
+        if (seat) { P.seat = seat; P.x = seat.x; P.z = seat.z; P.yaw = seat.yaw; blip(990, 0.05, 0.04); brawl.open(); }
+        else if (n && (!it || Math.hypot(n.x - P.x, n.z - P.z) < Math.hypot(it.x - P.x, it.z - P.z) + 0.3)) { dialog.show(crew.talk(n), portraitOf(n)); blip(990, 0.05, 0.04); }
+        else if (it) {
+          if (it.name === 'mirror') dialog.show(['You look into the tiny mirror.', "DOMINIC: ...lookin' good."], PORTRAITS.dom);
+          else if (it.name === 'dogbed') dialog.show(dogBedLines(), crew.dog.here && crew.dog.inBed ? PORTRAITS.frietje : null);
+          else dialog.show(it.name === 'jukebox' ? jukeboxPress() : it.lines);
+          blip(990, 0.05, 0.04);
+        }
       }
       if (camT > CAM_FREE) {
         if (keys.has('KeyQ')) camYaw += dt * 2.2;
@@ -727,7 +767,7 @@ function frame(nowMs) {
   placeShadow(sun, sunDir, sc, 15, SUN_MAP);
   placeShadow(skyFill, SKYFILL_DIR, sc, 14, FILL_MAP);
   dialog.update(dt, elapsed); sign.update(dt);
-  document.getElementById('help').style.visibility = dialog.open || state !== 'play' ? 'hidden' : 'visible';
+  document.getElementById('help').style.visibility = dialog.open || brawl.isOpen || state !== 'play' ? 'hidden' : 'visible';
   if (state === 'title') { // slow drift over the canal behind the title card
     camera = persp;
     const a = elapsed * 0.08;
@@ -736,7 +776,7 @@ function frame(nowMs) {
   } else updateCamera(dt);
 
   // "!" bubble over the player's head when something is inspectable
-  const it = state === 'play' && !dialog.open && !P.seat ? (crew.nearest(P) || nearestTalk() || (crew.smash.phase === 'waiting' && Math.hypot(P.x - SOFA_DOM.x, P.z - SOFA_DOM.z) < 1.7 ? P : null)) : null;
+  const it = state === 'play' && !dialog.open && !brawl.isOpen && !P.seat ? (crew.nearest(P) || nearestTalk() || (crew.smash.phase === 'waiting' && Math.hypot(P.x - SOFA_DOM.x, P.z - SOFA_DOM.z) < 1.7 ? P : null)) : null;
   if (it) {
     tmp.set(P.x, 2.0, P.z).project(camera);
     const r = canvas.getBoundingClientRect();
@@ -802,4 +842,4 @@ updateDaylight(nowShifted());
 clock.update(nowShifted());
 syncTimeUI(nowShifted());
 requestAnimationFrame(frame);
-window.__uv = { stats, P, world, scene, setHour(h) { const d = new Date(); timeOffsetH = h - (d.getHours() + d.getMinutes() / 60); timeDirty = true; }, get el() { return lastEl; }, get state() { return state; }, get camT() { return camT; }, set camT(v) { setCamT(v); }, post, WORKERS, crew };  // debug handle
+window.__uv = { stats, P, world, scene, setHour(h) { const d = new Date(); timeOffsetH = h - (d.getHours() + d.getMinutes() / 60); timeDirty = true; }, get el() { return lastEl; }, get state() { return state; }, get camT() { return camT; }, set camT(v) { setCamT(v); }, post, WORKERS, crew, brawl };  // debug handle

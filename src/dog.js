@@ -17,6 +17,7 @@ export function buildDog(o = {}) {
   box(0.1, 0.08, 0.16, white, torso, 0, -0.08, -0.16);      // white chest / brisket
   box(0.11, 0.1, 0.2, coat, torso, 0, 0.03, 0.08);          // waist (tucked up high)
   box(0.13, 0.13, 0.1, coat, torso, 0, 0.0, 0.2);           // rump
+  if (o.patch !== undefined) { box(0.155, 0.08, 0.1, o.patch, torso, 0, 0.06, -0.05); box(0.115, 0.06, 0.08, o.patch, torso, 0, 0.06, 0.12); }   // grey ticking on the back
   // neck + head
   const neck = new THREE.Group(); neck.position.set(0, 0.06, -0.2); torso.add(neck);
   const nk = box(0.07, 0.18, 0.08, coat, neck, 0, 0.07, -0.03); nk.rotation.x = -0.55;

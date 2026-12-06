@@ -93,7 +93,8 @@ export function buildAvatar(o = {}) {
   const head = new THREE.Group(); head.position.y = 0.46; torso.add(head);
   const hairM = mat(null, { color: new THREE.Color(hair) });
   const longish = style === 'long' || style === 'bob';
-  const faceM = new THREE.MeshLambertMaterial({ map: faceTexture({ skin, hair, beard: o.beard, glasses: o.glasses, long: longish }) });
+  const faceTex = faceTexture({ skin, hair, beard: o.beard, glasses: o.glasses, long: longish });
+  const faceM = new THREE.MeshLambertMaterial({ map: faceTex });
   // box faces: +x,-x,+y,-y,+z,-z  -> face looks toward -z (forward)
   box(0.42, 0.4, 0.4, [skinM, skinM, hairM, skinM, hairM, faceM], head, 0, 0.2, 0);
   const hat = o.hat;
@@ -132,7 +133,7 @@ export function buildAvatar(o = {}) {
   const sh = new THREE.Mesh(new THREE.CircleGeometry(0.3, 8), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false }));
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.012; root.add(sh);
 
-  const api = { root, head, onStep: null, swing: 0, pose: 'stand', arms: 'none', sitH: 0.03 };
+  const api = { root, head, onStep: null, swing: 0, pose: 'stand', arms: 'none', sitH: 0.03, face: faceTex.image };
   let phase = 0, lastHalf = 0, t = 0;
   const seed = Math.random() * 10;
   // pendulum state for the keychain
