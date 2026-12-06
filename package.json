@@ -1,0 +1,14 @@
+{
+  "name": "uni-verse-office",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A walkable low-poly pixel recreation of the Uni_Verse studio, Lijnbaansgracht 297h, Amsterdam",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "three": "^0.170.0"
+  }
+}

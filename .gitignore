@@ -1,0 +1,7 @@
+node_modules/
+# build output (rebuild with `npm run build`); the USB launcher is hand-made, keep it
+dist/*
+!dist/Play Uni_Verse Office.cmd
+# jukebox tracks are copyrighted - keep them local, they get baked into the build
+assets/music/*
+!assets/music/PUT_MUSIC_HERE.txt
