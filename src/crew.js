@@ -112,7 +112,7 @@ const CREW = [
   { id: 'quirine', name: 'Quirine', m: 0, look: { skin: S('#f3c9a8'), hair: '#d8b070', hairStyle: 'ponytail', shirt: 0xf0d0d8, pants: 0x3a4a6a, slim: true } },
   { id: 'denise', name: 'Denise', m: 0, look: { skin: S('#e9b796'), hair: '#3a2418', hairStyle: 'bob', shirt: 0x3a6e8a, pants: 0x26262b, glasses: true, slim: true } },
   { id: 'liselot', name: 'Liselot', m: 0, role: 'yoga', look: { skin: S('#efc3a0'), hair: '#b8864e', hairStyle: 'bun', shirt: 0x9cb59a, pants: 0x1c1c1e, shoes: 0xd0d0d0, slim: true } },
-  { id: 'enzo', name: 'Enzo', m: 1, look: { skin: S('#eab89a'), hair: '#4a2e1c', hairStyle: 'curly', glasses: true, beard: '#6a3a22', shirt: 0x3d4a63, pants: 0x2a2a30 } },
+  { id: 'enzo', name: 'Enzo', m: 1, look: { skin: S('#e6b49c'), hair: '#1e1a22', hairStyle: 'short', glasses: true, beard: '#4a2620', shirt: 0xb86e5e, pants: 0x2a2a30 } },
   { id: 'owen', name: 'Owen', m: 1, role: 'owen', look: { skin: S('#ecb994'), hair: '#5a3e2a', shirt: 0x2d3540, pants: 0x22252a, shoes: 0xeeeeee } },
   { id: 'kiara', name: 'Kiara', m: 0, role: 'chef', look: { skin: S('#c48a62'), hair: '#2a1a12', hairStyle: 'ponytail', hat: { type: 'chef', color: 0xf8f8f8 }, shirt: 0xf4f4f0, apron: 0x2a2a2a, pants: 0x2a2a2a, shoes: 0x1a1a1a } },
   { id: 'kris', name: 'Kris', m: 1, look: { skin: S('#f1c6a2'), hair: '#e0c080', shirt: 0x5a5ab0, pants: 0x2b2b33 } },
@@ -571,7 +571,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
         interrupt(n, { hold: true, wait: 1.8, at: sit ? n.at : null, pose: sit ? 'sit' : 'stand', arms: 'talk',
           tick: () => { if (n.talking) { n.t = 0; n.faceT = 0.3; } } });
       }
-      const a = pick(GENERIC), lines = n.def.lines || [a, pick(GENERIC.filter((l) => l !== a))];
+      const lines = n.def.lines || [pick(GENERIC)];
       return lines.map((l) => `${n.name.toUpperCase()}: ${l}`);
     },
     // keep Dominic from walking through people
