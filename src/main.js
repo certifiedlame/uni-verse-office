@@ -394,7 +394,9 @@ function start() {
   setState('intro');
 }
 title.addEventListener('click', start);
+let exitDir = 1;
 function exitGame() {
+  exitDir = Math.sign(P.x) || 1;
   setState('exit');
   blip(520, 0.08, 0.05); setTimeout(() => blip(330, 0.14, 0.05), 100);
   fadeTarget = 1; fadeSpeed = 1.6;
@@ -728,8 +730,8 @@ function frame(nowMs) {
         if (keys.has('KeyR')) camYaw -= dt * 2.2;
         if (pad) camYaw -= pad.rx * dt * 2.6;
       }
-      // walking back out through the front door ends the game
-      if (!P.seat && P.z > -0.55 && P.x > DOOR.minX && P.x < DOOR.maxX) exitGame();
+      // the street is free to walk; heading off either end of it ends the game
+      if (!P.seat && P.z > -0.35 && Math.abs(P.x) > 37) exitGame();
     }
     if (pressed.has('KeyC') || pressed.has('Tab') || (pad && pad.y)) {
       const ci = CAM_PRESETS.findIndex((p) => Math.abs(p - camT) < 0.005);
@@ -737,7 +739,7 @@ function frame(nowMs) {
     }
   }
   else if (state === 'exit') {
-    move(0, 1, dt, 2.0, false);
+    move(exitDir, 0, dt, 2.0, false);                 // keep walking off down the street
     if (fade >= 0.99) showEnd();
   }
   else if (state === 'end') {

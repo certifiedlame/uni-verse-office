@@ -13,7 +13,7 @@ To update it, run `npm run deploy`. It builds the web version and pushes it to t
 Copy both files in **`dist/`** onto the stick, then double-click **`Play Uni_Verse Office.cmd`**. It opens the game full-screen in its own Edge (or Chrome) window.
 You can also double-click `Uni_Verse_Office.html` to play it in any browser.
 
-When you press start, the character walks in through the front door. **Walking back out of the front door ends the game**:
+When you press start, the character walks in through the front door. You can walk back out and stroll along the street; **walking off either end of the street ends the game**:
 the end card shows and the window closes. If a browser refuses to close the window, it tells you to close it yourself.
 It's one self-contained file and needs no internet or install. The in-game clock follows the computer's real time. The sun and moon are placed where they really are over Amsterdam at that moment, so low winter sun pours through the front windows, sunsets turn golden, and at night the lamps and the windows upstairs light up.
 
