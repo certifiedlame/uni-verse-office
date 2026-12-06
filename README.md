@@ -4,6 +4,11 @@ A walkable, real-time recreation of the Uni_Verse studio at Lijnbaansgracht 297h
 The look is Pokémon Emerald-style 2D pixel art: an orthographic, pixel-snapped top-down view over low-poly geometry with
 tiny pixel textures and a low-res render using 5-bit colour and dithering. A Mega Man Legends-style chase cam is optional.
 
+## Play it online
+**https://certifiedlame.github.io/uni-verse-office/** runs in any browser, phones included (hold the phone sideways).
+The online version has no jukebox music, because the tracks are copyrighted and stay on the USB build.
+To update it, run `npm run deploy`. It builds the web version and pushes it to the `gh-pages` branch, which Pages serves.
+
 ## Playing it (USB stick)
 Copy both files in **`dist/`** onto the stick, then double-click **`Play Uni_Verse Office.cmd`**. It opens the game full-screen in its own Edge (or Chrome) window.
 You can also double-click `Uni_Verse_Office.html` to play it in any browser.

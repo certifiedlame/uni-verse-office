@@ -1,4 +1,5 @@
 node_modules/
+site/
 # build output (rebuild with `npm run build`); the USB launcher is hand-made, keep it
 dist/*
 !dist/Play Uni_Verse Office.cmd

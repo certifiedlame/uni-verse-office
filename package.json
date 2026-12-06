@@ -5,6 +5,8 @@
   "description": "A walkable low-poly pixel recreation of the Uni_Verse studio, Lijnbaansgracht 297h, Amsterdam",
   "scripts": {
     "build": "node build.mjs",
+    "build:web": "node build.mjs --web",
+    "deploy": "node deploy.mjs",
     "watch": "node build.mjs --watch"
   },
   "devDependencies": {
