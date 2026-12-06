@@ -4,7 +4,7 @@ import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 
 const watch = process.argv.includes('--watch');
-// --web: the online (GitHub Pages) build -> no jukebox tracks (they're copyrighted), written to site/index.html
+// --web: the online (GitHub Pages) build, written to site/index.html (jukebox tracks included: they're cleared)
 const web = process.argv.includes('--web');
 const OUT = web ? 'site/index.html' : 'dist/Uni_Verse_Office.html';
 
@@ -16,7 +16,7 @@ const inline = {
       const js = res.outputFiles[0].text.replace(/<\/script/gi, '<\/script');
       // every audio file in assets/music is baked into the HTML, so the jukebox works offline from the USB stick
       const dir = 'assets/music', types = { mp3: 'audio/mpeg', ogg: 'audio/ogg', m4a: 'audio/mp4', wav: 'audio/wav', opus: 'audio/ogg' };
-      const tracks = !web && fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => types[f.split('.').pop().toLowerCase()]).sort().map((f) => ({
+      const tracks = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => types[f.split('.').pop().toLowerCase()]).sort().map((f) => ({
         name: f.replace(/\.[^.]+$/, '').replace(/_/g, ' ').replace(/\s*\([\d.:\s-]+\)/g, '').replace(/\s+/g, ' ').trim(),
         url: `data:${types[f.split('.').pop().toLowerCase()]};base64,${fs.readFileSync(`${dir}/${f}`).toString('base64')}`,
       })) : [];

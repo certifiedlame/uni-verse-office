@@ -602,7 +602,7 @@ function playTrack(i) {
   return true;
 }
 function jukeboxPress() {
-  if (!music.list.length) return window.__WEB ? ['The jukebox, hooked up to the studio iPad.', 'No music in the online version (copyright!).', 'The USB stick version has the tunes.'] : ['The jukebox, hooked up to the studio iPad.', 'No tracks loaded yet...', 'Somebody queue something up!'];
+  if (!music.list.length) return ['The jukebox, hooked up to the studio iPad.', 'No tracks loaded yet...', 'Somebody queue something up!'];
   if (music.playing && music.i === music.list.length - 1) { music.el.pause(); music.playing = false; return ['The jukebox goes quiet.', 'Press again to start the playlist over.']; }
   playTrack(music.i + 1);
   const [artist, ...rest] = music.list[music.i].name.split(' - ');

@@ -6,7 +6,7 @@ tiny pixel textures and a low-res render using 5-bit colour and dithering. A Meg
 
 ## Play it online
 **https://certifiedlame.github.io/uni-verse-office/** runs in any browser, phones included (hold the phone sideways).
-The online version has no jukebox music, because the tracks are copyrighted and stay on the USB build.
+The online version has the same jukebox music as the USB build. The music files themselves stay out of the repo (assets/music is git-ignored); deploy.mjs bakes them into the page.
 To update it, run `npm run deploy`. It builds the web version and pushes it to the `gh-pages` branch, which Pages serves.
 
 ## Playing it (USB stick)
