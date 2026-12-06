@@ -42,6 +42,7 @@ People without a desk drop in now and then. Schedules follow the in-game clock, 
 - **Kiara**: the chef. She keeps the kitchen spotless.
 - **Liselot**: yoga on Wednesday or Thursday from 8:00 to 9:30, sometimes stays for a coffee.
 - **Sem**: drops in at random.
+- **Frietje**: Rein's windhond. She's very anxious and slinks away whenever you get close, unless she's in her bed (under the desks between Rein and Tom). In there she lets you give her a careful scratch.
 - **Owen**: stand in front of him and strike a pose (X / trigger / POSE). He'll head for the sofa to play Smash. Press Z at the sofa to sit down and play.
   Push the stick to get up again (he won't take it well).
 

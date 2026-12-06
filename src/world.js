@@ -838,10 +838,10 @@ export function buildWorld(scene, T) {
       k.talk(-1.1, -18.1, 0.9, 'jukebox', ['The jukebox, hooked up to the studio iPad.', 'Somebody always has a playlist ready.']);
     } plant(-0.55, -1.15, 1.9);
     plant(-5.75, -10.4, 1.2, { type: 'bush' });
-    // dog bed under the middle-front pod (the resident is out for a walk, for now)
+    // Frietje's bed under the middle-front pod, between Rein and Tom (Frietje herself: see crew.js)
     const bed = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.12, 4, 10), C(0x5a2e28)); bed.rotation.x = -Math.PI / 2; bed.position.set(-1.4, 0.1, -6.25); k.add(bed);
     k.cyl(-1.4, 0, -6.25, 0.31, 0.31, 0.06, C(0x6e3a33), 10);
-    k.talk(-1.4, -6.25, 1.2, 'dogbed', ['A well-loved dog bed under the desks.', 'Still warm. Its owner must be nearby...']);
+    k.talk(-1.4, -6.25, 1.2, 'dogbed', ["Frietje's bed.", 'Hers. Nobody else\'s. Ever.']);
     // coat rack, art, fan, bin
     k.cyl(-5.75, 0, -1.6, 0.22, 0.25, 0.03, black); k.cyl(-5.75, 0, -1.6, 0.025, 0.025, 1.75, black, 4);
     for (let i = 0; i < 4; i++) { const a = k.cbox(-5.75, 1.6, -1.6, 0.03, 0.03, 0.35, black); a.rotation.set(0.5, i * Math.PI / 2, 0); }

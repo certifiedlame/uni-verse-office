@@ -9,6 +9,7 @@
 // Looks are placeholders: tweak the `look` of anyone below (see avatar.js for the options).
 import * as THREE from 'three';
 import { buildAvatar } from './avatar.js';
+import { buildDog } from './dog.js';
 
 const PI = Math.PI;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -101,7 +102,8 @@ const CREW = [
   { id: 'jip', name: 'Jip', m: 0, look: { skin: S('#eebc98'), hair: '#6b3f26', hairStyle: 'bob', shirt: 0x6c8f6a, pants: 0x2a2a2e, glasses: true, slim: true } },
   { id: 'yana', name: 'Yana', m: 0, role: 'yana', look: { skin: S('#f2cdb2'), hair: '#ece4d4', hairStyle: 'long', hat: { type: 'bucket', color: 0x141414 }, shirt: 0x151515, accent: 0x9dff3a, pants: 0x6b6f72, shoes: 0x111111, slim: true },
     lines: ['Pryvit, Dom!', 'I brought my own laptop. The office PC is... not my vibe.', 'Party this weekend. You coming?'] },
-  { id: 'rein', name: 'Rein', m: 1, look: { skin: S('#eab896'), hair: '#8a6a45', shirt: 0x3b5b7a, pants: 0x30333a, beard: '#7a5a3a' } },
+  { id: 'rein', name: 'Rein', m: 1, look: { skin: S('#eab896'), hair: '#8a6a45', shirt: 0x3b5b7a, pants: 0x30333a, beard: '#7a5a3a' },
+    lines: ['Have you met Frietje? My windhond.', "Don't take it personally - she runs away from everyone.", 'Except when she is in her bed. Then she is the queen.'] },
   { id: 'tom', name: 'Tom', m: 1, look: { skin: S('#e8b48f'), hair: '#2a221c', hairStyle: 'buzz', shirt: 0x9a9a9a, pants: 0x1e2a3a } },
   { id: 'rob', name: 'Rob', m: 1, look: { skin: S('#dfa985'), hair: '#5a4030', hairStyle: 'curly', shirt: 0x2e5e4e, pants: 0x2b2b30, glasses: true } },
   { id: 'sjoerd', name: 'Sjoerd', m: 1, look: { skin: S('#f0c09c'), hair: '#c49a5a', shirt: 0xf0eee8, pants: 0x34404e, beard: '#b08850' } },
@@ -308,6 +310,94 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     }));
   }
 
+  // --- Frietje, Rein's windhond. Very anxious: she always slinks away from you - unless she's in her bed.
+  const BED = { x: -1.4, z: -6.25 }, BED_VIA = [-1.6, -4.55];
+  const dogAv = buildDog();
+  dogAv.root.visible = false; scene.add(dogAv.root);
+  const dog = { av: dogAv, x: BED.x, z: BED.z, yaw: 0.8, yawT: 0.8, speed: 0, here: false, state: 'bed', path: [], goSpeed: 1, t: 0, calm: 0, rethink: 0, inBed: false, repath: 0 };
+  const inRooms = (x, z) => (x > -6.0 && x < -0.35 && z > -21.8 && z < -0.75) || (x > 0.35 && x < 6.5 && z > -19.3 && z < -0.75);
+  const freeSpot = (x, z) => inRooms(x, z) && !colliders.some((c) => x > c.minX - 0.18 && x < c.maxX + 0.18 && z > c.minZ - 0.18 && z < c.maxZ + 0.18);
+  function dogTo(x, z, speed, state) { dog.path = [...route(dog.x, dog.z, x, z), [x, z]]; dog.goSpeed = speed; dog.state = state; dog.inBed = false; }
+  function dogToBed() { dog.path = [...route(dog.x, dog.z, BED_VIA[0], BED_VIA[1]), BED_VIA, [BED.x, BED.z]]; dog.goSpeed = 1.15; dog.state = 'tobed'; dog.inBed = false; }
+  function dogWander() {
+    for (let i = 0; i < 20; i++) {
+      const x = BED.x + rnd(-4.5, 2), z = BED.z + rnd(-4, 4);
+      if (freeSpot(x, z)) { dogTo(x, z, 1.0, 'wander'); return; }
+    }
+    dogToBed();
+  }
+  function dogFlee(P) {        // dash to the spot furthest from Dominic that she can reach in a straight line
+    let best = null, bs = -1e9;
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * PI * 2;
+      for (const r of [1.6, 2.6, 3.6]) {
+        const x = dog.x + Math.cos(a) * r, z = dog.z + Math.sin(a) * r;
+        if (!freeSpot(x, z) || !segClear(dog.x, dog.z, x, z)) continue;
+        // never run past him: penalise paths that come close to Dominic
+        const vx = x - dog.x, vz = z - dog.z, u = Math.max(0, Math.min(1, ((P.x - dog.x) * vx + (P.z - dog.z) * vz) / (vx * vx + vz * vz)));
+        const pass = Math.hypot(dog.x + vx * u - P.x, dog.z + vz * u - P.z);
+        const s = Math.hypot(x - P.x, z - P.z) * 1.5 - r * 0.15 - (pass < 1.0 ? 8 : 0) + Math.random() * 0.3;
+        if (s > bs) { bs = s; best = [x, z]; }
+      }
+    }
+    if (best) { dog.path = [best]; dog.goSpeed = 4.6; dog.state = 'flee'; dog.inBed = false; dog.calm = 0; }
+  }
+  function dogArrive(instant) {
+    dog.here = true; dogAv.root.visible = true; dog.path = [];
+    if (instant) { dog.x = BED.x; dog.z = BED.z; dog.state = 'bed'; dog.inBed = true; dog.t = rnd(5, 60); dog.yaw = dog.yawT = 0.8; }
+    else { dog.x = DOOR.x + 0.45; dog.z = DOOR.z; dog.state = 'follow'; dog.inBed = false; }
+  }
+  function dogUpdate(dt, P, playing) {
+    const rein = byId.rein;
+    if (!dog.here) return;
+    if (!rein.here) { dog.here = false; dogAv.root.visible = false; return; }
+    const dx = P.x - dog.x, dz = P.z - dog.z, dD = Math.hypot(dx, dz);
+    dog.rethink -= dt; dog.repath -= dt;
+    if (dD > 3.8) dog.calm += dt;
+    // too close? off she goes (her bed is the one place she feels safe)
+    if (playing && !dog.inBed && dD < 2.3 && dog.rethink <= 0) { dog.rethink = 0.45; if (dog.state !== 'flee' || dD < 1.6) dogFlee(P); }
+    // follow Rein in (and out)
+    if ((dog.state === 'follow' || rein.leaving) && dog.state !== 'flee' && dog.repath <= 0) {
+      dog.repath = 0.6;
+      if (rein.leaving) dog.state = 'follow';
+      if (!rein.leaving && seated(rein)) dogToBed();
+      else {
+        const [fx, fz] = facing(rein.yaw), tx = rein.x - fx * 0.7, tz = rein.z - fz * 0.7;
+        if (Math.hypot(tx - dog.x, tz - dog.z) > 0.5) { dog.path = [...route(dog.x, dog.z, tx, tz), [tx, tz]]; dog.goSpeed = rein.speed > 0.1 ? rein.speed * 1.1 : 1.2; }
+      }
+    }
+    // walk
+    dog.speed = 0;
+    if (dog.path.length) {
+      const p = dog.path[0], ex = p[0] - dog.x, ez = p[1] - dog.z, d = Math.hypot(ex, ez);
+      if (d < 0.05) dog.path.shift();
+      else { const st = Math.min(d, dog.goSpeed * dt); dog.x += ex / d * st; dog.z += ez / d * st; dog.speed = dog.goSpeed; dog.yawT = Math.atan2(-ex, -ez); }
+      if (!dog.path.length) {   // arrived
+        if (dog.state === 'tobed') { dog.state = 'bed'; dog.inBed = true; dog.t = rnd(30, 90); dog.yawT = 0.8; }
+        else if (dog.state === 'flee') { dog.state = 'wary'; }
+        else if (dog.state === 'wander') { dog.state = 'sniff'; dog.t = rnd(3, 7); }
+      }
+    } else {
+      dog.t -= dt;
+      if (dog.state === 'bed' && dog.t <= 0 && seated(rein) && Math.random() < 0.5) dogWander();
+      else if (dog.state === 'bed' && dog.t <= 0) dog.t = rnd(20, 60);
+      else if (dog.state === 'sniff' && dog.t <= 0) { if (Math.random() < 0.5) dogToBed(); else dogWander(); }
+      else if (dog.state === 'wary') {   // keep an eye on him; once he's gone for a bit, back to bed
+        dog.yawT = Math.atan2(dx, dz);   // half turned away, peeking back
+        if (dog.calm > 2.5) { if (rein.leaving) dog.state = 'follow'; else if (Math.hypot(P.x - BED.x, P.z - BED.z) > 3) dogToBed(); else if (dog.calm > 6) { dog.calm = 0; dogWander(); } }
+      }
+    }
+    // look and feel
+    let d = dog.yawT - dog.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); dog.yaw += d * Math.min(1, dt * (dog.speed > 2 ? 14 : 8));
+    if (dog.inBed) { dog.x += (BED.x - dog.x) * Math.min(1, dt * 6); dog.z += (BED.z - dog.z) * Math.min(1, dt * 6); }
+    let look = 0;
+    if (dog.inBed && dD < 3.2) { const want = Math.atan2(-dx, -dz); look = Math.max(-1.1, Math.min(1.1, Math.atan2(Math.sin(want - dog.yaw), Math.cos(want - dog.yaw)))); }
+    dogAv.lying = dog.inBed; dogAv.look = look;
+    dogAv.anxious = dog.inBed ? 0 : Math.max(0, Math.min(1, (5.5 - dD) / 3));
+    dogAv.root.position.set(dog.x, 0, dog.z); dogAv.root.rotation.y = dog.yaw;
+    dogAv.animate(dt, dog.speed);
+  }
+
   // --- the Owen x Smash Bros. challenge
   const smash = { phase: 'idle', t: 0, next: 0, cool: 0 };
   const owen = byId.owen;
@@ -323,6 +413,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
 
   // --- arrive / leave
   function arrive(n, instant) {
+    if (n.id === 'rein') dogArrive(instant);
     n.here = true; n.leaving = false; n.av.root.visible = true; n.plan = []; n.step = null; n.at = null;
     if (instant) {
       const h = n.home;
@@ -374,7 +465,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
   let first = true, dapCool = 0;
   const tmp = new THREE.Vector3();
   const api = {
-    npcs, byId, smash,
+    npcs, byId, smash, dog,
     update(dt, now, P, playing) {
       // who should be in right now?
       for (const n of npcs) {
@@ -400,6 +491,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
         }
         if (n.sayT > 0) n.sayT -= dt;
       }
+      dogUpdate(dt, P, playing);
       // Daan daps you up whenever he sees you
       dapCool -= dt;
       const daan = byId.daan;
@@ -467,6 +559,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     },
     // keep Dominic from walking through people
     pushOut(P) {
+      if (dog.here && !dog.inBed) { const dx = P.x - dog.x, dz = P.z - dog.z, d = Math.hypot(dx, dz); if (d < 0.36 && d > 1e-4) { P.x = dog.x + dx / d * 0.36; P.z = dog.z + dz / d * 0.36; } }
       for (const n of npcs) {
         if (!n.here) continue;
         const dx = P.x - n.x, dz = P.z - n.z, d = Math.hypot(dx, dz), r = 0.42;

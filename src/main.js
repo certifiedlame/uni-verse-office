@@ -375,6 +375,12 @@ function goGlyphs() {
     document.body.appendChild(el); setTimeout(() => el.remove(), 2300);
   });
 }
+function dogBedLines() {
+  const d = crew.dog;
+  if (!d.here) return ["Frietje's bed. Empty.", 'Rein and Frietje are not in today.'];
+  if (d.inBed) return ['Frietje is curled up in her bed.', 'In here she is brave. She lets you', 'give her a very careful scratch.', 'Her tail thumps. Twice. Huge moment.'];
+  return ["Frietje's bed. Empty right now.", 'She is somewhere nearby, keeping', 'a very nervous distance from you.'];
+}
 function strikePose() {
   menaceT = 1.3; player.arms = 'menace'; playerArmsT = 1.7;
   const o = crew.byId.owen;
@@ -658,7 +664,7 @@ function frame(nowMs) {
         const n = seat ? null : crew.nearest(P), it = seat ? null : nearestTalk();
         if (seat) { P.seat = seat; P.x = seat.x; P.z = seat.z; P.yaw = seat.yaw; blip(990, 0.05, 0.04); }
         else if (n && (!it || Math.hypot(n.x - P.x, n.z - P.z) < Math.hypot(it.x - P.x, it.z - P.z) + 0.3)) { dialog.show(crew.talk(n)); blip(990, 0.05, 0.04); }
-        else if (it) { dialog.show(it.name === 'jukebox' ? jukeboxPress() : it.lines); blip(990, 0.05, 0.04); }
+        else if (it) { dialog.show(it.name === 'jukebox' ? jukeboxPress() : it.name === 'dogbed' ? dogBedLines() : it.lines); blip(990, 0.05, 0.04); }
       }
       if (camT > CAM_FREE) {
         if (keys.has('KeyQ')) camYaw += dt * 2.2;
