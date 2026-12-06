@@ -3,7 +3,7 @@
 //
 // Look options: skin, hair (colour), hairStyle (short|long|bob|bun|ponytail|curly|afro|buzz|slick),
 // shirt, pants, shoes, soles, jacket, accent, apron, hat {type: bucket|beanie|cap|chef, color},
-// beard, glasses (true | 'shades'), slim, keychain, pantsSheen, shadow (false = no shadow casting).
+// beard, glasses (true | 'shades'), slim, tall, buff, keychain, pantsSheen, shadow (false = no shadow casting).
 //
 // Animation: api.pose = 'stand' | 'sit'   and   api.arms = 'none' | 'type' | 'phone' | 'wipe' | 'dap' |
 // 'talk' | 'game' | 'menace' | 'yoga' | 'facepalm'.  api.sitH = hip height offset when sitting.
@@ -58,30 +58,31 @@ export function buildAvatar(o = {}) {
   const M = (c) => mat(null, { color: c });
   const box = (w, h, d, m, parent, x = 0, y = 0, z = 0) => { const b = new THREE.Mesh(geo(w, h, d), m); b.position.set(x, y, z); b.castShadow = castShadow; parent.add(b); return b; };
   const pantsM = o.pantsSheen ? new THREE.MeshLambertMaterial({ map: pantsTexture(pants) }) : M(pants);
-  const tw = o.slim ? 0.33 : 0.36;
+  const tw = o.buff ? 0.47 : o.slim ? 0.33 : 0.36;     // torso width (buff: broad shoulders)
+  const td = o.buff ? 0.27 : 0.22, th = o.tall ? 0.53 : 0.42, lh = o.tall ? 1.22 : 1, hipY = 0.52 * lh;   // depth, torso height, leg stretch
 
   // legs (pivot at hip)
   const legs = [-1, 1].map((s) => {
-    const p = new THREE.Group(); p.position.set(s * 0.09, 0.52, 0); body.add(p);
+    const p = new THREE.Group(); p.position.set(s * (o.buff ? 0.11 : 0.09), hipY, 0); p.scale.y = lh; body.add(p);
     box(0.13, 0.42, 0.14, pantsM, p, 0, -0.21, 0);
     box(0.15, 0.07, 0.22, M(shoes), p, 0, -0.45, -0.03);
     if (o.soles !== undefined) box(0.155, 0.025, 0.225, M(o.soles), p, 0, -0.49, -0.03);
     return p;
   });
   // torso
-  const torso = new THREE.Group(); torso.position.y = 0.52; body.add(torso);
+  const torso = new THREE.Group(); torso.position.y = hipY; body.add(torso);
   const topCol = o.jacket ?? shirt;
-  box(tw, 0.42, 0.22, M(topCol), torso, 0, 0.21, 0);
+  box(tw, th, td, M(topCol), torso, 0, th / 2, 0);
   if (o.jacket !== undefined) box(0.12, 0.4, 0.01, M(shirt), torso, 0, 0.21, -0.112);         // open jacket: shirt peeks through
   if (o.accent !== undefined) box(tw + 0.01, 0.035, 0.225, M(o.accent), torso, 0, 0.3, 0);     // a stripe across the chest
   if (o.apron !== undefined) box(0.3, 0.55, 0.012, M(o.apron), torso, 0, 0.05, -0.116);
-  box(tw + 0.01, 0.06, 0.23, pantsM, torso, 0, 0.02, 0);
+  box(tw + 0.01, 0.06, td + 0.01, pantsM, torso, 0, 0.02, 0);
   // arms (pivot at shoulder)
   const skinM = mat(null, { color: new THREE.Color(skin) });
   const arms = [-1, 1].map((s) => {
-    const p = new THREE.Group(); p.position.set(s * (tw / 2 + 0.06), 0.4, 0); torso.add(p);
-    box(0.11, 0.3, 0.12, M(topCol), p, 0, -0.13, 0);
-    box(0.1, 0.1, 0.1, skinM, p, 0, -0.32, 0);
+    const p = new THREE.Group(); p.position.set(s * (tw / 2 + (o.buff ? 0.08 : 0.06)), th - 0.02, 0); torso.add(p);
+    if (o.buff) { box(0.16, 0.32, 0.17, M(topCol), p, 0, -0.14, 0); box(0.13, 0.11, 0.13, skinM, p, 0, -0.34, 0); }   // big arms
+    else { box(0.11, 0.3, 0.12, M(topCol), p, 0, -0.13, 0); box(0.1, 0.1, 0.1, skinM, p, 0, -0.32, 0); }
     return p;
   });
   // hand props (shown by the arm poses)
@@ -90,7 +91,7 @@ export function buildAvatar(o = {}) {
   const pad = box(0.24, 0.05, 0.09, M(0x2b2b2e), arms[0], 0.12, -0.38, -0.02); pad.visible = false;   // Switch pro controller
 
   // the big head
-  const head = new THREE.Group(); head.position.y = 0.46; torso.add(head);
+  const head = new THREE.Group(); head.position.y = th + 0.04; torso.add(head);
   const hairM = mat(null, { color: new THREE.Color(hair) });
   const longish = style === 'long' || style === 'bob';
   const faceTex = faceTexture({ skin, hair, beard: o.beard, glasses: o.glasses, long: longish });
@@ -152,7 +153,7 @@ export function buildAvatar(o = {}) {
     const sw = Math.sin(phase) * amp;
     Object.assign(tgt, { l0: sw, l1: -sw, l0z: 0, l1z: 0, a0: -sw * 0.9, a1: sw * 0.9, a0z: 0, a1z: 0, tx: 0, ty: 0, hx: 0,
       by: moving ? Math.abs(Math.cos(phase)) * 0.05 : Math.sin(t * 1.7 + seed) * 0.008 });
-    if (sitting) { tgt.l0 = tgt.l1 = 1.45; tgt.l0z = -0.06; tgt.l1z = 0.06; tgt.a0 = tgt.a1 = 0.35; tgt.by = api.sitH; }
+    if (sitting) { tgt.l0 = tgt.l1 = 1.45; tgt.l0z = -0.06; tgt.l1z = 0.06; tgt.a0 = tgt.a1 = 0.35; tgt.by = api.sitH - (hipY - 0.52); }   // longer legs: sit down just as far
     const jit = (f, a = 0.07) => Math.sin(t * f + seed) * a;
     switch (api.arms) {
       case 'type': tgt.a0 = 1.05 + jit(23); tgt.a1 = 1.05 + jit(19, 0.06); tgt.a0z = 0.28; tgt.a1z = -0.28; tgt.tx = -0.06; break;

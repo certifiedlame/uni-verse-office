@@ -107,7 +107,7 @@ const CREW = [
   { id: 'erifili', name: 'Erifili', m: 0, look: { skin: S('#d8a27c'), hair: '#20150f', hairStyle: 'long', shirt: 0x7a4a8a, pants: 0x1f1f24, slim: true } },
   { id: 'sem', name: 'Sem', m: 1, role: 'drifter', look: { skin: S('#e6b18c'), hair: '#3a2818', hat: { type: 'beanie', color: 0xd46a2a }, shirt: 0x3a3a3a, pants: 0x2f3d2f } },
   { id: 'geri', name: 'Geri', m: 1, look: { skin: S('#e6bfa2'), hair: '#2e1d16', hairStyle: 'long', shirt: 0x6e7c8c, pants: 0x2a2c33, beard: '#3a2a1c' } },
-  { id: 'joep', name: 'Joep', m: 1, look: { skin: S('#e2b49a'), hair: '#2a1d16', hairStyle: 'buzz', beard: '#6a5446', shirt: 0xeeeee8, pants: 0x2a2d35 } },
+  { id: 'joep', name: 'Joep', m: 1, look: { skin: S('#e2b49a'), hair: '#2a1d16', hairStyle: 'buzz', beard: '#6a5446', shirt: 0xeeeee8, pants: 0x2a2d35, tall: true, buff: true } },
   { id: 'aurelion', name: 'Aurelion', m: 1, look: { skin: S('#a8724e'), hair: '#141010', hairStyle: 'bun', shirt: 0x222226, pants: 0x3a3a40 } },
   { id: 'quirine', name: 'Quirine', m: 0, look: { skin: S('#f3c9a8'), hair: '#d8b070', hairStyle: 'ponytail', shirt: 0xf0d0d8, pants: 0x3a4a6a, slim: true } },
   { id: 'denise', name: 'Denise', m: 0, look: { skin: S('#e9b796'), hair: '#3a2418', hairStyle: 'bob', shirt: 0x3a6e8a, pants: 0x26262b, glasses: true, slim: true } },
@@ -575,12 +575,17 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       return lines.map((l) => `${n.name.toUpperCase()}: ${l}`);
     },
     // keep Dominic from walking through people
-    pushOut(P) {
+    // seated people never block (their chairs do); standing people bump you, but keep pushing and you slip past them
+    pushOut(P, dt = 1 / 60) {
       if (dog.here && !dog.inBed) { const dx = P.x - dog.x, dz = P.z - dog.z, d = Math.hypot(dx, dz); if (d < 0.36 && d > 1e-4) { P.x = dog.x + dx / d * 0.36; P.z = dog.z + dz / d * 0.36; } }
       for (const n of npcs) {
-        if (!n.here) continue;
-        const dx = P.x - n.x, dz = P.z - n.z, d = Math.hypot(dx, dz), r = 0.42;
-        if (d < r && d > 1e-4) { P.x = n.x + dx / d * r; P.z = n.z + dz / d * r; }
+        if (!n.here || n.av.pose === 'sit') continue;
+        const dx = P.x - n.x, dz = P.z - n.z, d = Math.hypot(dx, dz), r = 0.38;
+        if (d >= r || d < 1e-4) { n.pushT = 0; if (d >= r + 0.15) n.ghost = false; continue; }
+        if (n.ghost) continue;                               // squeezing past: let Dominic through until he's clear
+        n.pushT = (n.pushT || 0) + dt;
+        if (n.pushT > 0.25) { n.ghost = true; if (n.sayT <= 0 && Math.random() < 0.5) say(n, pick(['Oops, sorry!', 'After you!', 'Whoa, excuse me!'])); continue; }
+        P.x = n.x + dx / d * r; P.z = n.z + dz / d * r;
       }
     },
     // position the speech bubbles over heads

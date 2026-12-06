@@ -709,7 +709,7 @@ function frame(nowMs) {
         if (Math.hypot(ix, iz) > 0.45) { standUp(); crew.domStood(); }
       } else if (menaceT > 0) move(0, 0, dt, 0);
       else move(ix, iz, dt, run ? 4.6 : 2.3);
-      if (!P.seat) crew.pushOut(P);
+      if (!P.seat) crew.pushOut(P, dt);
       if ((pressed.has('KeyX') || (pad && pad.pose)) && !P.seat && menaceT <= 0) strikePose();
       if (act) {
         const seat = !P.seat && crew.trySit(P);

@@ -37,32 +37,14 @@
   .slider b.val { color: #fff; min-width: calc(var(--px) * 14); }
   .slider .btn { cursor: pointer; border: 2px solid #000; background: #283848; padding: 0 calc(var(--px) * 1.2); }
   .slider .btn:hover { background: #3a5068; }
-  /* title screen: the studio's own look (uni-verse site): white, thin grid, black type, lime highlight, purple dot */
-  #title { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
-           background: linear-gradient(to bottom, rgba(255,255,255,.9) 0%, rgba(255,255,255,.9) 70%, rgba(244,255,199,.94) 100%);
-           color: #111; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; cursor: pointer; transition: opacity .5s; }
-  #title::before { content: ''; position: absolute; inset: 0; pointer-events: none;
-           background-image: linear-gradient(rgba(0,0,0,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.07) 1px, transparent 1px);
-           background-size: 16.666vw 28vh; background-position: 2.5vw 0; }
-  #title::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-           background: linear-gradient(to bottom right, transparent calc(50% - .5px), rgba(0,0,0,.06) 50%, transparent calc(50% + .5px)),
-                       linear-gradient(to top right, transparent calc(50% - .5px), rgba(0,0,0,.06) 50%, transparent calc(50% + .5px)); }
+  /* title screen: the studio's round U_V badge over the drifting street, and a Press Start chip */
+  #title { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(4vw, 6vh);
+           background: radial-gradient(ellipse at center, rgba(10,14,30,.15), rgba(10,14,30,.75)); cursor: pointer; transition: opacity .5s;
+           font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
   #title.gone { opacity: 0; pointer-events: none; }
-  #title > * { position: relative; z-index: 1; }
-  #title .ghost { position: absolute; left: 50%; width: min(62vw, 110vh); opacity: .09; pointer-events: none; image-rendering: pixelated; }
-  #title .ghost.top { top: 0; transform: translate(-50%, -62%) scaleY(-1); }
-  #title .ghost.bottom { bottom: 0; transform: translate(-50%, 62%) rotate(180deg); }
-  #title .label { font-size: max(calc(var(--px) * 3), 11px); letter-spacing: .02em; margin-bottom: calc(var(--px) * 2.5); }
-  #title .mark { display: flex; align-items: flex-start; gap: min(1.6vw, 2.8vh); }
-  #title .badge { width: min(4vw, 7vh); image-rendering: pixelated; border-radius: 50%; margin-top: min(1.4vw, 2.4vh); }
-  #title .wordmark { width: min(52vw, 92vh); image-rendering: pixelated; }
-  #title .tagline { height: min(2.6vw, 4.6vh); margin-top: min(1.8vw, 3.2vh); image-rendering: auto; }
-  #title .chip { background: #262626; color: #fff; font-size: max(calc(var(--px) * 3.4), 12px); padding: .3em .55em .25em; border-radius: 2px; letter-spacing: .02em; }
-  #title .start { margin-top: min(4vw, 7vh); animation: blink 1.1s steps(1) infinite; }
-  #title .corner { position: absolute; font-size: max(calc(var(--px) * 2.6), 10px); }
-  #title .tl { left: 2vw; top: 3vh; } #title .tr { right: 2vw; top: 3vh; } #title .bl { left: 2vw; bottom: 3vh; } #title .br { right: 2vw; bottom: 3vh; }
-  #title .dot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: #740aff; margin-right: .5em; vertical-align: -.05em; }
-  #title .tz { font-size: .7em; vertical-align: .4em; margin-left: .2em; }
+  #title .badge { width: min(46vw, 56vh); border-radius: 50%; image-rendering: pixelated; filter: drop-shadow(0 0 min(3vw, 4vh) rgba(160,255,40,.28)); }
+  #title .chip { background: #262626; color: #fff; font-size: max(calc(var(--px) * 4), 13px); padding: .35em .7em .3em; border-radius: 3px; letter-spacing: .04em;
+           box-shadow: 0 0 0 1px rgba(255,255,255,.35); animation: blink 1.1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   /* speech bubbles over the crew */
   #bubbles { position: fixed; inset: 0; pointer-events: none; }
@@ -126,20 +108,9 @@
   <div class="hint"></div>
 </div>
 <div id="title">
-  <img class="ghost top" src="{{brand:wordmark}}" alt="">
-  <img class="ghost bottom" src="{{brand:wordmark}}" alt="">
-  <div class="corner tl">hybrid digital creation</div>
-  <div class="corner tr chip">THE OFFICE</div>
-  <div class="label">3D / AR / VR / GVFX</div>
-  <div class="mark"><img class="badge" src="{{brand:badge}}" alt=""><img class="wordmark" src="{{brand:wordmark}}" alt="uni_verse"></div>
-  <img class="tagline" src="{{brand:tagline}}" alt="Sensory s(t)imulation since 2019 (B.C.)">
-  <div class="chip start">PRESS START</div>
-  <div class="corner bl"><span class="dot"></span><span id="tclock">00:00:00</span><span class="tz">CET</span></div>
-  <div class="corner br">the office</div>
+  <img class="badge" src="{{brand:badge}}" alt="U_V">
+  <div class="chip">PRESS START</div>
 </div>
-<script>   // the title screen's little studio clock (Amsterdam time, like the site)
-  (function tick() { const el = document.getElementById('tclock'); if (el) el.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Amsterdam' }); setTimeout(tick, 1000); })();
-</script>
 <!--BUNDLE-->
 </body>
 </html>
