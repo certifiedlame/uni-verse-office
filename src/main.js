@@ -7,7 +7,7 @@ import { SNAP, WOBBLE, CUT } from './kit.js';
 import { optimizeWorld } from './merge.js';
 import { Dialog, LocationSign, Clock, Prompt } from './hud.js';
 import { createSfx } from './sfx.js';
-import { createCrew, SOFA_DOM } from './crew.js';
+import { createCrew, SOFA_DOM, tickerLine } from './crew.js';
 import { createBrawl } from './brawl.js';
 
 // ------------------------------------------------------------ renderer (low-res, integer-upscaled)
@@ -27,11 +27,12 @@ const post = new THREE.ShaderMaterial({
   uniforms: { tScene: { value: rt.texture }, uLevels: { value: 32 }, uDither: { value: 1 }, uRes: { value: new THREE.Vector2(lowW, lowH) }, uNight: { value: 0 }, uGold: { value: 0 }, uInside: { value: 0 },
     tDepth: { value: rt.depthTexture }, uInvVP: { value: new THREE.Matrix4() }, uRoomA: { value: new THREE.Vector4() }, uRoomB: { value: new THREE.Vector4() }, uRoomMix: { value: 1 }, uDim: { value: 0 },
     uVP: { value: new THREE.Matrix4() }, uCamPos: { value: new THREE.Vector3() }, uCamDir: { value: new THREE.Vector3() }, uOrtho: { value: 1 }, uRefl: { value: 0 },
-    uBlack: { value: 0 }, uWcL: { value: new THREE.Vector4() }, uWcR: { value: new THREE.Vector4() }, uWcLo: { value: new THREE.Vector4() }, uWcRo: { value: new THREE.Vector4() }, uInWc: { value: 0 } },
+    uBlack: { value: 0 }, uWcL: { value: new THREE.Vector4() }, uWcR: { value: new THREE.Vector4() }, uWcLo: { value: new THREE.Vector4() }, uWcRo: { value: new THREE.Vector4() }, uInWc: { value: 0 }, uGlow: { value: 0.7 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: `
     uniform sampler2D tScene; uniform float uLevels; uniform float uDither; uniform vec2 uRes; uniform float uNight; uniform float uGold; uniform float uInside; varying vec2 vUv;
     uniform sampler2D tDepth; uniform mat4 uInvVP; uniform vec4 uRoomA; uniform vec4 uRoomB; uniform float uRoomMix; uniform float uDim;
+    uniform float uGlow;
     uniform float uBlack; uniform vec4 uWcL; uniform vec4 uWcR; uniform vec4 uWcLo; uniform vec4 uWcRo; uniform float uInWc;
     float inRoomHard(vec2 p, vec4 r){ vec2 o2 = max(r.xy - p, p - r.zw); return 1.0 - smoothstep(0.02, 0.08, max(o2.x, o2.y)); }
     uniform mat4 uVP; uniform vec3 uCamPos; uniform vec3 uCamDir; uniform float uOrtho; uniform float uRefl;
@@ -40,6 +41,8 @@ const post = new THREE.ShaderMaterial({
       int m[16]; m[0]=0;m[1]=8;m[2]=2;m[3]=10;m[4]=12;m[5]=4;m[6]=14;m[7]=6;m[8]=3;m[9]=11;m[10]=1;m[11]=9;m[12]=15;m[13]=7;m[14]=13;m[15]=5;
       for(int k=0;k<16;k++){ if(k==i) return float(m[k])/16.0 - 0.5; } return 0.0; }
     vec3 toSRGB(vec3 c){ c = max(c, 0.0); return mix(c*12.92, 1.055*pow(c, vec3(1.0/2.4)) - 0.055, step(0.0031308, c)); }
+    // glowing materials (screens, lamps, the LED ticker) mark themselves with alpha < 1 (kit.js glow())
+    vec3 glowAt(vec2 uv){ vec4 s = texture2D(tScene, uv); return toSRGB(s.rgb) * clamp(1.0 - s.a, 0.0, 1.0); }
     void main(){
       vec3 c = toSRGB(texture2D(tScene, vUv).rgb);
       // polished floor: a hint of screen-space reflection (fresnel-weighted, fades at the screen edge)
@@ -65,9 +68,19 @@ const post = new THREE.ShaderMaterial({
           c = mix(c, hc, hit * fres * uRefl);
         }
       }
+      // soft glow: a golden-angle spiral of taps around the pixel, only picking up glowing materials
+      if (uGlow > 0.001) {
+        vec3 gs = vec3(0.0); float ws = 0.0;
+        for (int i = 0; i < 16; i++) {
+          float fi = float(i), r = 1.0 + fi * 0.55, a = fi * 2.39996, w = exp(-r * 0.28);
+          gs += glowAt(vUv + vec2(cos(a), sin(a)) * r / uRes) * w; ws += w;
+        }
+        c += gs / ws * uGlow * vec3(1.0, 0.95, 0.88);
+      }
       float l = dot(c, vec3(0.299, 0.587, 0.114));
-      c = mix(vec3(l), c, 1.22);                                   // Emerald-bright saturation
-      c = c * vec3(1.0, 1.0, 0.995) + vec3(0.006);                 // neutral, clean grade
+      c = mix(vec3(l), c, 1.1);                                    // saturation, a touch softer than before (nostalgic)
+      c = c * vec3(1.0, 0.985, 0.95) + vec3(0.006);                // slightly warm, faded grade
+      c += vec3(0.022, 0.012, 0.0) * (1.0 - smoothstep(0.0, 0.45, l));   // warm, lifted shadows
       // golden hour: warm the highlights; night: cool the shadows, keep lamps warm
       float L = dot(c, vec3(0.299, 0.587, 0.114));
       c = mix(c, c * vec3(1.10, 0.98, 0.82), uGold * smoothstep(0.2, 0.9, L));
@@ -91,7 +104,7 @@ const post = new THREE.ShaderMaterial({
         float vis = uInWc < 0.5 ? 1.0 - max(outL, outR) : (uInWc < 1.5 ? inL : inR);
         c *= vis;
       }
-      vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * (0.35 + 0.35 * uNight);   // soft vignette
+      vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * (0.5 + 0.4 * uNight);     // soft vignette (moody)
       float d = uDither * bayer(floor(vUv * uRes)) / uLevels;
       c *= 1.0 - uBlack;                                             // door transition fade
       c = floor((c + d) * uLevels + 0.5) / uLevels;                 // 5-bit per channel, like the GBA
@@ -152,6 +165,9 @@ for (const s of world.screens) {
   const p = s.q.getWorldPosition(new THREE.Vector3()), n = s.q.getWorldDirection(new THREE.Vector3());
   s.sx = p.x + n.x * 0.8; s.sz = p.z + n.z * 0.8;
 }
+world.ticker.source = tickerLine;
+// ?tick: drive the loop with a timer (for testing in a hidden/background tab, where animation frames never fire)
+const nextFrame = new URLSearchParams(location.search).has('tick') ? (cb) => setTimeout(() => cb(performance.now()), 40) : requestAnimationFrame.bind(window);
 const WORKERS = [];   // objects with x / z (P is added below)
 function setScreen(s, tex, lit) { if (s.m.map !== tex) { s.m.map = tex; s.m.needsUpdate = false; } s.m.color.setHex(lit ? 0xdedede : 0x7a7a7a); }
 function updateScreens(dt) {
@@ -569,6 +585,7 @@ function updateDaylight(now) {
   for (const l of world.streetLights) l.intensity = 5 * (1 - ss(el, -3, 3));
   world.litWin.opacity = 0.85 * (1 - ss(el, -6, 1));
   post.uniforms.uNight.value = 1 - ss(el, -10, 2);
+  post.uniforms.uGlow.value = 0.7 + 0.55 * post.uniforms.uNight.value;   // screens and lamps glow more after dark
   post.uniforms.uGold.value = Math.max(0, 1 - Math.abs(el - 3) / 7) * 0.5;
 }
 
@@ -757,6 +774,7 @@ function frame(nowMs) {
 
   for (const fn of world.animated) fn(elapsed);
   updateScreens(dt);
+  world.ticker.update(dt);
   for (const d of world.doors) { // doors swing open as you walk up, and fall shut behind you
     const want = Math.hypot(P.x - d.x, P.z - d.z) < 1.45 ? 1 : 0;
     d.t += (want - d.t) * Math.min(1, dt * (want ? 9 : 4));
@@ -833,7 +851,7 @@ function frame(nowMs) {
   }
   renderer.setRenderTarget(rt); renderer.render(scene, camera);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
-  requestAnimationFrame(frame);
+  nextFrame(frame);
 }
 
 addEventListener('resize', resize);
@@ -841,5 +859,5 @@ resize();
 updateDaylight(nowShifted());
 clock.update(nowShifted());
 syncTimeUI(nowShifted());
-requestAnimationFrame(frame);
+nextFrame(frame);
 window.__uv = { stats, P, world, scene, setHour(h) { const d = new Date(); timeOffsetH = h - (d.getHours() + d.getMinutes() / 60); timeDirty = true; }, get el() { return lastEl; }, get state() { return state; }, get camT() { return camT; }, set camT(v) { setCamT(v); }, post, WORKERS, crew, brawl };  // debug handle

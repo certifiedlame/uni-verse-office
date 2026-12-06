@@ -15,6 +15,8 @@ export function mat(map, opts = {}) {
   if (matCache.has(key)) return matCache.get(key);
   const m = new THREE.MeshLambertMaterial({ map, ...opts });
   if (map && map.userData.alpha) { m.transparent = true; m.alphaTest = 0.05; }
+  // lamps (clearly emissive materials) glow in the post pass
+  if (opts.emissive !== undefined && new THREE.Color(opts.emissive).getHSL({}).l > 0.18) m.userData.glow = 0.8;
   patchSnap(m);
   matCache.set(key, m);
   return m;
@@ -43,9 +45,13 @@ export function patchSnap(m) {
         p.xy = floor(p.xy * uSnap + 0.5) / uSnap;
         p.xyz *= p.w; gl_Position = p;
       }`);
+    // glow marker: glowing materials write (1 - strength) into alpha; the post pass blooms only those pixels
+    if (m.userData.glow) sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.a = ' + (1 - m.userData.glow).toFixed(3) + ';');
   };
-  m.customProgramCacheKey = () => 'snap';
+  m.customProgramCacheKey = () => 'snap' + (m.userData.glow || '');
 }
+// mark a material as glowing (screens, lamps, LED signs): strength 0..1
+export function glow(m, k = 1) { m.userData.glow = k; m.needsUpdate = true; return m; }
 
 // Box whose UVs are scaled to world size so textures tile per `tile` metres.
 export function boxGeo(w, h, d, tile = 1) {

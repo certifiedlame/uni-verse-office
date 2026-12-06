@@ -93,11 +93,11 @@ const GENERIC = ["Hey, what's up?"];   // anyone without their own script
 // m: 1 = he, 0 = she, null = not specified (Luka)
 const S = (skin) => skin;
 const CREW = [
-  { id: 'daan', name: 'Daan', m: 1, role: 'boss', look: { skin: S('#e3b08c'), hair: '#4a3626', hairStyle: 'slick', jacket: 0x23314f, shirt: 0xf2f2f0, pants: 0x2a2c33, shoes: 0x5a3a24 },
+  { id: 'daan', name: 'Daan', m: 1, role: 'boss', look: { skin: S('#e6b48e'), hair: '#5a3822', hairStyle: 'slick', glasses: 'shades', jacket: 0x23314f, shirt: 0xf2f2f0, pants: 0x2a2c33, shoes: 0x5a3a24 },
     lines: ["Ayyy! What's up, my guy?"] },
   { id: 'perre', name: 'Perre', m: 1, role: 'perre', look: { skin: S('#d9a47e'), hair: '#2a1d15', hairStyle: 'slick', jacket: 0xb8875a, shirt: 0x111111, pants: 0xe6dcc6, shoes: 0xf4f4f4, glasses: 'shades' } },
-  { id: 'bente', name: 'Bente', m: 0, look: { skin: S('#f0c4a4'), hair: '#c9a066', hairStyle: 'long', shirt: 0xc75b5b, pants: 0x2f3a55, slim: true } },
-  { id: 'samira', name: 'Samira', m: 0, look: { skin: S('#b9825e'), hair: '#1c1412', hairStyle: 'bun', shirt: 0xe3c27a, pants: 0x22252b, slim: true } },
+  { id: 'bente', name: 'Bente', m: 0, look: { skin: S('#eebd9c'), hair: '#d2b48a', hairStyle: 'long', shirt: 0xe8d6c8, pants: 0x2f3a55, slim: true } },
+  { id: 'samira', name: 'Samira', m: 0, look: { skin: S('#eab092'), hair: '#5a3a26', hairStyle: 'long', hat: { type: 'cap', color: 0x6e6c62 }, shirt: 0x24242c, pants: 0x22252b, slim: true } },
   { id: 'jip', name: 'Jip', m: 0, look: { skin: S('#eebc98'), hair: '#6b3f26', hairStyle: 'bob', shirt: 0x6c8f6a, pants: 0x2a2a2e, glasses: true, slim: true } },
   { id: 'yana', name: 'Yana', m: 0, role: 'yana', look: { skin: S('#f0c8a8'), hair: '#4a3020', hairStyle: 'bun', shirt: 0x151515, accent: 0x9dff3a, pants: 0x6b6f72, shoes: 0x111111, slim: true } },
   { id: 'rein', name: 'Rein', m: 1, look: { skin: S('#eab896'), hair: '#8a6a45', shirt: 0x3b5b7a, pants: 0x30333a, beard: '#7a5a3a' } },
@@ -107,12 +107,12 @@ const CREW = [
   { id: 'erifili', name: 'Erifili', m: 0, look: { skin: S('#d8a27c'), hair: '#20150f', hairStyle: 'long', shirt: 0x7a4a8a, pants: 0x1f1f24, slim: true } },
   { id: 'sem', name: 'Sem', m: 1, role: 'drifter', look: { skin: S('#e6b18c'), hair: '#3a2818', hat: { type: 'beanie', color: 0xd46a2a }, shirt: 0x3a3a3a, pants: 0x2f3d2f } },
   { id: 'geri', name: 'Geri', m: 1, look: { skin: S('#e6bfa2'), hair: '#2e1d16', hairStyle: 'long', shirt: 0x6e7c8c, pants: 0x2a2c33, beard: '#3a2a1c' } },
-  { id: 'joep', name: 'Joep', m: 1, look: { skin: S('#f0c4a0'), hair: '#a07a4a', shirt: 0x4a7ab5, pants: 0x2a2d35, glasses: true } },
+  { id: 'joep', name: 'Joep', m: 1, look: { skin: S('#e2b49a'), hair: '#2a1d16', hairStyle: 'buzz', beard: '#6a5446', shirt: 0xeeeee8, pants: 0x2a2d35 } },
   { id: 'aurelion', name: 'Aurelion', m: 1, look: { skin: S('#a8724e'), hair: '#141010', hairStyle: 'bun', shirt: 0x222226, pants: 0x3a3a40 } },
   { id: 'quirine', name: 'Quirine', m: 0, look: { skin: S('#f3c9a8'), hair: '#d8b070', hairStyle: 'ponytail', shirt: 0xf0d0d8, pants: 0x3a4a6a, slim: true } },
   { id: 'denise', name: 'Denise', m: 0, look: { skin: S('#e9b796'), hair: '#3a2418', hairStyle: 'bob', shirt: 0x3a6e8a, pants: 0x26262b, glasses: true, slim: true } },
   { id: 'liselot', name: 'Liselot', m: 0, role: 'yoga', look: { skin: S('#efc3a0'), hair: '#b8864e', hairStyle: 'bun', shirt: 0x9cb59a, pants: 0x1c1c1e, shoes: 0xd0d0d0, slim: true } },
-  { id: 'enzo', name: 'Enzo', m: 1, look: { skin: S('#c99068'), hair: '#241a14', hairStyle: 'curly', shirt: 0xe07a3a, pants: 0x2a2a30 } },
+  { id: 'enzo', name: 'Enzo', m: 1, look: { skin: S('#eab89a'), hair: '#4a2e1c', hairStyle: 'curly', glasses: true, beard: '#6a3a22', shirt: 0x3d4a63, pants: 0x2a2a30 } },
   { id: 'owen', name: 'Owen', m: 1, role: 'owen', look: { skin: S('#ecb994'), hair: '#5a3e2a', shirt: 0x2d3540, pants: 0x22252a, shoes: 0xeeeeee } },
   { id: 'kiara', name: 'Kiara', m: 0, role: 'chef', look: { skin: S('#c48a62'), hair: '#2a1a12', hairStyle: 'ponytail', hat: { type: 'chef', color: 0xf8f8f8 }, shirt: 0xf4f4f0, apron: 0x2a2a2a, pants: 0x2a2a2a, shoes: 0x1a1a1a } },
   { id: 'kris', name: 'Kris', m: 1, look: { skin: S('#f1c6a2'), hair: '#e0c080', shirt: 0x5a5ab0, pants: 0x2b2b33 } },
@@ -120,9 +120,20 @@ const CREW = [
   { id: 'luka', name: 'Luka', m: null, look: { skin: S('#e4b08a'), hair: '#3a2a20', hairStyle: 'curly', shirt: 0x6a7a5a, pants: 0x2d2d32 } },
 ];
 
+// ------------------------------------------------------------ the LED ticker: random things people in the office say
+const TICKER = [[null, CHAT], [null, CHAT], ['perre', DEBATE], ['daan', CALL], ['daan', DAP], ['daan', ["Ayyy! What's up, my guy?"]],
+  ['kiara', CLEANING], ['liselot', YOGA_LINES], ['owen', SMASH_LINES]];
+export function tickerLine() {
+  const [id, lines] = pick(TICKER), def = id ? CREW.find((d) => d.id === id) : pick(CREW);
+  return `${def.name.toUpperCase()}: ${pick(lines)}`;
+}
+
 // ------------------------------------------------------------ schedules (in-game clock)
+// ALL_IN: for now everybody is at the studio all the time and stays close to their own desk (schedules below are ignored)
+export const ALL_IN = true;
 function scheduleFor(def) {
   const id = def.id;
+  if (ALL_IN) return () => true;
   switch (id) {
     case 'daan': return (d) => {     // in the morning, off to a meeting around two, back at five... for twenty minutes
       const h = hours(d), r1 = hash(dayKey(d) + 'd1'), r2 = hash(dayKey(d) + 'd2');
@@ -254,7 +265,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     }
     if (role === 'yoga') {
       const h = hours(now);
-      if (h < 9.5) {
+      if (h < 9.5 || ALL_IN) {
         if (!atHome) { n.plan.push(goTo(n, YOGA)); return; }
         n.plan.push(stay(YOGA, rnd(6, 10), { arms: Math.random() < 0.6 ? 'yoga' : 'none', start: () => say(n, pick(YOGA_LINES)) }));
       } else n.plan.push(goTo(n, COFFEE), stay(COFFEE, rnd(20, 40), { arms: 'talk', tick: (dt) => { if (Math.random() < dt * 0.15) say(n, pick(['Coffee is life.', 'Same time next week!', 'So cozy!', 'Namaste!'])); } }));
@@ -262,6 +273,18 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     }
     if (!atHome) { n.plan.push(goTo(n, n.home), stay(n.home, rnd(20, 60), { arms: 'type', work: role !== 'yana' })); return; }
     const r = Math.random();
+    if (ALL_IN) {                               // stay at the desk; now and then a quick word with a desk neighbour
+      if (role === 'perre' && r < 0.4) {
+        const t = present().filter((m) => ['jip', 'bente', 'samira'].includes(m.id) && seated(m) && !m.busy);
+        if (t.length) { chatWith(n, pick(t), DEBATE, rnd(10, 18)); return; }
+      }
+      if (r < 0.15) {
+        const t = present().filter((m) => m !== n && seated(m) && !m.busy && m.home.via && Math.hypot(m.x - n.x, m.z - n.z) < 4.5);
+        if (t.length) { chatWith(n, pick(t), CHAT, rnd(6, 11)); return; }
+      }
+      n.plan.push(stay(n.home, rnd(25, 70), { arms: 'type', work: role !== 'yana' }));
+      return;
+    }
     if (role === 'boss' && r < 0.6) {           // on a call, pacing the meeting room
       const legs = 2 + (Math.random() * 4 | 0);
       n.plan.push(goTo(n, MEET_A, { arms: 'phone' }));

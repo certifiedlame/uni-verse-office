@@ -2,7 +2,8 @@
 // plus the workfloor next door, the courtyard out back and the canal out front.
 // Units are metres. Facade line is z = 0, the building runs into -z, street is +z.
 import * as THREE from 'three';
-import { Kit, mat, basic } from './kit.js';
+import { Kit, mat, basic, glow } from './kit.js';
+import { createTicker } from './ticker.js';
 import { textTexture, rr, rnd, pick } from './textures.js';
 
 export const H = 3.6;          // ground floor ceiling
@@ -386,7 +387,11 @@ export function buildWorld(scene, T) {
 
   // back wall of 296 (behind the back hall) with a window to the neighbour yard
   k.wall(-6.5, -22.3, 6.35, 0.3, H, plaster, 'back296', { tile: 2 });
-  k.cut('back296', k.wallQuad(-3.2, 1.9, -21.99, 1.6, 1.8, M('winWhite4')));
+  // the LED ticker above the green couch (scrolls things people say; texture animated from main.js)
+  k.ticker = createTicker();
+  k.cut('back296', k.box(-4.95, 1.86, -22.0, 2.7, 0.52, 0.07, C(0x141416)));
+  k.cut('back296', k.wallQuad(-3.6, 2.12, -21.925, 2.56, 0.4, glow(basic(k.ticker.texture), 0.9)));
+  k.talk(-3.6, -21.3, 0.6, 'ticker', ['The LED ticker.', 'It knows everything anyone ever said in here.']);
   k.box(-6.5, 0, -40, 6.35, H + 0.05, 17.7, k.capMat, { collide: true }); // closed neighbour yard
 
   // back wall of 297 -> courtyard: door + two windows, two tiers
@@ -411,15 +416,16 @@ export function buildWorld(scene, T) {
     q.rotation.x = Math.PI / 2; q.position.set(x + w / 2, H, z + d / 2); k.add(q); k.ceiling.push(q);
     for (let bz = z + 0.6; bz < z + d - 0.2; bz += 1.05) k.ceiling.push(k.box(x, H - 0.2, bz, w, 0.2, 0.18, M('beam'), { tile: 0.6 }));
     for (let bz = z + 1.1; bz < z + d; bz += 2.1) for (const fx of [x + w * 0.3, x + w * 0.7]) {
-      const s = k.cbox(fx, H - 0.01, bz, 0.08, 0.01, 0.08, basic(null, { color: 0xfff6dc })); k.ceiling.push(s);
+      const s = k.cbox(fx, H - 0.01, bz, 0.08, 0.01, 0.08, glow(basic(null, { color: 0xfff6dc }), 0.8)); k.ceiling.push(s);
     }
   };
   ceil(0.15, -25, 6.55, 24.55); ceil(-6.2, -22, 6.05, 21.55);
 
   // wall sconces (up/down light) with warm glow sprites and a few real point lights
+  const sconceM = glow(basic(null, { color: 0xfff1da }), 0.6);
   const sconce = (x, z, facing, light = false) => {
     const y = 2.2;
-    k.cbox(x, y - 0.12, z, facing === 'x' ? 0.08 : 0.14, 0.24, facing === 'x' ? 0.14 : 0.08, white);
+    k.cbox(x, y - 0.12, z, facing === 'x' ? 0.08 : 0.14, 0.24, facing === 'x' ? 0.14 : 0.08, sconceM);
     for (const dir of [1, -1]) {
       const g = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.0), glowMat);
       g.position.set(x, y + dir * 0.5 - 0.12, z); if (facing === 'x') g.rotation.y = Math.PI / 2;
@@ -507,7 +513,7 @@ export function buildWorld(scene, T) {
     k.cbox(0, 0, 0.1, 0.04, 0.28, 0.03, C(0x2a2a2a));
     k.cbox(0, 0.12, 0.06, wide, wide * 0.6, 0.035, C(0x1b1b1d));
     // every screen has its own material: off until someone sits down, then it boots (main.js updateScreens)
-    const sm = basic(T.screen, { color: 0x7a7a7a });
+    const sm = glow(basic(T.screen, { color: 0x7a7a7a }), 0.85);
     const q = k.wallQuad(0, 0.12 + wide * 0.3, 0.035, wide - 0.04, wide * 0.6 - 0.04, sm, Math.PI);
     q.userData.dynamic = true;
     k.screens.push({ m: sm, q, state: 'off', t: 0, idle: 99, next: 0 });
@@ -694,7 +700,7 @@ export function buildWorld(scene, T) {
     // the opening between posts 1 and 2 is the way in (no door)
     // a long bright linear pendant: the meeting room is the brightest room in the building
     k.cbox(3.6, 2.86, -22.6, 0.14, 0.06, 2.9, C(0x1d1d1f));
-    k.cbox(3.6, 2.845, -22.6, 0.1, 0.02, 2.8, basic(null, { color: 0xffffff }));
+    k.cbox(3.6, 2.845, -22.6, 0.1, 0.02, 2.8, glow(basic(null, { color: 0xffffff }), 0.8));
     for (const dz of [-1.2, 1.2]) k.cbox(3.6, 2.92, -22.6 + dz, 0.01, H - 2.92, 0.01, C(0x1d1d1f));
     for (const zz of [-23.6, -22.6, -21.6]) { const p = new THREE.PointLight(0xf3f5ff, 1, 7.5, 1.3); p.position.set(3.6, 2.7, zz); p.userData.boost = 2.4; k.add(p); k.lights.push(p); }
     // tables pushed together, light wood, black trestle legs
@@ -808,7 +814,7 @@ export function buildWorld(scene, T) {
     // the jukebox against the party wall, with the studio iPad hooked into it (see main.js for the music)
     {
       const wood = M('darkWood'), chrome2 = C(0xd8d8dc);
-      const glowA = basic(null, { color: 0xff8a2a }), glowB = basic(null, { color: 0xffd04a });
+      const glowA = glow(basic(null, { color: 0xff8a2a }), 0.9), glowB = glow(basic(null, { color: 0xffd04a }), 0.9);
       const jb = group(-0.48, -18.3, -Math.PI / 2, () => {
         k.cbox(0, 0, 0, 0.9, 1.1, 0.55, wood);                                              // cabinet
         const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.55, 14, 1, false, -Math.PI / 2, Math.PI), wood);
