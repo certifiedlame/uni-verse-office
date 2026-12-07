@@ -403,6 +403,48 @@ addAsk('enzo', ['Quote me something.', () => quoteLines()], ['Make up a poem!', 
 AP2.enzo = [() => ({ lines: ['dOM! Listen.', ...quoteLines()], choices: [['Who said that?', ['A poet, dOM. Like me.']], ['Do one of yours.', ['You asked for it.'], null, () => poemTalk()]] }),
   () => ({ lines: ['dOM! I wrote you something.'], choices: [['Let me hear it.', [], null, () => poemTalk('Dom')], ['Please no.', ['Too late. It lives in my heart now.']]] })];
 PERSONA.enzo.acts = [...PERSONA.enzo.acts, [0.08, 'yap', ['owen', 'yana', 'samira', 'geri'], ['Listen to this one.', ...POETRY.map((q) => q[0]), 'Okay okay okay. Deep, right?']]];
+// ------------------------------------------------------------ Samira's dating stories: men who work with their hands, all very devout (three, told in turn)
+// T(lines, [[label, reply, next?]]) - a step of a story
+const T = (lines, choices) => ({ lines, choices: choices.map(([label, reply, next]) => [label, reply, null, next]) });
+const DATES = [
+  () => T(['Okay. So. The carpenter.', 'Hands like... Dom. HANDS.', 'He built me a chair on our second date.'], [
+    ['A whole chair?', ['A whole chair. Oak.'], () => T(['Then I find out he is an Old Believer.', 'Russian Orthodox. The OLD rite. Very old.', 'He is not allowed to shave. Ever.'], [
+      ['How was the beard?', ['Magnificent. Like kissing a hedge.'], () => DATE1_END()],
+      ['Was that a problem?', ['The beard? No.', 'The calendar? Yes.'], () => DATE1_END()]])],
+    ['On date two?', ['Shut up. It was romantic.'], () => T(['Then I find out he is an Old Believer.', 'Russian Orthodox. The OLD rite.', 'Beard forever. Prayers forever. Standing up.'], [
+      ['Standing up?', ['Hours, Dom. Standing.', 'My legs. Were. Dying.'], () => DATE1_END()],
+      ['Sounds intense.', ['Intense is my type. Shut up.'], () => DATE1_END()]])]]),
+  () => T(['Okay. The welder.', 'Sparks, Dom. Actual sparks. Every day.'], [
+    ['Romantic.', ['SO romantic.'], () => DATE2_MID()],
+    ['Dangerous.', ['That is the point. Shut up.'], () => DATE2_MID()]]),
+  () => T(['The stonemason.', 'He restored old churches. Forearms like... shut up, I know.'], [
+    ['Go on.', [], () => DATE3_MID()],
+    ['Another one?', ['There is always another one, Dom.'], () => DATE3_MID()]]),
+];
+const DATE1_END = () => T(['He follows the old calendar. Christmas is in January.', 'I gave him his present on December 25th.', 'He looked at me like I was insane.'], [
+  ['What happened?', ['We broke up on his New Year.', 'Which is my January 14th.', 'I kept the chair.']],
+  ['Did you keep the chair?', ['Obviously I kept the chair.', 'I sit on it every day. Emotionally.']]]);
+const DATE2_MID = () => T(['Ethiopian Orthodox. Very devout.', 'They fast like two hundred days a year.', 'No meat, no dairy. Nothing at all until the afternoon.'], [
+  ['Two hundred days?', ['I counted. I made a spreadsheet.'], () => DATE2_END()],
+  ['That is commitment.', ['More commitment than he gave ME.'], () => DATE2_END()]]);
+const DATE2_END = () => T(['So for our three months I book a steakhouse.', 'The best one in Amsterdam.', 'It was a Wednesday.'], [
+  ['...a fasting day?', ['A FASTING day.', 'He ordered a side salad. No dressing.', 'Then he forgave me. Out loud. In front of the waiter.']],
+  ['How was the steak?', ['Incredible. Both of them.', 'He watched me eat two steaks.', 'We did not make it to the next fast.']]]);
+const DATE3_MID = () => T(['Greek Orthodox. He goes on a pilgrimage.', 'Mount Athos. A whole mountain of monks.', 'No women allowed. At all. For a thousand years.'], [
+  ['So you waited?', ['I waited. Like a widow. In Amsterdam.'], () => DATE3_END()],
+  ["You couldn't visit?", ['Not even a female goat, Dom.', 'I checked.'], () => DATE3_END()]]);
+const DATE3_END = () => T(['Two weeks later he sends a letter.', 'A LETTER, Dom. On paper. With a stamp.', 'He is staying. He is becoming a monk.'], [
+  ['No way.', ['Way.', 'I lost a man to a mountain.', 'A MOUNTAIN, Dom.']],
+  ['At least he found peace?', ['He found peace. I found the apps again.', 'Shut up. Next.']]]);
+function samiraDate(n) {
+  const k = n.dateN || 0, i = k % DATES.length; n.dateN = k + 1;
+  const t = DATES[i]();
+  if (i === 0 && k > 0) t.lines.unshift('Okay, from the top.');
+  return t;
+}
+more('samira', 'talk', ['I have a type, Dom. Hands.', 'Do you know any carpenters? Single ones? Asking for me.']);
+addAsk('samira', ["How's your dating life?", ['Oh. Oh, Dom. Sit down.'], null, (n) => samiraDate(n)]);
+AP2.samira.push((n) => ({ lines: ['Dom. Sit down.', 'I need to tell you about a guy.'], choices: [['Tell me everything.', [], null, () => samiraDate(n)], ['Not again...', ['Yes again. Shut up.'], null, () => samiraDate(n)]] }));
 for (const [id, list] of Object.entries(AP2)) {
   const base = APPROACH[id];
   APPROACH[id] = (n, now) => {
@@ -433,7 +475,7 @@ const GATHER = {
   lunch: {
     _: ['Mmm.', 'So good.', 'Pass the bread?', 'Is there more?', 'Seconds!', 'Kiara, this is amazing.'],
     daan: ['Love this. Love this team.', 'Honestly? Best lunch in Amsterdam.'], perre: ['This soup is a statement.', 'Hot take: bread is overrated.', 'Jip, you are wrong about the font.'],
-    bente: ['At least this one did not burn.', 'Better than my breakfast. Ha.'], samira: ['Would you rather only eat soup forever?', 'Shut up, this is so good.', 'Boiled uncle.'],
+    bente: ['At least this one did not burn.', 'Better than my breakfast. Ha.'], samira: ['Would you rather only eat soup forever?', 'Shut up, this is so good.', 'Boiled uncle.', 'Anyone know a single plumber? Devout is fine. Devout is preferred.'],
     jip: ['♪ soup soup soup ♪', 'Drinks Friday? Yes? Yes.'], yana: ["What's the tea?", 'Tell me something fun. Anything.'],
     rein: ['Brought my own. Eggs. Avocado.', 'Frietje wants your crust.'], tom: ['Itadakimasu!', 'My daughter would love this. She hates everything.'],
     rob: ['Good.', 'Mm.'], sjoerd: ['Is it Friday? Feels like a Friday.', 'At 42 you appreciate soup.'], erifili: ['...good soup.', '...'],
