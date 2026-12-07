@@ -233,6 +233,14 @@ let playerArmsT = 0, menaceT = 0, crewErr = false;
 const crew = createCrew({ scene, world, WORKERS, hooks: {
   onDap: () => { if (P.seat) return; player.arms = 'dap'; playerArmsT = 1.3; blip(660, 0.05, 0.05); setTimeout(() => blip(990, 0.07, 0.05), 90); },
   onSmashEnd: () => standUp(),
+  // the crew's smokers out by the tree: a wisp off the tip, or a big exhale
+  onPuff: (av, exhale, yaw) => {
+    if (!av.root.visible) return;
+    if (!exhale) { av.cigTip.getWorldPosition(_v); puff(_v, { vy: 0.35, r: 0.015, grow: 0.07, life: 1.8, op: 0.35 }); return; }
+    av.head.getWorldPosition(_v); _v.y -= 0.05;
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw); _v.x += fx * 0.22; _v.z += fz * 0.22;
+    for (let i = 0; i < 6; i++) puff(_v, { vx: fx * (0.5 + i * 0.08), vy: 0.12 + i * 0.03, vz: fz * (0.5 + i * 0.08), r: 0.04, grow: 0.28, life: 2.6 + i * 0.15, op: 0.5 });
+  },
 } });
 function standUp() { if (!P.seat) return; const s = P.seat; P.seat = null; P.x = s.standX; P.z = s.standZ; player.pose = 'stand'; player.arms = 'none'; }
 // a touch device? -> on-screen controls and lighter rendering
@@ -784,7 +792,7 @@ function frame(nowMs) {
         const seat = !P.seat && crew.trySit(P);
         const n = seat ? null : crew.nearest(P), it = seat ? null : nearestTalk();
         if (seat) { P.seat = seat; P.x = seat.x; P.z = seat.z; P.yaw = seat.yaw; blip(990, 0.05, 0.04); brawl.open(); }
-        else if (n && (!it || Math.hypot(n.x - P.x, n.z - P.z) < Math.hypot(it.x - P.x, it.z - P.z) + 0.3)) { const tl = crew.talk(n); dialog.show(n.def.id === 'geri' ? geriLines() : tl, portraitOf(n)); blip(990, 0.05, 0.04); }
+        else if (n && (!it || Math.hypot(n.x - P.x, n.z - P.z) < Math.hypot(it.x - P.x, it.z - P.z) + 0.3)) { const tl = crew.talk(n); dialog.show(n.def.id === 'geri' ? [tl[0], ...geriLines()] : tl, portraitOf(n)); blip(990, 0.05, 0.04); }
         else if (it) {
           if (it.name === 'mirror') dialog.show(['You look into the tiny mirror.', "DOMINIC: ...lookin' good."], PORTRAITS.dom);
           else if (it.name === 'ashtray') { if (ciggies > 0) startSmoke(false); else dialog.show(['A dented tin tray on the tree pit, full of butts.', "Geri's smoking spot. You'd need a ciggie first."]); }
@@ -829,7 +837,7 @@ function frame(nowMs) {
   fade += Math.sign(fadeTarget - fade) * Math.min(Math.abs(fadeTarget - fade), dt * fadeSpeed);
   fadeEl.style.opacity = fade;
 
-  try { crew.update(dt, now, P, state === 'play'); } catch (e) { if (!crewErr) { crewErr = true; console.error(e); } }   // a crew bug must never freeze the game
+  try { crew.update(dt, now, P, state === 'play', insideNow); } catch (e) { if (!crewErr) { crewErr = true; console.error(e); } }   // a crew bug must never freeze the game
   updatePuffs(dt);
   if (menaceT > 0) menaceT -= dt;
   if (playerArmsT > 0) { playerArmsT -= dt; if (playerArmsT <= 0) player.arms = 'none'; }

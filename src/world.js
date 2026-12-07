@@ -385,11 +385,14 @@ export function buildWorld(scene, T) {
   autoDoor(6.7, -6.55, -Math.PI / 2, -Math.PI + 0.35, 0.88, -6.1);     // right toilet (off the 297 hall)
   // wall-base shadow strips
   aoStrip(0.15, -25, 0.15, -0.45, 'l'); aoStrip(6.7, -25, 6.7, -0.45, 'r');
-  aoStrip(-6.2, -22, -6.2, -0.45, 'l'); aoStrip(-0.15, -22, -0.15, -0.45, 'r');
+  // the left outer wall of 296 steps 0.42 m into the room from z -10.75 to the front (leaving the toilet door clear)
+  k.box(-6.2, 0, -10.75, 0.42, H, 4.3, plaster, { collide: true, tile: 2 });
+  k.box(-6.2, 0, -5.45, 0.42, H, 5.0, plaster, { collide: true, tile: 2 });
+  aoStrip(-6.2, -22, -6.2, -10.75, 'l'); aoStrip(-5.78, -10.75, -5.78, -6.45, 'l'); aoStrip(-5.78, -5.45, -5.78, -0.45, 'l'); aoStrip(-0.15, -22, -0.15, -0.45, 'r');
   aoStrip(0.15, -25, 6.7, -25, 'b'); aoStrip(-6.2, -22, -0.15, -22, 'b');
   aoStrip(0.15, -19.45, 6.7, -19.45, 'b', 0.35); aoStrip(0.15, -19.55, 6.7, -19.55, 'f', 0.35);
   // roofs: invisible shadow casters so the sun only gets in through the windows
-  caster(-6.5, H + 0.02, -25.3, 13.5, 0.2, 25.0);
+  caster(-6.5, H + 0.02, -22.3, 6.35, 0.2, 22.0); caster(-0.15, H + 0.02, -25.3, 7.15, 0.2, 25.0);   // (the yard behind 296 is open sky)
   caster(-8.4, H + 0.02, -7.3, 1.9, 0.2, 2.8); caster(7.0, H + 0.02, -7.5, 1.9, 0.2, 2.8);
 
   // ---- the two toilets: small separate rooms, each with a tiny sink and mirror
@@ -421,14 +424,37 @@ export function buildWorld(scene, T) {
   toilet(-8.2, -6.5, -7.1, -4.7, 'r', 'wcL');
   toilet(7.0, 8.7, -7.3, -4.9, 'l', 'wcR');
 
-  // back wall of 296 (behind the back hall) with a window to the neighbour yard
-  k.wall(-6.5, -22.3, 6.35, 0.3, H, plaster, 'back296', { tile: 2 });
+  // back wall of 296: a low row of windows (behind the couch, the plant and the printer) and a high row above the ticker
+  {
+    const z = -22.3, X0 = -6.5, X1 = -0.15;
+    const holes = [
+      { x0: -5.1, x1: -3.95, y0: 0.75, y1: 1.75 }, { x0: -2.95, x1: -2.15, y0: 0.75, y1: 1.75 }, { x0: -1.9, x1: -0.5, y0: 0.75, y1: 1.75 },
+      { x0: -5.5, x1: -4.4, y0: 2.55, y1: 3.35 }, { x0: -3.95, x1: -2.55, y0: 2.55, y1: 3.35 }, { x0: -1.9, x1: -0.65, y0: 2.55, y1: 3.35 },
+    ];
+    const xs = [...new Set([X0, X1, ...holes.flatMap((h) => [h.x0, h.x1])])].sort((a, b) => a - b);
+    for (let i = 0; i < xs.length - 1; i++) {      // wall in vertical strips, leaving the window openings out
+      const a = xs[i], b = xs[i + 1], in_ = holes.filter((h) => h.x0 <= a + 1e-6 && h.x1 >= b - 1e-6).sort((p, q) => p.y0 - q.y0);
+      let y = 0;
+      for (const h of in_) { if (h.y0 > y) k.wall(a, z, b - a, 0.3, h.y0 - y, plaster, 'back296', { y0: y, tile: 2 }); y = h.y1; }
+      if (H > y) k.wall(a, z, b - a, 0.3, H - y, plaster, 'back296', { y0: y, tile: 2, collide: y < 1 });
+    }
+    for (const h of holes) shopWindow(h.x0, h.y0, h.x1 - h.x0, h.y1 - h.y0, h.x1 - h.x0 > 1.2 ? 2 : 1, 1, white, z + 0.15, 'back296');
+    // the little yard behind it: bricks, a neighbour's back wall, a couple of pots
+    k.floorQuad(X0, -25.3, X1 - X0, 3.0, M('courtyardBricks'), 0.001, 1);
+    k.collide(X0, -25.3, X1 - X0, 3.0);
+    k.wallQuad((X0 + X1) / 2, 3.6, -25.29, X1 - X0, 7.2, M('brickBrown'), 0, 1);
+    for (const wx of [-5.0, -3.2, -1.4]) for (const wy of [1.5, 4.9]) k.wallQuad(wx, wy, -25.28, 1.1, 1.6, M('winWhite4'));
+    for (const [px, pz, r] of [[-5.9, -24.8, 0.35], [-0.8, -24.9, 0.3], [-3.6, -25.0, 0.25]]) {
+      k.cyl(px, 0, pz, r * 0.8, r * 0.7, r * 1.2, M('potTerracotta'), 8);
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r * 1.3, 0), M('leaves', { flatShading: true })); m.position.set(px, r * 1.9, pz); k.add(m);
+    }
+  }
   // the LED ticker above the green couch (scrolls things people say; texture animated from main.js)
   k.ticker = createTicker();
   k.cut('back296', k.box(-4.95, 1.86, -22.0, 2.7, 0.52, 0.07, C(0x141416)));
   k.cut('back296', k.wallQuad(-3.6, 2.12, -21.925, 2.56, 0.4, glow(basic(k.ticker.texture), 0.9)));
   k.talk(-3.6, -21.3, 0.6, 'ticker', ['The LED ticker.', 'It knows everything anyone ever said in here.']);
-  k.box(-6.5, 0, -40, 6.35, H + 0.05, 17.7, k.capMat, { collide: true }); // closed neighbour yard
+  k.box(-6.5, 0, -40, 6.35, H + 0.05, 14.7, k.capMat, { collide: true }); // closed neighbour block behind the little yard
 
   // back wall of 297 -> courtyard: door + two windows, two tiers
   {
@@ -471,7 +497,7 @@ export function buildWorld(scene, T) {
   };
   [-3.0, -7.6, -20.6, -23.9].forEach((z, i) => sconce(6.68, z, 'x', i % 2 === 0));
   [-2.9, -7.2, -13.2, -21.5].forEach((z, i) => sconce(0.17, z, 'x', i % 2 === 1));
-  [-3.0, -9.0, -15.0, -20.0].forEach((z, i) => sconce(-6.18, z, 'x', i % 2 === 0));
+  [-3.0, -9.0, -15.0, -20.0].forEach((z, i) => sconce(z > -10.75 ? -5.76 : -6.18, z, 'x', i % 2 === 0));
   [-7.2, -19.5].forEach((z, i) => sconce(-0.17, z, 'x', i === 0));
   // a couple of warm pendant pools in the middle of the rooms (on more at night)
   for (const [x, z] of [[3.4, -5.0], [3.4, -12.0], [3.4, -17.0], [-3.2, -4.5], [-3.2, -11.0], [-3.2, -17.5]]) { const p = new THREE.PointLight(0xfff6ee, 1.0, 6.5, 1.6); p.position.set(x, 2.9, z); k.add(p); k.lights.push(p); }
@@ -842,6 +868,7 @@ export function buildWorld(scene, T) {
         for (const s of [-1, 1]) for (let i = 0; i < 3; i++) k.cbox(0.77 + i * 0.045, 0.02, s * 0.055, 0.012, 0.012, 0.02, C(0xd0d0d0));
       }, 0.6);
       sg.rotation.z = -0.06;
+      sg.traverse((o) => (o.userData.dynamic = true)); k.couchGuitar = sg;   // Owen picks it up to play (crew.js)
       k.talk(-4.15, -21.1, 1.1, 'couch', ['The green couch, with a cherry-red guitar on it.', 'Totally-not-a-Gibson SG. Three chords and', 'a dream, during every render.']);
     }
     // printer in the back corner, plants
@@ -880,21 +907,21 @@ export function buildWorld(scene, T) {
       k.shadow(-0.5, -18.1, 0.9, 1.6);
       k.talk(-1.1, -18.1, 0.9, 'jukebox', ['The jukebox, hooked up to the studio iPad.', 'Somebody always has a playlist ready.']);
     } plant(-0.55, -1.15, 1.9);
-    plant(-5.75, -10.4, 1.2, { type: 'bush' });
+    plant(-5.42, -10.35, 1.2, { type: 'bush' });
     // Frietje's bed, out in the open behind Rein and Tom's desks (Frietje herself: see crew.js)
     const bed = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.12, 4, 10), C(0x5a2e28)); bed.rotation.x = -Math.PI / 2; bed.position.set(-0.8, 0.1, -8.6); k.add(bed);
     k.cyl(-0.8, 0, -8.6, 0.31, 0.31, 0.06, C(0x6e3a33), 10);
     k.talk(-0.8, -8.6, 1.0, 'dogbed', ["Frietje's bed.", 'Hers. Nobody else\'s. Ever.']);
     // coat rack, art, fan, bin
-    k.cyl(-5.75, 0, -1.6, 0.22, 0.25, 0.03, black); k.cyl(-5.75, 0, -1.6, 0.025, 0.025, 1.75, black, 4);
-    for (let i = 0; i < 4; i++) { const a = k.cbox(-5.75, 1.6, -1.6, 0.03, 0.03, 0.35, black); a.rotation.set(0.5, i * Math.PI / 2, 0); }
-    k.cbox(-5.65, 0.9, -1.55, 0.25, 0.8, 0.2, C(0x2f3b2e));
-    k.collide(-6.0, -1.85, 0.5, 0.5);
-    k.wallQuad(-6.18, 1.6, -3.9, 0.45, 0.6, mat(T.art3), Math.PI / 2);
-    k.wallQuad(-6.18, 1.6, -8.0, 0.5, 0.7, mat(T.art1), Math.PI / 2);
-    k.cyl(-5.8, 0, -8.9, 0.18, 0.2, 0.03, C(0xdcdcdc)); k.cyl(-5.8, 0, -8.9, 0.02, 0.02, 1.2, C(0xdcdcdc), 4);
-    k.cyl(-5.8, 1.2, -8.9, 0.25, 0.25, 0.08, C(0xe8e8e8), 10).rotation.x = Math.PI / 2;
-    k.talk(-5.6, -8.9, 0.7, 'fan', ['A standing fan.', 'In the summer, it is the most popular colleague.']);
+    k.cyl(-5.35, 0, -1.6, 0.22, 0.25, 0.03, black); k.cyl(-5.35, 0, -1.6, 0.025, 0.025, 1.75, black, 4);
+    for (let i = 0; i < 4; i++) { const a = k.cbox(-5.35, 1.6, -1.6, 0.03, 0.03, 0.35, black); a.rotation.set(0.5, i * Math.PI / 2, 0); }
+    k.cbox(-5.25, 0.9, -1.55, 0.25, 0.8, 0.2, C(0x2f3b2e));
+    k.collide(-5.6, -1.85, 0.5, 0.5);
+    k.wallQuad(-5.76, 1.6, -3.9, 0.45, 0.6, mat(T.art3), Math.PI / 2);
+    k.wallQuad(-5.76, 1.6, -8.0, 0.5, 0.7, mat(T.art1), Math.PI / 2);
+    k.cyl(-5.4, 0, -8.9, 0.18, 0.2, 0.03, C(0xdcdcdc)); k.cyl(-5.4, 0, -8.9, 0.02, 0.02, 1.2, C(0xdcdcdc), 4);
+    k.cyl(-5.4, 1.2, -8.9, 0.25, 0.25, 0.08, C(0xe8e8e8), 10).rotation.x = Math.PI / 2;
+    k.talk(-5.2, -8.9, 0.7, 'fan', ['A standing fan.', 'In the summer, it is the most popular colleague.']);
     k.cyl(-2.2, 0, -9.6, 0.13, 0.13, 0.4, C(0x1d1d1d), 8, { collide: true });
   }
 

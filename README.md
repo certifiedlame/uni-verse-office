@@ -51,7 +51,9 @@ People without a desk drop in now and then. Schedules follow the in-game clock, 
 - **Owen**: stand in front of him and strike a pose (X / trigger / POSE). He'll head for the sofa to play Smash. Press Z at the sofa to sit down and play.
   Push the stick to get up again (he won't take it well).
 
-Everyone else is in all day for now; proper hours can follow. Everyone's look is a placeholder that is easy to change in `CREW` in `src/crew.js`.
+Everyone else is in all day for now; proper hours can follow.
+
+Behaviour patterns and conversation topics come from the character sheet (v001), in `PERSONA` in `src/crew.js`: what each person says when you talk to them, little desk mutterings, and activities picked now and then. Examples: Owen playing guitar on the green couch, Geri, Luka and Erifili going out to the tree for a smoke, Sjoerd calling people over to his screen, Enzo's lunch count, Samira's would-you-rather rounds, Joe's rants (with Kris laughing), Kiara watering the plants, and Daan dapping up everyone he passes. Debug: `__uv.crew.act('owen', 'guitar')`. Everyone's look is a placeholder that is easy to change in `CREW` in `src/crew.js`.
 The options are listed at the top of `src/avatar.js`.
 
 ## Layout
