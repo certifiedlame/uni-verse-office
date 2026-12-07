@@ -708,17 +708,22 @@ const timeSlider = document.getElementById('timeT'), timeVal = document.getEleme
 let timeDragging = false;
 timeSlider.addEventListener('input', () => {
   timeDragging = true;
-  const d = new Date();
-  timeOffsetH = timeSlider.value / 60 - (d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600);
+  // keep whichever calendar day is showing; only the time of day moves
+  const day = nowShifted(); day.setHours(0, 0, 0, 0);
+  timeOffsetH = (day.getTime() + timeSlider.value * 60000 - Date.now()) / 3600000;
   timeDirty = true;
 });
 timeSlider.addEventListener('change', () => { timeDragging = false; });
 timeSlider.addEventListener('pointerup', () => { timeDragging = false; timeSlider.blur(); });
 timeSlider.addEventListener('keydown', (e) => e.preventDefault());
 document.getElementById('timeNow').addEventListener('click', () => { timeOffsetH = 0; timeDirty = true; });
+// calendar days: step a whole day back / forward to check who is in on which day
+document.getElementById('dayPrev').addEventListener('click', () => { timeOffsetH -= 24; timeDirty = true; });
+document.getElementById('dayNext').addEventListener('click', () => { timeOffsetH += 24; timeDirty = true; });
+const DAYN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], MONN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 function syncTimeUI(now) {
   if (!timeDragging) timeSlider.value = now.getHours() * 60 + now.getMinutes();
-  timeVal.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + (Math.abs(timeOffsetH) < 0.01 ? ' LIVE' : '');
+  timeVal.textContent = DAYN[now.getDay()] + ' ' + String(now.getDate()).padStart(2, '0') + ' ' + MONN[now.getMonth()] + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + (Math.abs(timeOffsetH) < 0.01 ? ' LIVE' : '');
 }
 const tmp = new THREE.Vector3();
 
@@ -940,4 +945,4 @@ updateDaylight(nowShifted());
 clock.update(nowShifted());
 syncTimeUI(nowShifted());
 nextFrame(frame);
-window.__uv = { stats, P, world, scene, setHour(h) { const d = new Date(); timeOffsetH = h - (d.getHours() + d.getMinutes() / 60); timeDirty = true; }, get el() { return lastEl; }, get state() { return state; }, get camT() { return camT; }, set camT(v) { setCamT(v); }, post, WORKERS, crew, brawl };  // debug handle
+window.__uv = { stats, P, world, scene, setHour(h) { const d = nowShifted(); d.setHours(0, 0, 0, 0); timeOffsetH = (d.getTime() + h * 3600e3 - Date.now()) / 3600e3; timeDirty = true; }, get el() { return lastEl; }, get state() { return state; }, get camT() { return camT; }, set camT(v) { setCamT(v); }, post, WORKERS, crew, brawl };  // debug handle

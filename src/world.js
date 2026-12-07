@@ -392,7 +392,7 @@ export function buildWorld(scene, T) {
   aoStrip(0.15, -25, 6.7, -25, 'b'); aoStrip(-6.2, -22, -0.15, -22, 'b');
   aoStrip(0.15, -19.45, 6.7, -19.45, 'b', 0.35); aoStrip(0.15, -19.55, 6.7, -19.55, 'f', 0.35);
   // roofs: invisible shadow casters so the sun only gets in through the windows
-  caster(-6.5, H + 0.02, -22.3, 6.35, 0.2, 22.0); caster(-0.15, H + 0.02, -25.3, 7.15, 0.2, 25.0);   // (the yard behind 296 is open sky)
+  caster(-6.5, H + 0.02, -25.3, 13.5, 0.2, 25.0);
   caster(-8.4, H + 0.02, -7.3, 1.9, 0.2, 2.8); caster(7.0, H + 0.02, -7.5, 1.9, 0.2, 2.8);
 
   // ---- the two toilets: small separate rooms, each with a tiny sink and mirror
@@ -439,22 +439,13 @@ export function buildWorld(scene, T) {
       if (H > y) k.wall(a, z, b - a, 0.3, H - y, plaster, 'back296', { y0: y, tile: 2, collide: y < 1 });
     }
     for (const h of holes) shopWindow(h.x0, h.y0, h.x1 - h.x0, h.y1 - h.y0, h.x1 - h.x0 > 1.2 ? 2 : 1, 1, white, z + 0.15, 'back296');
-    // the little yard behind it: bricks, a neighbour's back wall, a couple of pots
-    k.floorQuad(X0, -25.3, X1 - X0, 3.0, M('courtyardBricks'), 0.001, 1);
-    k.collide(X0, -25.3, X1 - X0, 3.0);
-    k.wallQuad((X0 + X1) / 2, 3.6, -25.29, X1 - X0, 7.2, M('brickBrown'), 0, 1);
-    for (const wx of [-5.0, -3.2, -1.4]) for (const wy of [1.5, 4.9]) k.wallQuad(wx, wy, -25.28, 1.1, 1.6, M('winWhite4'));
-    for (const [px, pz, r] of [[-5.9, -24.8, 0.35], [-0.8, -24.9, 0.3], [-3.6, -25.0, 0.25]]) {
-      k.cyl(px, 0, pz, r * 0.8, r * 0.7, r * 1.2, M('potTerracotta'), 8);
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r * 1.3, 0), M('leaves', { flatShading: true })); m.position.set(px, r * 1.9, pz); k.add(m);
-    }
   }
   // the LED ticker above the green couch (scrolls things people say; texture animated from main.js)
   k.ticker = createTicker();
   k.cut('back296', k.box(-4.95, 1.86, -22.0, 2.7, 0.52, 0.07, C(0x141416)));
   k.cut('back296', k.wallQuad(-3.6, 2.12, -21.925, 2.56, 0.4, glow(basic(k.ticker.texture), 0.9)));
   k.talk(-3.6, -21.3, 0.6, 'ticker', ['The LED ticker.', 'It knows everything anyone ever said in here.']);
-  k.box(-6.5, 0, -40, 6.35, H + 0.05, 14.7, k.capMat, { collide: true }); // closed neighbour block behind the little yard
+  k.box(-6.5, 0, -40, 6.35, H + 0.05, 17.7, k.capMat, { collide: true }); // closed neighbour yard: the 296 windows look out on black
 
   // back wall of 297 -> courtyard: door + two windows, two tiers
   {
@@ -873,7 +864,7 @@ export function buildWorld(scene, T) {
     }
     // printer in the back corner, plants
     k.talk(-0.6, -21.4, 0.8, 'printer', ['The printer.', 'It senses fear. And deadlines.']);
-    plant(-2.85, -21.6, 1.9, { type: 'paddle' });
+    plant(-0.45, -21.72, 1.9, { type: 'paddle' });
     // the jukebox against the party wall, with the studio iPad hooked into it (see main.js for the music)
     {
       const wood = M('darkWood'), chrome2 = C(0xd8d8dc);
@@ -913,16 +904,15 @@ export function buildWorld(scene, T) {
     k.cyl(-0.8, 0, -8.6, 0.31, 0.31, 0.06, C(0x6e3a33), 10);
     k.talk(-0.8, -8.6, 1.0, 'dogbed', ["Frietje's bed.", 'Hers. Nobody else\'s. Ever.']);
     // coat rack, art, fan, bin
-    k.cyl(-5.35, 0, -1.6, 0.22, 0.25, 0.03, black); k.cyl(-5.35, 0, -1.6, 0.025, 0.025, 1.75, black, 4);
-    for (let i = 0; i < 4; i++) { const a = k.cbox(-5.35, 1.6, -1.6, 0.03, 0.03, 0.35, black); a.rotation.set(0.5, i * Math.PI / 2, 0); }
-    k.cbox(-5.25, 0.9, -1.55, 0.25, 0.8, 0.2, C(0x2f3b2e));
-    k.collide(-5.6, -1.85, 0.5, 0.5);
+    k.cyl(-5.5, 0, -0.72, 0.2, 0.22, 0.03, black); k.cyl(-5.5, 0, -0.72, 0.025, 0.025, 1.75, black, 4);
+    for (let i = 0; i < 4; i++) { const a = k.cbox(-5.5, 1.6, -0.72, 0.03, 0.03, 0.35, black); a.rotation.set(0.5, i * Math.PI / 2, 0); }
+    k.cbox(-5.4, 0.9, -0.67, 0.25, 0.8, 0.2, C(0x2f3b2e));
+    k.collide(-5.72, -0.94, 0.44, 0.44);
     k.wallQuad(-5.76, 1.6, -3.9, 0.45, 0.6, mat(T.art3), Math.PI / 2);
     k.wallQuad(-5.76, 1.6, -8.0, 0.5, 0.7, mat(T.art1), Math.PI / 2);
     k.cyl(-5.4, 0, -8.9, 0.18, 0.2, 0.03, C(0xdcdcdc)); k.cyl(-5.4, 0, -8.9, 0.02, 0.02, 1.2, C(0xdcdcdc), 4);
     k.cyl(-5.4, 1.2, -8.9, 0.25, 0.25, 0.08, C(0xe8e8e8), 10).rotation.x = Math.PI / 2;
     k.talk(-5.2, -8.9, 0.7, 'fan', ['A standing fan.', 'In the summer, it is the most popular colleague.']);
-    k.cyl(-2.2, 0, -9.6, 0.13, 0.13, 0.4, C(0x1d1d1d), 8, { collide: true });
   }
 
   // ============================================================ COURTYARD

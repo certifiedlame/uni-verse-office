@@ -127,7 +127,7 @@ const PERSONA = {
     acts: [[0.2, 'yap', ['samira', 'enzo', 'owen'], ["What's the tea?", 'Where did you get that?', 'Obsessed.', 'Tell me everything.']]] },
   rein: { talk: ['Hey Dom.', 'Eggs and avocado. Again. No regrets.', "If you see Frietje, she's probably right behind me."], acts: [[0.12, 'lunchprep']] },
   tom: { talk: ['Nani?!', 'Sumimasen.', 'Why did the scarecrow win an award? He was outstanding in his field.', "I'm reading a book on anti-gravity. Can't put it down."],
-    mutter: ['Nani?!', 'Sumimasen...'], acts: [[0.12, 'journal']] },
+    mutter: ['Nani?!', 'Sumimasen...'] },
   rob: { talk: ['Hey.', 'Mm. Yeah.', '...'] },
   sjoerd: { talk: ["I'm 42, you know.", 'Good to be back. Feels good to be back.', "I'm leaving. Well. In a bit.", 'Come look at this. No wait. Hold on.'],
     mutter: ['Ooh!', 'Nooo...', 'Yes! YES!', 'Wait what?', 'Hmm.'], mutterRate: 0.04,
@@ -142,7 +142,7 @@ const PERSONA = {
   denise: { talk: ['Hey Dom!', 'Did you fill in your hours?'] },
   liselot: { talk: ['Good morning, beautiful soul.', 'Breathe in... and out.', 'Want to try a handstand?'] },
   enzo: { talk: ['dOM!', 'Geriman!', 'Oweeen!', 'Lunch count, you in?'],
-    acts: [[0.12, 'lunchcount'], [0.15, 'yap', ['owen'], ['Oweeen!', 'Bro.', 'Haha no.', 'Okay okay okay.']]] },
+    acts: [[0.15, 'yap', ['owen'], ['Oweeen!', 'Bro.', 'Haha no.', 'Okay okay okay.']]] },
   owen: { talk: ['Yo Dom! Made a new tool with Claude, wanna see?', 'Wanna get destroyed at Smash?', "What's up, man?"],
     acts: [[0.18, 'guitar'], [0.12, 'visitdom'], [0.1, 'yap', ['enzo'], ['So I made this tool with Claude...', 'Dude.', 'Haha yes.', "That's sick."]]] },
   kiara: { talk: ['Hiii! Wait, what was I saying? Oh! Lunch is at 12:50. Also, did you water the plants? I did. I think.', 'Okay so, soup, but ALSO, have you seen my keys?'],
@@ -195,33 +195,61 @@ export function tickerLine() {
   return `${def.name.toUpperCase()}: ${pick(lines)}`;
 }
 
-// ------------------------------------------------------------ schedules (in-game clock)
-// ALL_IN: for now everybody is at the studio all the time and stays close to their own desk (schedules below are ignored)
-export const ALL_IN = true;
+// ------------------------------------------------------------ schedules (in-game clock + calendar), from the character sheet
+// ALL_IN: debug switch, everybody in all the time (ignores the schedules below)
+export const ALL_IN = false;
+const wd = (d) => d.getDay();                                  // 0 = Sunday
+const weekday = (d) => wd(d) >= 1 && wd(d) <= 5;
+const jit = (d, key, amt) => (hash(dayKey(d) + key) - 0.5) * amt;   // a little daily wobble on arrival/leaving times
+const someDays = (d, key, n) => [1, 2, 3, 4, 5].map((x) => [hash(weekKey(d) + key + x), x]).sort((a, b) => a[0] - b[0]).slice(0, n).some((p) => p[1] === wd(d));
+// Liselot's morning yoga: Wednesday or Thursday (decided per week), 7:45 - 9:30
+export const yogaDay = (d) => (hash(weekKey(d) + 'lis') < 0.5 ? 3 : 4);
+export const yogaNow = (d) => wd(d) === yogaDay(d) && hours(d) >= 7.75 && hours(d) < 9.5;
+const YOGIS = ['joep', 'enzo', 'rob', 'bente', 'daan', 'yana'];   // the regulars in her class (when they're in that day)
+function yanaDay(d) {   // two days a week between Tuesday and Friday, mostly Wednesday and Thursday
+  const r = hash(weekKey(d) + 'yana');
+  const pairs = [[3, 4, 0.45], [2, 3, 0.15], [4, 5, 0.15], [2, 4, 0.1], [3, 5, 0.1], [2, 5, 0.05]];
+  let acc = 0, days = pairs[0];
+  for (const p of pairs) { acc += p[2]; if (r < acc) { days = p; break; } }
+  return wd(d) === days[0] || wd(d) === days[1];
+}
+// days: which days they come in; a / b: arrive / leave (hours); gaps: [from, to] they're out (meetings, gym, walks)
+const HOURS = {
+  daan: { a: 9, b: 17.33, gaps: (d) => [[13.75 + hash(dayKey(d) + 'd1') * 0.5, 17 + hash(dayKey(d) + 'd2') * 0.1]] },   // meeting at 2, pops back at 5 for 20 min
+  perre: { days: (d) => someDays(d, 'perre', 2), a: 12, b: 16 },
+  bente: { days: (d) => [1, 2, 4].includes(wd(d)), a: 9.5, b: 17.5 },                     // not on Wednesday or Friday
+  samira: { a: 9.5, b: 17.5 }, jip: { a: 9.5, b: 17.5 }, quirine: { a: 9.25, b: 17.5 }, denise: { a: 9.5, b: 17.5 },
+  yana: { days: yanaDay, a: 9.75, b: 16.75 },
+  rein: { a: 9.0, b: 17.5, gaps: () => [[13.5, 13.85]] },                                 // the after-lunch walk with Joep and Frietje
+  tom: { a: 9.0, b: 17.5 },
+  rob: { days: (d) => someDays(d, 'rob', 3), a: 9.5, b: 17.5 },
+  sjoerd: { a: 10, b: 18.25 },
+  erifili: { days: (d) => wd(d) === 4 || wd(d) === 5, a: 9.5, b: 17.5 },                  // Thursday and Friday
+  sem: { days: (d) => someDays(d, 'sem', 3), a: (d) => 10 + hash(dayKey(d) + 'sem') * 4, len: 3.5 },
+  geri: { a: 10, b: 18.25 },
+  joep: { a: 8.5, b: 16, gaps: () => [[13.5, 13.85]] },
+  aurelion: { days: (d) => someDays(d, 'aur', 2), a: 10, b: 17 },
+  liselot: { days: (d) => wd(d) === yogaDay(d), a: 7.75, b: 9.5, exact: true },             // ONLY there for the yoga class
+  enzo: { a: 9, b: 18 },
+  owen: { a: 9.25, b: 17.92 },
+  kiara: { a: 11.83, b: 14, exact: true },                                                 // in at 11:50, lunch at 12:50, gone around 2
+  kris: { a: 10, b: 19 },
+  joe: { a: 11, b: 19.5 },
+  luka: { days: (d) => someDays(d, 'luka', 4), a: 9.5, b: 18, gaps: (d) => (hash(dayKey(d) + 'gym') < 0.5 ? [[15 + hash(dayKey(d) + 'g2'), 16.5 + hash(dayKey(d) + 'g2')]] : []) },   // the gym, every other day or so
+};
 function scheduleFor(def) {
-  const id = def.id;
-  if (ALL_IN) return () => true;
-  switch (id) {
-    case 'daan': return (d) => {     // in the morning, off to a meeting around two, back at five... for twenty minutes
-      const h = hours(d), r1 = hash(dayKey(d) + 'd1'), r2 = hash(dayKey(d) + 'd2');
-      return (h >= 9 && h < 13.75 + r1 * 0.5) || (h >= 17 + r2 * 0.1 && h < 17.33 + r2 * 0.1);
-    };
-    case 'perre': return (d) => { const h = hours(d), r = hash(dayKey(d) + 'p'); return h >= 11.85 + r * 0.4 && h < 15.8 + r * 0.4; };
-    case 'yana': return (d) => {      // two days a week, between Tuesday and Friday - mostly Wednesday and Thursday
-      const r = hash(weekKey(d) + 'yana');
-      const pairs = [[3, 4, 0.45], [2, 3, 0.15], [4, 5, 0.15], [2, 4, 0.1], [3, 5, 0.1], [2, 5, 0.05]];
-      let acc = 0, days = pairs[0];
-      for (const p of pairs) { acc += p[2]; if (r < acc) { days = p; break; } }
-      return d.getDay() === days[0] || d.getDay() === days[1];
-    };
-    case 'liselot': return (d) => {   // yoga on Wednesday or Thursday, 8:00 - 9:30, sometimes sticks around for a coffee
-      const day = hash(weekKey(d) + 'lis') < 0.5 ? 3 : 4;
-      const h = hours(d), coffee = hash(dayKey(d) + 'lisc') < 0.55 ? 0.4 : 0;
-      return d.getDay() === day && h >= 8 && h < 9.5 + coffee;
-    };
-    case 'sem': return (d) => hash(dayKey(d) + 'sem' + Math.floor(hours(d) / 2)) < 0.38;   // pops in now and then
-    default: return () => true;   // for now: always in (proper hours come later)
-  }
+  const id = def.id, o = HOURS[id];
+  if (ALL_IN || !o) return () => true;
+  return (d) => {
+    if (!weekday(d) || (o.days && !o.days(d))) return false;
+    const h = hours(d);
+    let a = typeof o.a === 'function' ? o.a(d) : o.a, b = o.len ? a + o.len : o.b;
+    if (!o.exact) { a += jit(d, id + 'a', 0.35); b += jit(d, id + 'b', 0.45); }
+    if (YOGIS.includes(id) && wd(d) === yogaDay(d)) a = Math.min(a, 7.75);              // yoga regulars come in early for the class
+    if (h < a || h >= b) return false;
+    for (const [g0, g1] of o.gaps ? o.gaps(d) : []) if (h >= g0 && h < g1) return false;
+    return true;
+  };
 }
 
 // ------------------------------------------------------------
@@ -250,25 +278,75 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     for (const [k] of list) if (segClear(x, z, NODES[k][0], NODES[k][1])) return k;
     return list[0][0];
   }
-  // points between a and b (b itself not included)
-  function route(ax, az, bx, bz) {
-    if (segClear(ax, az, bx, bz) && Math.hypot(bx - ax, bz - az) < 7) return [];
-    const s = nearestNode(ax, az), g = nearestNode(bx, bz);
-    const dist = { [s]: 0 }, prev = {}, open = new Set([s]);
-    while (open.size) {
-      let u = null; for (const n of open) if (u === null || dist[n] < dist[u]) u = n;
-      open.delete(u); if (u === g) break;
-      for (const v of ADJ[u] || []) {
-        const nd = dist[u] + Math.hypot(NODES[u][0] - NODES[v][0], NODES[u][1] - NODES[v][1]);
-        if (dist[v] === undefined || nd < dist[v]) { dist[v] = nd; prev[v] = u; open.add(v); }
+  // --- grid pathfinding: 0.2 m cells, every collision box grown by a body radius, so nobody walks through desks or walls
+  const G = { x0: -7.6, z0: -26.2, cs: 0.2 };
+  G.w = Math.ceil((9.4 - G.x0) / G.cs); G.h = Math.ceil((11.2 - G.z0) / G.cs);
+  const blocked = new Uint8Array(G.w * G.h);
+  const PAD = 0.2;
+  for (const c of colliders) {   // a cell is blocked when its centre lies inside the grown box
+    const i0 = Math.max(0, Math.ceil((c.minX - PAD - G.x0) / G.cs - 0.5)), i1 = Math.min(G.w - 1, Math.floor((c.maxX + PAD - G.x0) / G.cs - 0.5));
+    const j0 = Math.max(0, Math.ceil((c.minZ - PAD - G.z0) / G.cs - 0.5)), j1 = Math.min(G.h - 1, Math.floor((c.maxZ + PAD - G.z0) / G.cs - 0.5));
+    for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) blocked[j * G.w + k] = 1;
+  }
+  const cellOf = (x, z) => [Math.max(0, Math.min(G.w - 1, Math.floor((x - G.x0) / G.cs))), Math.max(0, Math.min(G.h - 1, Math.floor((z - G.z0) / G.cs)))];
+  const centre = (i, j) => [G.x0 + (i + 0.5) * G.cs, G.z0 + (j + 0.5) * G.cs];
+  const isBlocked = (x, z) => { const [i, j] = cellOf(x, z); return blocked[j * G.w + i] === 1; };
+  function nearestFree(i, j) {
+    if (!blocked[j * G.w + i]) return [i, j];
+    for (let r = 1; r < 14; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+      if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue;
+      const a = i + di, b = j + dj;
+      if (a >= 0 && b >= 0 && a < G.w && b < G.h && !blocked[b * G.w + a]) return [a, b];
+    }
+    return [i, j];
+  }
+  // clear straight line? (the bits right next to either end may sit in a chair or a desk edge: those are ignored)
+  function los(ax, az, bx, bz) {
+    const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 0.08);
+    for (let k = 1; k < n; k++) {
+      const t = k / n, d0 = t * L, d1 = L - d0;
+      if (d0 < 0.3 || d1 < 0.3) continue;
+      if (isBlocked(ax + (bx - ax) * t, az + (bz - az) * t)) return false;
+    }
+    return true;
+  }
+  function astar(s0, g0) {
+    const N = G.w * G.h, gS = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), done = new Uint8Array(N);
+    const heap = [], push = (f, v) => { heap.push([f, v]); let k = heap.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
+    const S = s0[1] * G.w + s0[0], T = g0[1] * G.w + g0[0];
+    const hfun = (v) => { const dx = Math.abs(v % G.w - g0[0]), dz = Math.abs(((v / G.w) | 0) - g0[1]); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
+    gS[S] = 0; push(hfun(S), S);
+    while (heap.length) {
+      const [, u] = pop(); if (done[u]) continue; done[u] = 1; if (u === T) break;
+      const ui = u % G.w, uj = (u / G.w) | 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        if (!di && !dj) continue;
+        const a = ui + di, b = uj + dj; if (a < 0 || b < 0 || a >= G.w || b >= G.h) continue;
+        const v = b * G.w + a; if (blocked[v] || done[v]) continue;
+        if (di && dj && (blocked[uj * G.w + a] || blocked[b * G.w + ui])) continue;   // no squeezing diagonally past corners
+        const ng = gS[u] + (di && dj ? 1.414 : 1);
+        if (ng < gS[v]) { gS[v] = ng; from[v] = u; push(ng + hfun(v), v); }
       }
     }
-    const path = []; let n = g; while (n !== undefined) { path.unshift(NODES[n]); n = prev[n]; }
-    // cut corners: drop leading/trailing nodes we can see past
-    while (path.length > 1 && segClear(ax, az, path[1][0], path[1][1])) path.shift();
-    while (path.length > 1 && segClear(path[path.length - 2][0], path[path.length - 2][1], bx, bz)) path.pop();
-    if (path.length === 1 && segClear(ax, az, bx, bz)) path.pop();
-    return path.map((p) => [p[0], p[1]]);
+    if (from[T] === -1 && S !== T) return null;
+    const cells = []; for (let v = T; v !== -1; v = from[v]) cells.unshift(centre(v % G.w, (v / G.w) | 0));
+    return cells;
+  }
+  // points between a and b (b itself not included)
+  function route(ax, az, bx, bz) {
+    if (los(ax, az, bx, bz)) return [];
+    const cells = astar(nearestFree(...cellOf(ax, az)), nearestFree(...cellOf(bx, bz)));
+    if (!cells) return [];
+    const pts = [[ax, az], ...cells, [bx, bz]], out = [];
+    let k = 0;
+    while (k < pts.length - 1) {         // pull the string: skip every corner we can see past
+      let j = pts.length - 1;
+      while (j > k + 1 && !los(pts[k][0], pts[k][1], pts[j][0], pts[j][1])) j--;
+      if (j < pts.length - 1) out.push(pts[j]);
+      k = j;
+    }
+    return out;
   }
 
   // --- speech bubbles (pixel-styled DOM labels that follow the head)
@@ -328,6 +406,9 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     const role = n.def.role;
     const atHome = n.at === n.home;
     if (role === 'chef') {
+      const h = hours(now), today = dayKey(now);
+      if (h >= 12.83 && n.served !== today) { n.served = today; n.plan.push(stay(n.at || CLEAN[0], 3, { arms: 'dap', start: () => say(n, 'LUNCH IS SERVED!', 4) })); return; }
+      if (h < 12.83) { const spot = pick(CLEAN.filter((c) => c !== n.at)); n.plan.push(goTo(n, spot), stay(spot, rnd(7, 14), { arms: 'wipe', start: () => say(n, pick(['Chop chop!', 'Smells good, right?', 'Almost ready!', 'Who ate the croutons?'])) })); return; }
       if (Math.random() < 0.22 && act(n, 'water', [])) return;
       const spot = pick(CLEAN.filter((c) => c !== n.at));
       if (Math.random() < 0.18) { n.plan.push(goTo(n, COFFEE), stay(COFFEE, rnd(5, 9), { arms: 'none', start: () => say(n, pick(['Coffee, anyone?', 'Break time.', 'Mmm.'])) })); return; }
@@ -336,15 +417,22 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     }
     if (role === 'yoga') {
       const h = hours(now);
-      if (h < 9.5 || ALL_IN) {
-        if (!atHome) { n.plan.push(goTo(n, YOGA)); return; }
-        n.plan.push(stay(YOGA, rnd(6, 10), { arms: Math.random() < 0.6 ? 'yoga' : 'none', start: () => say(n, pick(YOGA_LINES)) }));
-      } else n.plan.push(goTo(n, COFFEE), stay(COFFEE, rnd(20, 40), { arms: 'talk', tick: (dt) => { if (Math.random() < dt * 0.15) say(n, pick(['Coffee is life.', 'Same time next week!', 'So cozy!', 'Namaste!'])); } }));
+      if (!atHome) { n.plan.push(goTo(n, YOGA)); return; }
+      n.plan.push(stay(YOGA, rnd(6, 10), { arms: Math.random() < 0.6 ? 'yoga' : 'none', start: () => say(n, pick(YOGA_LINES)) }));
       return;
     }
+    if (YOGIS.includes(n.id) && yogaNow(now) && byId.liselot.here) {        // Liselot's class around the lunch table
+      const spot = n.yogaSpot && n.at === n.yogaSpot ? n.yogaSpot : yogaSpot(n);
+      if (spot) { n.plan.push(goTo(n, spot), stay(spot, rnd(6, 10), { arms: Math.random() < 0.6 ? 'yoga' : 'none', until: () => !yogaNow(lastNow) })); return; }
+    } else n.yogaSpot = null;
     if (!atHome) { n.plan.push(goTo(n, n.home), stay(n.home, rnd(20, 60), { arms: 'type', work: role !== 'yana' })); return; }
     const r = Math.random();
-    if (ALL_IN) {                               // mostly at the desk, doing their thing from the character sheet now and then
+    {                                            // mostly at the desk, doing their thing from the character sheet now and then
+      const h = hours(now), today = dayKey(now);
+      if (n.id === 'tom' && h < 9.5 && n.journal !== today) { n.journal = today; if (act(n, 'journal', [])) return; }        // journaling 9:00 - 9:30
+      if (n.id === 'enzo' && h >= 10.25 && h < 11.25 && n.lunchCount !== today) { n.lunchCount = today; if (act(n, 'lunchcount', [])) return; }   // ~10:30
+      if (n.id === 'kris' && h >= 12.3 && h < 12.8 && byId.kiara.here && n.prep !== today) { n.prep = today; if (act(n, 'krisprep', [])) return; }
+      if (Math.random() < 0.06) { n.plan.push(goTo(n, COFFEE), stay(COFFEE, rnd(5, 9), { start: () => say(n, pick(['Coffee!', 'Need. Coffee.', 'Another one...', 'Is there oat milk?'])) })); return; }
       const pr = PERSONA[n.id];
       if (pr?.acts) {
         let q = Math.random();
@@ -357,28 +445,6 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       n.plan.push(stay(n.home, rnd(25, 70), { arms: 'type', work: role !== 'yana', tick: mutterTick(n) }));
       return;
     }
-    if (role === 'boss' && r < 0.6) {           // on a call, pacing the meeting room
-      const legs = 2 + (Math.random() * 4 | 0);
-      n.plan.push(goTo(n, MEET_A, { arms: 'phone' }));
-      for (let i = 0; i < legs; i++) {
-        const tgt = i % 2 ? MEET_A : MEET_B;
-        n.plan.push({ go: [[tgt.x, tgt.z]], spot: tgt, arms: 'phone', speed: 0.9, start: () => { if (Math.random() < 0.7) say(n, pick(CALL)); } });
-        n.plan.push(stay(tgt, rnd(1.5, 4), { arms: 'phone', start: () => say(n, pick(CALL)) }));
-      }
-      n.plan.push(goTo(n, n.home), stay(n.home, rnd(15, 40), { arms: 'type', work: true }));
-      return;
-    }
-    if (role === 'perre' && r < 0.6) {          // a debate with Jip, Bente or Samira
-      const t = present().filter((m) => ['jip', 'bente', 'samira'].includes(m.id) && seated(m) && !m.busy);
-      if (t.length) { chatWith(n, pick(t), DEBATE, rnd(12, 22)); return; }
-    }
-    if (r < (role === 'perre' ? 0.75 : 0.22)) {   // chit-chat
-      const t = present().filter((m) => m !== n && seated(m) && !m.busy && m.home.via && Math.hypot(m.x - n.x, m.z - n.z) < 14);
-      if (t.length) { chatWith(n, pick(t), CHAT, rnd(7, 14)); return; }
-    }
-    if (r < 0.4) { n.plan.push(goTo(n, COFFEE), stay(COFFEE, rnd(5, 10), { start: () => say(n, pick(['Coffee!', 'Need. Coffee.', 'Another one...', 'Is there oat milk?'])) })); return; }
-    if (r < 0.5) { const w = pick(WANDER); n.plan.push(goTo(n, w, { speed: role === 'perre' ? 1.5 : undefined }), stay(w, rnd(4, 9))); return; }
-    n.plan.push(stay(n.home, rnd(25, 80) * (role === 'perre' ? 0.4 : 1), { arms: 'type', work: role !== 'yana' }));
   }
   // ------------------------------------------------------------ persona activities
   const free = (n, m) => m !== n && m.here && !m.leaving && seated(m) && !m.busy && m.home.via;
@@ -497,6 +563,11 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
         n.plan.push(goTo(n, spot), stay(spot, rnd(3, 5), { arms: 'dap', start: () => say(n, pick(['Drink up, little guy!', 'There you go!', 'Who is a thirsty plant?'])) }));
         return true;
       }
+      case 'krisprep': {
+        const spot = { x: COFFEE.x, z: COFFEE.z - 0.7, yaw: COFFEE.yaw };
+        n.plan.push(goTo(n, spot), stay(spot, rnd(14, 20), { arms: 'wipe', start: () => say(n, 'Prepping my own lunch. Old habits!') }));
+        return true;
+      }
       case 'phone':
         n.plan.push(stay(n.home, rnd(15, 30), { arms: 'phone', tick: (dt) => { if (n.sayT <= 0 && Math.random() < dt * 0.12) say(n, pick([...CALL, ...PERSONA.kris.mutter])); } }));
         return true;
@@ -509,6 +580,16 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
         return true;
     }
     return false;
+  }
+  const yogaSpots = [];
+  function yogaSpot(n) {        // mats in a ring around Liselot
+    if (!yogaSpots.length) for (let k = 0; k < 12; k++) {
+      const a = k / 12 * PI * 2, x = YOGA.x + Math.cos(a) * 1.2, z = YOGA.z + Math.sin(a) * 1.2;
+      if (freeSpot(x, z) && !isBlocked(x, z)) yogaSpots.push({ x, z, yaw: Math.atan2(-(YOGA.x - x), -(YOGA.z - z)) });
+    }
+    const taken = new Set(npcs.filter((m) => m !== n && m.yogaSpot).map((m) => m.yogaSpot));
+    n.yogaSpot = yogaSpots.find((q) => !taken.has(q)) || null;
+    return n.yogaSpot;
   }
   function chatWith(n, m, lines, dur) {
     const v = m.home.via, lane = v[v.length - 1];
@@ -686,14 +767,14 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
   }
 
   // ------------------------------------------------------------ public api
-  let first = true, dapCool = 0, lastP = null;
+  let first = true, dapCool = 0, lastP = null, lastNow = new Date();
   const tmp = new THREE.Vector3();
   const api = {
     npcs, byId, smash, dog,
     // debug: make someone do one of their sheet activities right now (window.__uv.crew.act('owen', 'guitar'))
     act(id, name) { const n = byId[id], a = (PERSONA[id]?.acts || []).find((q) => q[1] === name); n.plan = []; n.step = null; return act(n, name, a ? a.slice(2) : []); },
     update(dt, now, P, playing, inside = true) {
-      lastP = P;
+      lastP = P; lastNow = now;
       // who should be in right now?
       for (const n of npcs) {
         const want = n.sched(now);
