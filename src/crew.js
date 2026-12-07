@@ -96,7 +96,6 @@ const MEET_A = { x: 1.6, z: -20.25, yaw: -PI / 2 }, MEET_B = { x: 6.0, z: -20.25
 // ------------------------------------------------------------ what people say
 const CHAT = ['Coffee?', 'Did it render?', 'Lunch at 12:30?', 'Right?', 'Nice work!', 'Wait, show me that', 'Send me the file?',
   'Is it Friday yet?', 'Drinks later?', 'Same, honestly.', 'Haha no way', 'Who broke the build?', 'Looks sick!', 'One more tweak...', 'True.', 'Really?', 'Nice nice nice'];
-const DEBATE = ['Hot take:', 'No no, hear me out', "That's not true!", 'Okay but aesthetically?', 'Agree to disagree.', 'Source??', 'Wrong. Next.', 'Fair point...', 'Hmm. Debatable.', 'Literally no.', 'Name ONE example.'];
 const CALL = ['Yes... yes...', 'Love that.', "Let's circle back.", "You're on mute!", 'Super, super nice.', "We'll send the deck.", 'Can you see my screen?', 'Totally, totally.'];
 const DAP = ['Ayyy!', 'Dommm!', 'My guy!'];
 const CLEANING = ['Who left this mug?', 'Lunch at 12:30!', 'Mind the wet floor!', 'Soup of the day: surprise', 'Squeaky clean.'];
@@ -116,9 +115,9 @@ const JOE_RANT = ['FUCKING HELL.', 'Have you seen what those Nazis in America ar
 const PERSONA = {
   daan: { talk: ["Ayyy! What's up, my guy?", 'Looking sharp today, Dom.', 'Honestly? Love what you did with that last one.'],
     acts: [[0.45, 'call']] },
-  perre: { talk: ['Dom! Settle something for me.', 'Bold opinion incoming:', 'Okay but have you SEEN the new campaign?'],
-    acts: [[0.45, 'debate'], [0.25, 'wander']] },
-  bente: { talk: ['Hi Dom!', "Don't tell Perre, but he's kind of right.", 'Cute fit. Who are you trying to impress?'] },
+  perre: { talk: ['Hey Dom! How are you doing?', 'Did you eat yet?', 'New podcast episode is out!'],
+    acts: [[0.25, 'wander']] },
+  bente: { talk: ['Hi Dom!', "Don't tell Perre, but I listen to every podcast episode.", 'Cute fit. Who are you trying to impress?'] },
   samira: { talk: ['Shut up.', 'Boiled uncle.', 'Look at my nails. LOOK at them.', 'What do you WANT, Dom?'],
     mutter: ['Shut up.', 'Boiled uncle.'],
     acts: [[0.3, 'yap', ['enzo', 'owen', 'bente', 'jip'], ['Shut up.', 'No WAY.', 'Boiled uncle.', 'Listen. LISTEN.', 'Be serious.']],
@@ -162,8 +161,7 @@ const DAD = ['Why did the scarecrow win an award? He was outstanding in his fiel
   "What do you call a fake noodle? An impasta.", 'I used to hate facial hair. Then it grew on me.'];
 const ASKS = {
   daan: [['How was the meeting?', ['Great, my guy. Love the energy.', 'Honestly? Proud of this team.']]],
-  perre: [["What's the debate today?", ['Typography. Jip is wrong.', 'Bente is also wrong. I am right.']]],
-  bente: [['Is Perre right?', ["Don't tell him. But... kind of."]]],
+  bente: [["Do you listen to Perre's podcast?", ["Don't tell him. But... every episode."]]],
   samira: [['Show me your nails.', ['LOOK at them.', "Fresh. Don't touch."]], ['Would you rather...?', ['Ooh. Okay. Sit down.'], null, () => samiraWYR()]],
   jip: [['What are you singing?', ['Oh, was I singing?', '♪ la la laaa ♪']]],
   yana: [["What's the tea?", ['You tell ME.', 'You never tell me any fun stories.']]],
@@ -215,7 +213,7 @@ more('luka', 'talk', ['Beer later, Dom?']);
 PERSONA.bente.acts = [[0.05, 'couchwork']];
 PERSONA.jip.acts = [[0.12, 'yap', ['samira', 'bente', 'enzo'], ['Okay so listen.', 'No because...', 'Haha stop!', 'That is SO true.']]];
 PERSONA.yana.acts = [...PERSONA.yana.acts, [0.06, 'coffee'], [0.04, 'approach', 'yana']];
-PERSONA.perre.acts = [[0.35, 'debate'], [0.15, 'wander'], [0.08, 'elsewhere']];
+PERSONA.perre.acts = [[0.15, 'wander'], [0.08, 'elsewhere']];
 PERSONA.sem.acts = [[0.35, 'owenchat'], [0.15, 'flute'], [0.1, 'smoke', []]];
 PERSONA.joep.acts = [[0.18, 'shake'], [0.12, 'mealprep'], [0.1, 'yap', ['geri', 'luka', 'owen'], ['Rave this weekend. You in?', 'Twelve hours, no breaks.', 'The lineup is insane.']]];
 PERSONA.aurelion.acts = [[0.35, 'feetup']];
@@ -274,10 +272,10 @@ const APPROACH = {
 };
 // ------------------------------------------------------------ v003: more to say, more reasons to walk up to Dom
 more('daan', 'talk', ['My guy! How are we feeling?', "Big things coming, Dom. Big things.", 'Did you eat? Eat something.']);
-more('perre', 'talk', ['Serif or sans. Choose wisely.', 'I have notes. Many notes.', 'Ciao ciao, meeting. Back later. Maybe.']);
+more('perre', 'talk', ['Ciao ciao, meeting. Back later. Maybe.']);
 more('bente', 'talk', ['Is something burning? ...oh no.', 'Breakfast attempt number four this week.', 'Couch afternoon. Best afternoon.']);
 more('samira', 'talk', ['Would you rather... no, YOU ask ME one.', 'Be serious for ONE second.', 'My nails cost more than your shoes.']);
-more('jip', 'talk', ['Drinks Friday? Say yes.', '♪ hmm hm hmmm ♪ ...sorry, what?', 'Perre is SO wrong about the font.']);
+more('jip', 'talk', ['Drinks Friday? Say yes.', '♪ hmm hm hmmm ♪ ...sorry, what?', "Perre's podcast is actually so good."]);
 more('yana', 'talk', ['Coffee? The good one, around the corner.', 'Where did you get that jacket?', 'Spill. Now.']);
 more('rein', 'talk', ['Frietje had a big morning. She napped.', 'Eggs. Avocado. Repeat.']);
 more('tom', 'talk', ["What do you call a fake noodle? An impasta.", 'Journaled this morning. Very zen.', 'My daughters think I am cringe. They are correct.']);
@@ -299,7 +297,7 @@ more('joe', 'talk', ['What the FUCK happened to my bookmarks?', 'InDesign, mate.
 more('luka', 'talk', ['That idea is mid. Respectfully.', 'Beer at six?']);
 
 addAsk('daan', ["How's business?", ['Booming, my guy. Booming.', 'Honestly? Proud of this team.']]);
-addAsk('perre', ['Serif or sans?', ['Serif. Obviously. Next question.']], ['Where are you off to?', ['Meeting. Then a meeting. Then... a meeting.']]);
+addAsk('perre', ['Where are you off to?', ['Meeting. Then a meeting. Then... a meeting.']]);
 addAsk('samira', ['Your turn. Ask me one.', ["Okay. Don't think. Just answer."], null, () => samiraWYR(1)]);
 addAsk('rob', ['Anything new?', ['No.', '...good, though.']]);
 addAsk('erifili', ['Need help with that?', () => [pick(TECH_Q), '...nevermind. Found it.']]);
@@ -315,10 +313,9 @@ addAsk('liselot', ['Fix my posture?', ['*pushes your shoulders down*', 'There. B
 const AP2 = {
   daan: [() => ({ lines: ['Ayyy Dom! My guy!', 'Honestly? Proud of this team.'], choices: [['*dap him up*', ['*the cleanest dap of your life*', 'Love the energy. Keep it up.']], ['Proud of you too, Daan.', ["Stop. You'll make me emotional.", 'Okay. Back to it, legend.']]] }),
     () => ({ lines: ['Dom! Quick one.', 'How are we feeling about the deadline?'], choices: [['Feeling good.', ["That's what I like to hear, my guy."]], ['Honestly? Tight.', ["We'll make it. We always do.", "...I'll order pizza."]]] })],
-  perre: [() => ({ lines: ['Dom. Settle something.', 'Serif or sans?'], choices: [['Serif.', ['Correct. Jip, did you hear that?']], ['Sans.', ['Wrong. So wrong.', 'I am disappointed, Dom.']], ['Depends.', ['Coward answer.']]] }),
-    () => ({ lines: ['Dom! Have you SEEN the new campaign?'], choices: [['Loved it.', ['Bold. I respect it.', 'Still wrong, though.']], ['Not yet.', ['Go look. Then come back and agree with me.']]] })],
+  perre: [() => ({ lines: ['Hey Dom! Have you seen the new campaign?'], choices: [['Loved it.', ['Me too! The team did so well.', 'Tell them, okay? It means a lot.']], ['Not yet.', ['Go look when you have a minute. They worked so hard on it.']]] })],
   bente: [() => ({ lines: ['Dom! Have you seen my breakfast?', 'I put it in the oven. And then... I forgot.'], choices: [['Smelled something burning.', ['NO. Not again.', 'Kut.']], ['Check the oven?', ['Brilliant. Genius.', '...why did I not think of that.']]] }),
-    () => ({ lines: ["Don't tell Perre, but he's kind of right.", 'About the font thing.'], choices: [['Your secret is safe.', ['Thank you. He can never know.']], ["I'm telling him.", ["You wouldn't.", '...you would.']]] })],
+    () => ({ lines: ["Don't tell Perre, but I listen to his podcast.", 'Every. Single. Episode.'], choices: [['Your secret is safe.', ['Thank you. He would be SO happy. He can never know.']], ["I'm telling him.", ["You wouldn't.", '...you would.']]] })],
   jip: [() => ({ lines: ['♪ la la laaa ♪', 'Oh! Dom! Was I singing again?'], choices: [['Loudly.', ['Oops.', '♪ sorry sorry ♪']], ['Keep going.', ['♪ oooh baby ♪', 'Thank you, my one fan.']]] })],
   kris: [() => ({ lines: ['Hey buddy!', "Hold on— no, he's still on the line.", 'Forty minutes. Great guy. Sells printers.'], choices: [['Buy one.', ['Already did. Two, actually.']], ['Hang up!', ["Can't. We're friends now."]]] })],
   quirine: [() => ({ lines: ['Hi Dom! Quick question.', 'Did you fill in your hours?'], choices: [['Yes!', ["Amazing. I'll put it in the planning."]], ['...hours?', ['Dom.', 'Before Friday. Please.']]] })],
@@ -448,6 +445,37 @@ function samiraDate(n) {
 more('samira', 'talk', ['I have a type, Dom. Hands.', 'Do you know any carpenters? Single ones? Asking for me.']);
 addAsk('samira', ["How's your dating life?", ['Oh. Oh, Dom. Sit down.'], null, (n) => samiraDate(n)]);
 AP2.samira.push((n) => ({ lines: ['Dom. Sit down.', 'I need to tell you about a guy.'], choices: [['Tell me everything.', [], null, () => samiraDate(n)], ['Not again...', ['Yes again. Shut up.'], null, () => samiraDate(n)]] }));
+// ------------------------------------------------------------ Perre: hosts a podcast, loves football (talks it through with Geri), and looks out for everyone
+const FOOTBALL = ['Did you see the match?', 'That second half, man.', 'Offside. That was NEVER offside.', 'Ajax will be fine. They will be fine.', 'What a goal though.', 'The ref, man. The ref.', 'Five-a-side Thursday?'];
+const CARING = ['Hey, how are you doing? Really?', 'Did you eat yet?', 'You look tired. Take a break, okay?', 'Need anything? Coffee? Water?', 'Proud of you, you know.', 'Go home on time today.'];
+const PODCAST_EP = [
+  ['burnout in the creative industry', 'How do you keep loving the work?'],
+  ['the best football kits of all time', 'Is the 1988 Dutch kit untouchable?'],
+  ['starting out as a designer', 'What do you wish someone had told you?'],
+  ['why we all need a hobby that is not work', 'What is yours?'],
+  ['football and community', 'Do you have a team?'],
+];
+function podcastTalk(n) {
+  const [topic, q] = PODCAST_EP[(n.podN = ((n.podN || 0) + 1)) % PODCAST_EP.length];
+  return { lines: ['New episode is recording this week.', `The topic: ${topic}.`, q],
+    choices: [['Good question...', ['Right? Take your time.', 'Honestly, everyone answers it differently.'], null, () => podcastMore(n, topic)],
+      ['Can I be a guest?', ['Yes! Really? I would love that.', 'Thursday after lunch. I will bring tea.']],
+      ['Who is the guest?', ['A friend from the industry. Super kind.', 'But I want the office on it too, you know?'], null, () => podcastMore(n, topic)]] };
+}
+const podcastMore = (n, topic) => ({ lines: ['Can I ask you one thing for the episode?', 'Off the record if you want.', 'How are YOU doing, Dom?'],
+  choices: [['Honestly? Good.', ['Good. I am really happy to hear that.', 'That is going in the episode. The good energy.']],
+    ['Bit stressed.', ['Hey. Thank you for telling me.', 'Come grab a coffee with me later, okay?', 'We will not record that part.']],
+    ['Ask me about football instead.', ['HA. Okay. Fair.', 'Geri and I are doing a whole football episode next.']]] });
+more('perre', 'talk', ['How are you doing? Really?', 'Come on the podcast sometime!', 'Did you see the match last night?']);
+more('perre', 'mutter', ['...and that is the episode.', 'Offside. Never offside.', 'Need to edit that intro.']);
+addAsk('perre', ["How's the podcast?", ['Good! Really good. Thank you for asking.'], null, (n) => podcastTalk(n)],
+  ['Did you see the match?', ['Did I SEE it?', 'Ask Geri. We talked about it for an hour.', 'Worth it.']],
+  ['How are you doing?', ['Me? Aw. Good, thank you.', 'Busy. But good. How are you?']]);
+AP2.perre = [(n) => ({ lines: ['Dom! Got a second?', 'I am planning the next podcast episode.'], choices: [['Tell me about it.', [], null, () => podcastTalk(n)], ['Busy, sorry.', ['No worries at all! Later.', 'Drink some water, okay?']]] }),
+  () => ({ lines: ['Hey Dom. How are you doing?', 'Really, though?'], choices: [['Doing great.', ['Love that. Good.']], ['Could be better.', ['Hey. Want a coffee? My treat.', 'Talk to me any time, okay?']]] }),
+  () => ({ lines: ['Dom! Did you see the match?'], choices: [['What a game.', ['WHAT a game.', 'I need to find Geri. We need to talk about it.']], ['I do not follow football.', ['That is okay!', '...I will convert you. Slowly.']]] })];
+PERSONA.perre.acts = [[0.3, 'yap', ['geri'], FOOTBALL], [0.2, 'yap', ['jip', 'bente', 'samira', 'enzo', 'joe', 'yana', 'tom'], CARING], ...PERSONA.perre.acts];
+PERSONA.geri.acts = [...PERSONA.geri.acts, [0.12, 'yap', ['perre'], ['Perre! The match, mate!', 'That goal was a banger.', 'Banging. Absolutely banging.', 'The ref, man.', 'Five-a-side?']]];
 for (const [id, list] of Object.entries(AP2)) {
   const base = APPROACH[id];
   APPROACH[id] = (n, now) => {
@@ -477,7 +505,7 @@ export const gatherNow = (d) => (lunchNow(d) ? 'lunch' : drinksNow(d) ? 'drinks'
 const GATHER = {
   lunch: {
     _: ['Mmm.', 'So good.', 'Pass the bread?', 'Is there more?', 'Seconds!', 'Kiara, this is amazing.'],
-    daan: ['Love this. Love this team.', 'Honestly? Best lunch in Amsterdam.'], perre: ['This soup is a statement.', 'Hot take: bread is overrated.', 'Jip, you are wrong about the font.'],
+    daan: ['Love this. Love this team.', 'Honestly? Best lunch in Amsterdam.'], perre: ['Everyone got enough? There is more.', 'Geri. The match. Later. We need to talk.', 'This is so nice. All of us here.'],
     bente: ['At least this one did not burn.', 'Better than my breakfast. Ha.'], samira: ['Would you rather only eat soup forever?', 'Shut up, this is so good.', 'Boiled uncle.', 'Anyone know a single plumber? Devout is fine. Devout is preferred.'],
     jip: ['♪ soup soup soup ♪', 'Drinks Friday? Yes? Yes.'], yana: ["What's the tea?", 'Tell me something fun. Anything.'],
     rein: ['Brought my own. Eggs. Avocado.', 'Frietje wants your crust.'], tom: ['Itadakimasu!', 'My daughter would love this. She hates everything.'],
@@ -508,7 +536,7 @@ const WYR_FULL = [
   { q: 'give up music or movies?', a: 'Movies.', b: 'Music.', ra: ['Smart.', 'Geri would have disowned you.'], rb: ['NO MUSIC?', 'Geri is crying somewhere right now.'] },
   { q: 'always be ten minutes late or twenty minutes early?', a: 'Late.', b: 'Early.', ra: ['So... Sjoerd.', 'You are Sjoerd. Congratulations.'], rb: ['Twenty minutes early.', 'Alone. In the dark. With Tom journaling.'] },
   { q: 'have no eyebrows or one giant eyebrow?', a: 'No eyebrows.', b: 'One giant one.', ra: ['You look permanently surprised now.', 'Forever.'], rb: ['A unibrow.', 'Iconic, honestly.'] },
-  { q: 'debate fonts with Perre all day or listen to Joe rant all day?', a: 'Perre. Fonts.', b: 'Joe. Ranting.', ra: ['Eight hours of serif versus sans.', 'Enjoy. Shut up.'], rb: ['FUCKING HELL, mate.', 'All day long. Good luck.'] },
+  { q: 'talk football with Perre all day or listen to Joe rant all day?', a: 'Perre. Football.', b: 'Joe. Ranting.', ra: ['Eight hours of offside rules.', 'Enjoy. Shut up.'], rb: ['FUCKING HELL, mate.', 'All day long. Good luck.'] },
   { q: 'never smoke again or never drink again?', a: 'No more smoking.', b: 'No more drinking.', ra: ['Luka will miss you at the tree.'], rb: ['Jip will never forgive you.', 'Friday drinks, Dom. FRIDAY drinks.'] },
   { q: 'get your nails done every week or never cut your hair again?', a: 'Nails. Every week.', b: 'Never cut my hair.', ra: ['FINALLY. Someone who gets it.', "I'll send you my nail person."], rb: ['You would look like Geri in a year.', 'Actually... not bad.'] },
   { q: 'only whisper or only shout, forever?', a: 'Whisper.', b: 'Shout.', ra: ['Like Erifili.', '...hi.'], rb: ['So, Joe.', 'FUCKING HELL, then.'] },
@@ -577,7 +605,7 @@ const CREW = [
 ];
 
 // ------------------------------------------------------------ the LED ticker: random things people in the office say
-const TICKER = [[null, CHAT], [null, CHAT], ['perre', DEBATE], ['daan', CALL], ['daan', DAP], ['daan', ["Ayyy! What's up, my guy?"]],
+const TICKER = [[null, CHAT], [null, CHAT], ['perre', ['New episode is out!', 'Did you see the match?', 'How is everyone doing?', 'Offside. Never offside.']], ['daan', CALL], ['daan', DAP], ['daan', ["Ayyy! What's up, my guy?"]],
   ['kiara', CLEANING], ['liselot', YOGA_LINES], ['owen', ["Let's make it look good instead.", 'Inspire me..', 'We are soooo back.', 'Aaaaalright man alright....']],
   ...Object.entries(PERSONA).map(([id, p]) => [id, p.talk])];
 export function tickerLine() {
@@ -606,7 +634,7 @@ function yanaDay(d) {   // two days a week between Tuesday and Friday, mostly We
 // days: which days they come in; a / b: arrive / leave (hours); gaps: [from, to] they're out (meetings, gym, walks)
 const HOURS = {
   daan: { a: 9.5, b: 17.33, gaps: (d) => [[13.75 + hash(dayKey(d) + 'd1') * 0.5, 17 + hash(dayKey(d) + 'd2') * 0.1]] },   // 4-5 hours somehow: meeting at 2, pops back at 5 for 20 min
-  perre: { days: (d) => someDays(d, 'perre', 2), a: 12, b: 16 },                          // the busiest schedule you can imagine
+  perre: { days: (d) => [1, 3, 4].includes(wd(d)), a: 12, b: 16 },                        // Monday, Wednesday and Thursday; the busiest schedule you can imagine
   bente: { days: (d) => [1, 2, 4].includes(wd(d)), a: 9.25, b: 17.92 },                    // not on Wednesday or Friday
   samira: { a: 9.25, b: 17.92 }, jip: { a: 9.25, b: 17.92 },
   quirine: { a: 9.25, b: 17.25 }, denise: { a: 9.25, b: 17.25 },
@@ -911,10 +939,6 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     const p = present();
     switch (name) {
       case 'call': callWalk(n); return true;
-      case 'debate': {
-        const t = p.filter((m) => ['jip', 'bente', 'samira'].includes(m.id) && free(n, m));
-        if (!t.length) return false; chatWith(n, pick(t), DEBATE, rnd(12, 20)); return true;
-      }
       case 'wander': { const w = pick(WANDER); n.plan.push(goTo(n, w, { speed: 1.5 }), stay(w, rnd(4, 9))); return true; }
       case 'yap': {
         const [ids, lines] = args, t = p.filter((m) => ids.includes(m.id) && free(n, m));
