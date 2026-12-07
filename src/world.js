@@ -94,16 +94,14 @@ export function buildWorld(scene, T) {
   k.collide(-41, -40, 1, 80); k.collide(40, -40, 1, 80);
   k.talk(0, 10.6, 1.4, 'canal', ['The Lijnbaansgracht.', 'Bikes, ducks and the odd houseboat.', 'Do NOT drop your headset in there.']);
 
-  // trees along the quay (cut away if they block the camera)
+  // trees along the quay: solid, they may cover Dominic (only walls cut away for the camera)
   const tree = (x, z, h = 7.5, id) => {
-    const grp = 'tree' + id;
-    // trunks always stay; the canopy turns see-through when it blocks the view (see main.js)
     k.cyl(x, 0, z, id === 'uv' ? 0.2 : 0.14, id === 'uv' ? 0.27 : 0.2, h * 0.55, M('bark'), 6, { collide: true, shadow: true });
     const blobs = [[0, h * 0.62, 0, 1.9], [0.9, h * 0.72, 0.3, 1.4], [-0.8, h * 0.78, -0.2, 1.5], [0.2, h * 0.92, -0.4, 1.3], [-0.3, h * 0.55, 0.6, 1.2]];
     for (const [dx, y, dz, r] of blobs) {
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), M(rnd() < 0.5 ? 'leaves' : 'leavesLight', { flatShading: true, name: grp }));   // own material per tree: it fades instead of vanishing
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), M(rnd() < 0.5 ? 'leaves' : 'leavesLight', { flatShading: true }));
       m.position.set(x + dx, y, z + dz); m.rotation.set(rnd() * 3, rnd() * 3, 0); m.scale.y = 0.8;
-      k.add(m); k.cut(grp, m);
+      k.add(m);
     }
   };
   [-28, -17, -7.5, 14.5, 20, 30].forEach((x, i) => tree(x, 9.9, rr(7, 8.5), i));

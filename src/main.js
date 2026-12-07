@@ -541,7 +541,7 @@ function updateCamera(dt) {
   }
   snapCamera = false;
 
-  // cut away whatever blocks the view of the player (walls -> stubs, plants/trees -> hidden)
+  // cut away whatever blocks the view of the player (walls -> stubs; trees, props and people stay solid)
   const now = performance.now() / 1000;
   for (const hy of [0.3, 1.0, 1.7]) {
     const p = new THREE.Vector3(P.x, hy, P.z);
@@ -551,26 +551,16 @@ function updateCamera(dt) {
     ray.set(origin, d); ray.far = far;
     for (const h of ray.intersectObjects(cutMeshes, false)) lastHit.set(h.object.userData.cutGroup, now);
   }
-  if (smokeT > 0) lastHit.set('treeuv', now);           // smoke break: lift the canopy so you can see Dominic under it
   if (camT < 0.75 && inside) { lastHit.set('front', now); lastHit.set('backUp', now); }
   if (camT < 0.75 && P.z < -25.2) { lastHit.set('back', now); lastHit.set('back296', now); lastHit.set('backUp', now); }
   for (const [name, g] of world.cutGroups) {
     const hide = now - (lastHit.get(name) ?? -9) < 0.6;
     if (g.hidden === hide) continue;
     g.hidden = hide;
-    if (name.startsWith('tree')) continue;                 // tree canopies fade (below) instead of popping out
     for (const m of g.tall) m.visible = !hide;
     for (const s of g.stub) s.visible = hide;
   }
   setCeiling(camera === persp && inside && persp.position.y < 3.4);
-  // canopies in the way go see-through smoothly, so the trees never blink out of existence
-  for (const [name, g] of world.cutGroups) {
-    if (!name.startsWith('tree')) continue;
-    const target = g.hidden ? 0.28 : 1;
-    g.op = g.op ?? 1; if (g.op === target) continue;
-    g.op += (target - g.op) * Math.min(1, dt * 7); if (Math.abs(g.op - target) < 0.01) g.op = target;
-    for (const m of g.tall) { m.material.opacity = g.op; m.material.transparent = g.op < 1; m.material.depthWrite = g.op >= 1; }   // opaque again at rest (so it still casts its shadow)
-  }
 }
 
 // camera slider UI (saved between runs)
