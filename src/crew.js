@@ -163,7 +163,7 @@ const ASKS = {
   daan: [['How was the meeting?', ['Great, my guy. Love the energy.', 'Honestly? Proud of this team.']]],
   perre: [["What's the debate today?", ['Typography. Jip is wrong.', 'Bente is also wrong. I am right.']]],
   bente: [['Is Perre right?', ["Don't tell him. But... kind of."]]],
-  samira: [['Show me your nails.', ['LOOK at them.', "Fresh. Don't touch."]], ['Would you rather...?', () => [pick(WYR), 'Answer. Now. Shut up.']]],
+  samira: [['Show me your nails.', ['LOOK at them.', "Fresh. Don't touch."]], ['Would you rather...?', ['Ooh. Okay. Sit down.'], null, () => samiraWYR()]],
   jip: [['What are you singing?', ['Oh, was I singing?', '♪ la la laaa ♪']]],
   yana: [["What's the tea?", ['You tell ME.', 'You never tell me any fun stories.']]],
   rein: [["What's for lunch?", ['Eggs. And avocado.', 'Same as yesterday. Same as tomorrow.']], ["Where's Frietje?", ['Right behind me, probably.']]],
@@ -265,7 +265,7 @@ const APPROACH = {
   erifili: () => ({ lines: ['...Dom?', pick(TECH_Q)], choices: [['Apply your transforms.', ['...oh. Thank you.']], ['Ask Owen.', ['...okay.']]] }),
   geri: () => ({ lines: ['*pats you on the back*', 'Dom! Had the craziest party last night.'], choices: [['Where was it?', ['A friend of mine is doing this thing.', 'It was INSANE, man. Banger after banger.']], ['Respect.', ["That's banging, mate."]]] }),
   joe: () => ({ lines: [pick(JOE_RANT), pick(JOE_RANT), '*walks off before you can answer*'], choices: [] }),
-  samira: () => ({ lines: ['Dom. ' + pick(WYR)], choices: [['The first one.', ['Boiled uncle answer.', 'Shut up.']], ['The second one.', ['Wrong. Shut up.']]] }),
+  samira: () => samiraWYR(),
   tom: () => ({ lines: ['Dom! My daughter asked me why the sky is blue.', 'I said "sumimasen" and left the room.'], choices: [['Haha, classic.', ['*unintelligible fake Japanese*']], ['Tell me another one.', [pick(DAD)]]] }),
   rein: () => ({ lines: ['Heeeeeeey Dom!'], choices: [['Heeeeeeey Rein!', ['Frietje says hi too.']], ["What's for lunch?", ['Eggs. And avocado. Obviously.']]] }),
 };
@@ -297,7 +297,7 @@ more('luka', 'talk', ['That idea is mid. Respectfully.', 'Beer at six?']);
 
 addAsk('daan', ["How's business?", ['Booming, my guy. Booming.', 'Honestly? Proud of this team.']]);
 addAsk('perre', ['Serif or sans?', ['Serif. Obviously. Next question.']], ['Where are you off to?', ['Meeting. Then a meeting. Then... a meeting.']]);
-addAsk('samira', ['Ask me a would you rather.', () => [pick(WYR), "Don't think. Answer."]]);
+addAsk('samira', ['Your turn. Ask me one.', ["Okay. Don't think. Just answer."], null, () => samiraWYR(1)]);
 addAsk('rob', ['Anything new?', ['No.', '...good, though.']]);
 addAsk('erifili', ['Need help with that?', () => [pick(TECH_Q), '...nevermind. Found it.']]);
 addAsk('geri', ['Who sent you that song?', ['Sjoerd. Man has taste.', 'Banger after banger.']]);
@@ -387,6 +387,48 @@ const GATHER = {
   },
 };
 const gatherLine = (n, kind) => pick(Math.random() < 0.7 && GATHER[kind][n.id] ? GATHER[kind][n.id] : GATHER[kind]._);
+// ------------------------------------------------------------ Samira's would-you-rather: a few rounds, a "why?", a verdict, then your turn
+// a talk is { lines, choices: [[label, reply lines, id?, then?]] }; then() gives the next talk, so a conversation can keep going
+const WYR_FULL = [
+  { q: 'fight one horse-sized duck or a hundred duck-sized horses?', a: 'The big duck.', b: 'The hundred tiny horses.', ra: ['One giant duck. Brave.', 'It will honk at you. Loudly. Forever.'], rb: ['A hundred tiny hooves. Everywhere.', "They'd go for your ankles. Boiled uncle."] },
+  { q: 'lose your phone or your wallet?', a: 'My phone.', b: 'My wallet.', ra: ['No phone? You would last one hour.', 'Less. Forty minutes.'], rb: ['Your cards are all in your phone anyway.', 'Cheater answer.'] },
+  { q: 'only eat soup or only eat bread forever?', a: 'Soup.', b: 'Bread.', ra: ['Kiara will love you.', 'Soup for breakfast though. Think about it.'], rb: ['Just bread. Dry.', 'Bente would burn it anyway.'] },
+  { q: 'be famous or rich?', a: 'Famous.', b: 'Rich.', ra: ['Famous for what? Be honest.', '...for looking tired? Luka would agree.'], rb: ['Rich. Boring.', 'Correct. But boring.'] },
+  { q: 'give up music or movies?', a: 'Movies.', b: 'Music.', ra: ['Smart.', 'Geri would have disowned you.'], rb: ['NO MUSIC?', 'Geri is crying somewhere right now.'] },
+  { q: 'always be ten minutes late or twenty minutes early?', a: 'Late.', b: 'Early.', ra: ['So... Sjoerd.', 'You are Sjoerd. Congratulations.'], rb: ['Twenty minutes early.', 'Alone. In the dark. With Tom journaling.'] },
+  { q: 'have no eyebrows or one giant eyebrow?', a: 'No eyebrows.', b: 'One giant one.', ra: ['You look permanently surprised now.', 'Forever.'], rb: ['A unibrow.', 'Iconic, honestly.'] },
+  { q: 'debate fonts with Perre all day or listen to Joe rant all day?', a: 'Perre. Fonts.', b: 'Joe. Ranting.', ra: ['Eight hours of serif versus sans.', 'Enjoy. Shut up.'], rb: ['FUCKING HELL, mate.', 'All day long. Good luck.'] },
+  { q: 'never smoke again or never drink again?', a: 'No more smoking.', b: 'No more drinking.', ra: ['Luka will miss you at the tree.'], rb: ['Jip will never forgive you.', 'Friday drinks, Dom. FRIDAY drinks.'] },
+  { q: 'get your nails done every week or never cut your hair again?', a: 'Nails. Every week.', b: 'Never cut my hair.', ra: ['FINALLY. Someone who gets it.', "I'll send you my nail person."], rb: ['You would look like Geri in a year.', 'Actually... not bad.'] },
+  { q: 'only whisper or only shout, forever?', a: 'Whisper.', b: 'Shout.', ra: ['Like Erifili.', '...hi.'], rb: ['So, Joe.', 'FUCKING HELL, then.'] },
+  { q: 'do yoga with Liselot every morning or a twelve hour rave with Joep every weekend?', a: 'Yoga.', b: 'The rave.', ra: ['Beautiful soul. Ew.'], rb: ['Twelve hours. Then meal prep.', 'You will die.'] },
+];
+const WYR_NEXT = ['Okay. Next one.', 'Next. Quick.', 'Okay okay. Harder one.', 'Good. Now this one.'];
+const WYR_DODGE = ['Boiled uncle answer.', 'No. Choose.', 'Shut up and choose.', 'That is not an option, Dom.'];
+const WYR_VERDICT = [['Okay. Verdict:', 'You are a boiled uncle.'], ['Okay. Verdict:', 'You passed. Barely.'], ['Okay. Verdict:', 'Weird answers. I respect it.'], ['Verdict:', 'Shut up. You did well.']];
+function samiraWYR(round = 0, used = [], again = null) {
+  const pool = WYR_FULL.filter((w) => !used.includes(w));
+  const w = again || pick(pool.length ? pool : WYR_FULL);
+  const seen = again ? used : [...used, w];
+  const next = () => (round < 2 ? samiraWYR(round + 1, seen) : wyrVerdict());
+  const why = (mine) => ({ lines: ['Why?'], choices: [
+    ['Gut feeling.', [pick(['Weak. But okay.', 'Gut feeling. Respect.', 'Your gut is a boiled uncle.'])], null, next],
+    ['Long story...', ['*you explain for way too long*', 'Okay, I stopped listening.', 'Shut up.'], null, next],
+    ["Why'd YOU pick?", [pick(['I would pick ' + (mine ? 'the other one' : 'the same') + '. Obviously.', 'I ask the questions, Dom.']), 'Anyway.'], null, next],
+    ['Gotta get back to work.', ['Coward.', 'We continue this later. Shut up.']]] });
+  return {
+    lines: again ? ['Would you rather ' + w.q] : round === 0 ? ['Dom. Would you rather ' + w.q] : [pick(WYR_NEXT), 'Would you rather ' + w.q],
+    choices: [[w.a, w.ra, null, () => why(true)], [w.b, w.rb, null, () => why(false)],
+      ['Can I say both?', [pick(WYR_DODGE)], null, () => samiraWYR(round, seen, w)]],
+  };
+}
+function wyrVerdict() {
+  return { lines: [...pick(WYR_VERDICT), 'Now YOU ask ME one.'], choices: [
+    ['Boring or annoying?', ['Annoying. Obviously.', 'Have you met me?']],
+    ['Lose your nails or your voice?', ['...', 'Not funny. Shut up.', '...voice. Obviously.']],
+    ['Soup or Joe ranting forever?', ['Soup. Next question. No, no more questions.']],
+    ['I got nothing.', ['Boiled uncle.', 'Back to work. Shut up.']]] };
+}
 const SEM_OWEN = ['So I got this new tech thing...', 'How do you get your renders like that?', 'Bro, the flute is HARD.', 'Okay but hear me out.', 'Are you going bouldering?'];
 const OWEN_SEM = ['Haha yeah.', 'Sick.', 'Aaaaalright man alright....', 'We are soooo back.', 'Inspire me..'];
 const CHECKIN = { a: ['Sup?', 'What you working on?', 'Show me.', 'Okay okay okay.'], b: ['Hey Enzo.', 'Stuff.', 'Nothing. Sup?', 'Look at this.'] };
@@ -1131,7 +1173,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
   const api = {
     npcs, byId, smash, dog,
     // debug: make someone do one of their sheet activities right now (window.__uv.crew.act('owen', 'guitar'))
-    act(id, name) { const n = byId[id], a = (PERSONA[id]?.acts || []).find((q) => q[1] === name); n.plan = []; n.step = null; return act(n, name, a ? a.slice(2) : []); },
+    act(id, name) { const n = byId[id], a = (PERSONA[id]?.acts || []).find((q) => q[1] === name); n.plan = []; n.step = null; if (name === 'approach') { approachCool = 0; n.apCool = 0; } return act(n, name, a ? a.slice(2) : []); },
     update(dt, now, P, playing, inside = true) {
       lastP = P; lastNow = now;
       // who should be in right now?
@@ -1253,7 +1295,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     asks(n) {
       const gk = gatherNow(lastNow), extra = gk && n.gatherSpot && n.at === n.gatherSpot
         ? [[gk === 'lunch' ? "How's the food?" : 'Cheers!', () => [gatherLine(n, gk), gatherLine(n, gk)]]] : [];
-      return [...extra, ...(ASKS[n.id] || [])].map(([label, reply, id]) => ({ label, id,
+      return [...extra, ...(ASKS[n.id] || [])].map(([label, reply, id, then]) => ({ label, id, then: then && (() => then(n, lastNow)),
         reply: () => (typeof reply === 'function' ? reply(n, lastNow) : reply || []).map((l) => `${n.name.toUpperCase()}: ${l}`) }));
     },
     // keep Dominic from walking through people

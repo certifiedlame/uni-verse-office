@@ -238,13 +238,7 @@ const crew = createCrew({ scene, world, WORKERS, hooks: {
   onApproach: (n, talk) => {
     crew.hold(n);
     P.yaw = Math.atan2(-(n.x - P.x), -(n.z - P.z));
-    const who = n.name.toUpperCase() + ': ', pre = (l) => who + l;
-    const choices = talk.choices.map(([label, reply, id]) => ({ label, pick() {
-      dialog.show(['DOMINIC: ' + label, ...reply.map(pre)], portraitOf(n), id === 'cig'
-        ? [{ label: '*head out to the tree*', pick: () => { crew.endTalk(); ciggies = Math.max(ciggies, 1); crew.smokeWith(n); startSmoke(true); } }]
-        : null);
-    } }));
-    dialog.show(talk.lines.map(pre), portraitOf(n), choices);
+    showTalk(n, talk);
     blip(990, 0.05, 0.04);
   },
   // the crew's smokers out by the tree: a wisp off the tip, or a big exhale
@@ -456,10 +450,23 @@ function geriCiggie() {
 }
 // talking to someone: their greeting, then a menu of things Dominic can say; each answer brings the menu back
 // (minus what was already asked) until he says bye
+// a conversation: { lines, choices: [[label, reply, id?, then?]] }; a choice with then() carries on into the next talk,
+// one without ends it (or goes back to 'after', the menu it came from)
+function showTalk(n, talk, intro = [], after = null) {
+  const who = n.name.toUpperCase() + ': ', pre = (l) => who + l;
+  const choices = talk.choices.map(([label, reply, id, then]) => ({ label, pick() {
+    const lines = ['DOMINIC: ' + label, ...reply.map(pre)];
+    if (then) return showTalk(n, then(), lines, after);
+    dialog.show(lines, portraitOf(n), id === 'cig'
+      ? [{ label: '*head out to the tree*', pick: () => { crew.endTalk(); ciggies = Math.max(ciggies, 1); crew.smokeWith(n); startSmoke(true); } }]
+      : after && after());
+  } }));
+  dialog.show([...intro, ...talk.lines.map(pre)], portraitOf(n), choices.length ? choices : after && after());
+}
 function talkTo(n) { dialog.show(crew.talk(n), portraitOf(n), talkMenu(n, new Set())); }
 function talkMenu(n, asked) {
   const left = crew.asks(n).filter((a) => !asked.has(a.label));
-  return [...left.map((a) => ({ label: a.label, pick() { asked.add(a.label); const reply = a.id === 'ciggie' ? geriCiggie() : a.reply(); dialog.show(['DOMINIC: ' + a.label, ...reply], portraitOf(n), talkMenu(n, asked)); } })),
+  return [...left.map((a) => ({ label: a.label, pick() { asked.add(a.label); const reply = a.id === 'ciggie' ? geriCiggie() : a.reply(); if (a.then) return showTalk(n, a.then(), ['DOMINIC: ' + a.label, ...reply], () => talkMenu(n, asked)); dialog.show(['DOMINIC: ' + a.label, ...reply], portraitOf(n), talkMenu(n, asked)); } })),
     { label: 'Cheers. Later!', pick: () => crew.endTalk() }];
 }
 function startSmoke(teleport) {
@@ -972,4 +979,4 @@ updateDaylight(nowShifted());
 clock.update(nowShifted());
 syncTimeUI(nowShifted());
 nextFrame(frame);
-window.__uv = { stats, P, world, scene, setHour(h) { const d = nowShifted(); d.setHours(0, 0, 0, 0); timeOffsetH = (d.getTime() + h * 3600e3 - Date.now()) / 3600e3; timeDirty = true; }, get el() { return lastEl; }, get state() { return state; }, get camT() { return camT; }, set camT(v) { setCamT(v); }, post, WORKERS, crew, brawl };  // debug handle
+window.__uv = { stats, P, world, scene, setHour(h) { const d = nowShifted(); d.setHours(0, 0, 0, 0); timeOffsetH = (d.getTime() + h * 3600e3 - Date.now()) / 3600e3; timeDirty = true; }, get el() { return lastEl; }, get state() { return state; }, get camT() { return camT; }, set camT(v) { setCamT(v); }, post, WORKERS, crew, brawl, dialog };  // debug handle
