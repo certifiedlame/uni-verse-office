@@ -192,7 +192,7 @@ const S = (skin) => skin;
 const CREW = [
   { id: 'daan', name: 'Daan', m: 1, role: 'boss', look: { skin: S('#e6b48e'), hair: '#3a2618', hairStyle: 'slick', jacket: 0x17171a, shirt: 0x26262a, pants: 0x141416, shoes: 0x2a1a12 },
     lines: ["Ayyy! What's up, my guy?"] },
-  { id: 'perre', name: 'Perre', m: 1, role: 'perre', look: { skin: S('#d9a47e'), hair: '#6e665e', hairStyle: 'slick', jacket: 0xb8875a, shirt: 0x111111, pants: 0xe6dcc6, shoes: 0xf4f4f4, glasses: 'shades', wide: true } },
+  { id: 'perre', name: 'Perre', m: 1, role: 'perre', look: { skin: S('#f0c4a6'), hair: '#a8703a', beard: '#a8703a', hat: { type: 'cap', color: 0x141416, logo: 0xc02020 }, shirt: 0x141416, pants: 0xe6dcc6, shoes: 0xf4f4f4, wide: true } },
   { id: 'bente', name: 'Bente', m: 0, look: { skin: S('#f0c4a4'), hair: '#e0c48e', hairStyle: 'long', shirt: 0xf08a3a, stripes: 0xf6d860, pants: 0x7a9ac8, shoes: 0xf6f6f6, slim: true } },
   { id: 'samira', name: 'Samira', m: 0, look: { skin: S('#e2a888'), hair: '#2a1a12', hairStyle: 'ponytail', jacket: 0x1e1e24, shirt: 0xf4f4f4, pants: 0x1a1a1e, pantsSheen: true, shoes: 0xf4f4f4, chain: 0xe8c050, earrings: 0xe8c050, slim: true } },
   { id: 'jip', name: 'Jip', m: 0, look: { skin: S('#eebc98'), hair: '#6b3f26', hairStyle: 'bob', shirt: 0xf6ece0, collar: 0xffffff, skirt: 0xc49a72, pants: S('#eebc98'), shoes: 0x7a2a2a, earrings: 0xe8d8a0, slim: true } },
@@ -205,16 +205,16 @@ const CREW = [
   { id: 'sem', name: 'Sem', m: 1, role: 'drifter', look: { skin: S('#c99a72'), hair: '#1e140e', hat: { type: 'beanie', color: 0xd46a2a }, glasses: true, beard: '#2a1a12', shirt: 0x5a7a4a, pants: 0xb8a07a, shoes: 0xe86a2a, soles: 0x2a2a2a } },
   { id: 'geri', name: 'Geri', m: 1, look: { skin: S('#e6bfa2'), hair: '#1e1410', hairStyle: 'long', beard: '#2a1c14', shirt: 0x141416, pants: 0x121214, shoes: 0x0e0e0e, scarf: [0xff3a7a, 0x2ad0ff, 0xffd23a] } },
   { id: 'joep', name: 'Joep', m: 1, look: { skin: S('#e2b49a'), hair: '#2a1d16', hairStyle: 'buzz', beard: '#6a5446', shirt: 0xeeeee8, pants: 0x2a2d35, tall: true, buff: true } },
-  { id: 'aurelion', name: 'Aurelion', m: 1, look: { skin: S('#c89070'), hair: '#1a1210', hairStyle: 'slick', beard: '#2a1a14', jacket: 0x2a2a30, shirt: 0xe8e0d0, pants: 0xb8a890, shoes: 0x5a3a24 } },
+  { id: 'aurelion', name: 'Aurelion', m: 1, look: { skin: S('#b8805e'), hair: '#1a1210', beard: '#1e1410', hat: { type: 'cap', color: 0x1a1a1e }, shirt: 0xe8dcc8, accent: 0xa8322a, pants: 0x2a2a30, shoes: 0x5a3a24 } },
   { id: 'quirine', name: 'Quirine', m: 0, look: { skin: S('#f3c9a8'), hair: '#d8b070', hairStyle: 'ponytail', shirt: 0xf2c84a, pants: 0x6a8ac0, shoes: 0xf4f4f4, slim: true } },
   { id: 'denise', name: 'Denise', m: 0, look: { skin: S('#d29a72'), hair: '#5a3a22', hairStyle: 'long', shirt: 0xe2507a, pants: 0xf0ece4, shoes: 0xc89a6a, earrings: 0xe8c050, slim: true } },
   { id: 'liselot', name: 'Liselot', m: 0, role: 'yoga', look: { skin: S('#efc3a0'), hair: '#d8b070', hairStyle: 'bun', shirt: 0xe86aa0, pants: 0x2a9a9a, shoes: 0xf0f0f0, slim: true } },
   { id: 'enzo', name: 'Enzo', m: 1, look: { skin: S('#dcaa88'), hair: '#1e1a22', hairStyle: 'short', glasses: true, beard: '#2a1a16', shirt: 0x8a8c90, pants: 0xc8b89a, shoes: 0xf6f6f6 } },
-  { id: 'owen', name: 'Owen', m: 1, role: 'owen', look: { skin: S('#ecb994'), hair: '#5a3e2a', hairStyle: 'curly', jacket: 0x8a2222, shirt: 0x161616, pants: 0x1a1a1e, wide: true, shoes: 0x161616, soles: 0xf2f2f2, chain: 0xc8ccd0 } },
+  { id: 'owen', name: 'Owen', m: 1, role: 'owen', look: { skin: S('#e8b48e'), hair: '#2a1c14', hairStyle: 'long', shirt: 0x8a7e66, pants: 0x1a1a1e, wide: true, shoes: 0x161616, soles: 0xf2f2f2, chain: 0xc8ccd0 } },
   { id: 'kiara', name: 'Kiara', m: 0, role: 'chef', look: { skin: S('#c48a62'), hair: '#2a1a12', hairStyle: 'buzz', hat: { type: 'chef', color: 0xf8f8f8 }, shirt: 0xf4f4f0, apron: 0x2a2a2a, pants: 0x2a2a2a, shoes: 0x1a1a1a, earrings: 0xe8c050 } },
-  { id: 'kris', name: 'Kris', m: 1, look: { skin: S('#f1c6a2'), hair: '#f1c6a2', hairStyle: 'bald', jacket: 0x161618, shirt: 0x222226, pants: 0x1e1e22, shoes: 0x121212, buff: true } },
-  { id: 'joe', name: 'Joe', m: 1, look: { skin: S('#e8bea0'), hair: '#e4e0d8', beard: '#e4e0d8', hat: { type: 'beanie', color: 0xd02a22 }, shirt: 0x8ab8d8, pants: 0x8ab8d8, shoes: 0xe8e8e8 } },
-  { id: 'luka', name: 'Luka', m: null, look: { skin: S('#e4b08a'), hair: '#3a2a20', hairStyle: 'curly', jacket: 0x4a5a3a, shirt: 0xe8e0d0, pants: 0x2a2a2e, wide: true, shoes: 0xd8d0c0, chain: 0xc8ccd0 } },
+  { id: 'kris', name: 'Kris', m: 1, look: { skin: S('#eab49a'), hair: '#eab49a', hairStyle: 'bald', glasses: 'shades', beard: '#8a8078', shirt: 0x1e2a5a, stripes: 0xf2f2f2, pants: 0x1e1e22, shoes: 0x121212, buff: true } },
+  { id: 'joe', name: 'Joe', m: 1, look: { skin: S('#d8a282'), hair: '#8a8078', beard: '#8a7e72', hat: { type: 'cone', color: 0xe8dcb8, band: 0x6a4a3a }, shirt: 0x1e2a44, pants: 0x2a3040, shoes: 0x3a2a20 } },
+  { id: 'luka', name: 'Luka', m: null, look: { skin: S('#e4b08a'), hair: '#1a1414', hairStyle: 'slick', jacket: 0x4a4a4e, shirt: 0xe8e0d0, pants: 0x2a2a2e, wide: true, shoes: 0xd8d0c0, chain: 0xc8ccd0 } },
 ];
 
 // ------------------------------------------------------------ the LED ticker: random things people in the office say

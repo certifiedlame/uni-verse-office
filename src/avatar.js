@@ -4,7 +4,7 @@
 // Look options: skin, hair (colour), hairStyle (short|long|bob|bun|ponytail|curly|afro|buzz|slick),
 // shirt, pants, shoes, soles, jacket, accent, apron, hat {type: bucket|beanie|cap|chef, color},
 // beard, glasses (true | 'shades'), slim, tall, buff, keychain, pantsSheen, shadow (false = no shadow casting),
-// hairStyle 'bald' | 'braids', scarf [c1, c2, c3], skirt, collar, sweater (second colour: a gradient knit),
+// hairStyle 'bald' | 'braids', hat type 'cone' (straw, with band) or cap with a logo colour, scarf [c1, c2, c3], skirt, collar, sweater (second colour: a gradient knit),
 // chin (a big one), earrings, chain (neck chain colour), wide (baggy trousers), stripes (shirt stripe colour).
 //
 // Animation: api.pose = 'stand' | 'sit'   and   api.arms = 'none' | 'type' | 'phone' | 'wipe' | 'dap' |
@@ -146,7 +146,12 @@ export function buildAvatar(o = {}) {
     const hm = M(hat.color ?? 0x1a1a1a);
     if (hat.type === 'bucket') { box(0.47, 0.14, 0.45, hm, head, 0, 0.46, 0.01); box(0.6, 0.03, 0.58, hm, head, 0, 0.39, 0.01); }
     else if (hat.type === 'beanie') box(0.47, 0.17, 0.45, hm, head, 0, 0.45, 0.01);
-    else if (hat.type === 'cap') { box(0.47, 0.11, 0.45, hm, head, 0, 0.43, 0.01); box(0.4, 0.03, 0.18, hm, head, 0, 0.4, -0.29); }
+    else if (hat.type === 'cap') { box(0.47, 0.11, 0.45, hm, head, 0, 0.43, 0.01); box(0.4, 0.03, 0.18, hm, head, 0, 0.4, -0.29); if (hat.logo !== undefined) box(0.12, 0.03, 0.01, M(hat.logo), head, 0, 0.46, -0.227); }
+    else if (hat.type === 'cone') {   // a conical straw hat: wide brim, stepped up to a point, with a dark band
+      const band = M(hat.band ?? 0x5a3a2a);
+      box(0.78, 0.035, 0.74, band, head, 0, 0.4, 0.01); box(0.62, 0.05, 0.58, hm, head, 0, 0.44, 0.01);
+      box(0.46, 0.05, 0.44, band, head, 0, 0.49, 0.01); box(0.32, 0.06, 0.3, hm, head, 0, 0.54, 0.01); box(0.14, 0.06, 0.14, band, head, 0, 0.6, 0.01);
+    }
     else if (hat.type === 'chef') { box(0.44, 0.06, 0.42, hm, head, 0, 0.41, 0.01); box(0.4, 0.22, 0.38, hm, head, 0, 0.55, 0.01); }
   }
 
