@@ -96,8 +96,9 @@ export function buildAvatar(o = {}) {
   const skinM = mat(null, { color: new THREE.Color(skin) });
   const arms = [-1, 1].map((s) => {
     const p = new THREE.Group(); p.position.set(s * (tw / 2 + (o.buff ? 0.08 : 0.06)), th - 0.02, 0); torso.add(p);
-    if (o.buff) { box(0.16, 0.32, 0.17, M(topCol), p, 0, -0.14, 0); box(0.13, 0.11, 0.13, skinM, p, 0, -0.34, 0); }   // big arms
-    else { box(0.11, 0.3, 0.12, M(topCol), p, 0, -0.13, 0); box(0.1, 0.1, 0.1, skinM, p, 0, -0.32, 0); }
+    const sleeve = o.tank ? skinM : M(topCol);   // tank top: bare arms
+    if (o.buff) { box(0.16, 0.32, 0.17, sleeve, p, 0, -0.14, 0); box(0.13, 0.11, 0.13, skinM, p, 0, -0.34, 0); }   // big arms
+    else { box(0.11, 0.3, 0.12, sleeve, p, 0, -0.13, 0); box(0.1, 0.1, 0.1, skinM, p, 0, -0.32, 0); }
     return p;
   });
   // hand props (shown by the arm poses)
@@ -113,6 +114,8 @@ export function buildAvatar(o = {}) {
   const shaker = new THREE.Group(); shaker.position.set(0, -0.42, 0); arms[1].add(shaker); shaker.visible = false;
   box(0.08, 0.16, 0.08, M(0xf0f0ee), shaker, 0, 0, 0); box(0.085, 0.04, 0.085, M(0x2a2a2e), shaker, 0, 0.09, 0);
 
+  // Joep's meal prep tub
+  const tub = box(0.16, 0.06, 0.12, M(0xdfe6e8), arms[0], 0, -0.4, -0.04); tub.visible = false;
   // a guitar slung in front (Owen on the couch)
   const guitar = new THREE.Group(); guitar.position.set(0.04, 0.14, -0.17); guitar.rotation.z = 0.42; torso.add(guitar); guitar.visible = false;
   box(0.3, 0.24, 0.06, M(0x8a1616), guitar, 0, 0, 0);
@@ -127,6 +130,8 @@ export function buildAvatar(o = {}) {
   const faceM = new THREE.MeshLambertMaterial({ map: faceTex });
   // box faces: +x,-x,+y,-y,+z,-z  -> face looks toward -z (forward)
   box(0.42, 0.4, 0.4, [skinM, skinM, hairM, skinM, hairM, faceM], head, 0, 0.2, 0);
+  // Sem's (brand new) flute, held sideways at the mouth
+  const flute = box(0.42, 0.028, 0.028, mat(null, { color: 0xd6d8dc, emissive: 0x202020 }), head, 0.17, 0.1, -0.24); flute.visible = false;
   const hat = o.hat;
   if (style === 'buzz') box(0.43, 0.05, 0.41, hairM, head, 0, 0.4, 0.005);
   else if (style === 'afro') box(0.58, 0.28, 0.54, hairM, head, 0, 0.44, 0.03);
@@ -208,17 +213,24 @@ export function buildAvatar(o = {}) {
       case 'menace':   // the iconic pose: lean back, twist, one arm thrown over the head
         tgt.tx = 0.3; tgt.ty = 0.45; tgt.hx = -0.25; tgt.a1 = 2.95; tgt.a1z = -0.45; tgt.a0 = -0.35; tgt.a0z = 0.9;
         if (!sitting) { tgt.l0 = -0.35; tgt.l1 = 0.3; tgt.l1z = 0.15; } break;
+      case 'flute': tgt.a0 = 1.55; tgt.a0z = 0.65; tgt.a1 = 1.6 + jit(9, 0.05); tgt.a1z = -0.15; tgt.hx = -0.08; break;
+      case 'eat': tgt.a0 = 0.9; tgt.a0z = 0.15; tgt.a1 = 1.0 + Math.max(0, Math.sin(t * 2.6 + seed)) * 1.3; tgt.a1z = -0.3; tgt.hx = 0.12; break;
+      case 'feetup':   // lean back, hands behind the head, feet up on the desk
+        tgt.tx = 0.32; tgt.hx = -0.1; tgt.a0 = tgt.a1 = 2.75; tgt.a0z = 0.8; tgt.a1z = -0.8; if (sitting) { tgt.l0 = tgt.l1 = 1.95; } break;
+      case 'handstand': tgt.a0 = tgt.a1 = Math.PI; tgt.a0z = 0.1; tgt.a1z = -0.1; tgt.l0 = 0.25 + jit(1.1, 0.06); tgt.l1 = -0.25; tgt.by = 0; break;
       case 'yoga':     // tree pose
         tgt.a0 = tgt.a1 = 3.05; tgt.a0z = 0.12; tgt.a1z = -0.12; tgt.l0 = 0; tgt.l1 = 0.6; tgt.l1z = 1.0; tgt.by = 0.02 + jit(1.3, 0.01); break;
       default: break;
     }
+    flute.visible = api.arms === 'flute'; tub.visible = api.arms === 'eat';
     phone.visible = api.arms === 'phone'; cig.visible = api.arms === 'smoke'; guitar.visible = api.arms === 'guitar'; shaker.visible = api.arms === 'shake'; cloth.visible = api.arms === 'wipe'; pad.visible = api.arms === 'game';
     const k = moving && api.arms === 'none' ? 1 : 1 - Math.exp(-dt * 12);
     for (const key in cur) cur[key] += (tgt[key] - cur[key]) * (moving && /^(l0|l1|a0|a1|by)$/.test(key) && api.arms === 'none' ? 1 : k);
     legs[0].rotation.x = cur.l0; legs[1].rotation.x = cur.l1; legs[0].rotation.z = cur.l0z; legs[1].rotation.z = cur.l1z;
     arms[0].rotation.x = cur.a0; arms[1].rotation.x = cur.a1; arms[0].rotation.z = cur.a0z; arms[1].rotation.z = cur.a1z;
     torso.rotation.x = cur.tx; torso.rotation.y = cur.ty; head.rotation.x = cur.hx;
-    body.position.y = cur.by;
+    const hs = api.arms === 'handstand';   // upside down on her hands, feet in the air
+    body.rotation.z = hs ? Math.PI : 0; body.position.y = cur.by + (hs ? 1.38 + jit(1.7, 0.015) : 0);
     // one footstep per half stride
     const half = Math.floor(phase / Math.PI);
     if (moving && half !== lastHalf && api.onStep) api.onStep(speed > 3.2);

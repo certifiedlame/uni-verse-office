@@ -670,7 +670,7 @@ export function buildWorld(scene, T) {
     k.box(bx0, 0, bz0, 0.08, bh, bz1 - bz0, white);
     k.box(bx0, 0, bz0, bx1 - bx0, bh, 0.08, white);
     k.box(bx0, 0, bz1 - 0.08, bx1 - bx0, bh, 0.08, white);
-    k.box(bx0, bh, bz0, bx1 - bx0, 0.08, bz1 - bz0, white);
+    k.box(bx0, bh, bz0, bx1 - bx0, 0.08, bz1 - bz0, white, { ceiling: true });   // roof (and its plant) lift off in the top-down view: Aurelion lives in here
     k.box(bx1 - 0.06, 0.08, bz0 + 0.06, 0.04, bh - 0.08, 0.05, black); k.box(bx1 - 0.06, 0.08, bz1 - 0.11, 0.04, bh - 0.08, 0.05, black);
     k.box(bx1 - 0.06, 0.08, bz0 + 0.06, 0.04, 0.05, bz1 - bz0 - 0.12, black); k.box(bx1 - 0.06, bh - 0.05, bz0 + 0.06, 0.04, 0.05, bz1 - bz0 - 0.12, black);
     const gq = k.wallQuad(bx1 - 0.04, bh / 2, (bz0 + bz1) / 2, bz1 - bz0 - 0.12, bh - 0.1, glass, Math.PI / 2); gq.renderOrder = 2;
@@ -679,8 +679,8 @@ export function buildWorld(scene, T) {
     k.cbox(bx0 + 0.15, 0.78, (bz0 + bz1) / 2, 0.02, 0.2, 0.3, C(0x1d1d1f)).rotation.z = 0.2;
     k.cyl(bx0 + 0.75, 0, (bz0 + bz1) / 2, 0.16, 0.18, 0.46, black, 8);
     k.box(bx0 + 0.1, bh - 0.3, bz1 - 0.12, bx1 - bx0 - 0.2, 0.15, 0.03, C(0x2b2b2b)); // vent
-    const pot = k.cyl(bx0 + 0.85, bh + 0.08, bz0 + 0.35, 0.14, 0.12, 0.18, M('potWhite'), 6);
-    for (let i = 0; i < 6; i++) { const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(rr(0.1, 0.16), 0), M('leaves', { flatShading: true })); lf.position.set(bx0 + 0.85 + rr(-0.25, 0.3), bh + 0.25 - i * 0.12, bz0 + 0.35 + rr(-0.2, 0.25)); k.add(lf); }
+    const pot = k.cyl(bx0 + 0.85, bh + 0.08, bz0 + 0.35, 0.14, 0.12, 0.18, M('potWhite'), 6, { ceiling: true });
+    for (let i = 0; i < 6; i++) { const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(rr(0.1, 0.16), 0), M('leaves', { flatShading: true })); lf.position.set(bx0 + 0.85 + rr(-0.25, 0.3), bh + 0.25 - i * 0.12, bz0 + 0.35 + rr(-0.2, 0.25)); k.add(lf); k.ceiling.push(lf); }
     const bl = new THREE.PointLight(0xfff2dc, 0.8, 2.5, 1.5); bl.position.set((bx0 + bx1) / 2, 2.0, (bz0 + bz1) / 2); k.add(bl); k.lights.push(bl);
     k.collide(bx0, bz0, bx1 - bx0, bz1 - bz0);
     k.shadow((bx0 + bx1) / 2, (bz0 + bz1) / 2, 1.5, 1.6);

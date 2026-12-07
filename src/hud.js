@@ -45,6 +45,13 @@ export class Dialog {
   }
   // choices: [{ label, pick() }] - offered once the last page has been read; pick() may show() the next bit
   show(lines, portrait = null, choices = null) {
+    // wrap every line to the box (text used to run off the right edge)
+    const maxW = 480 - 48, wrap = (s) => {
+      const out = []; let cur = '';
+      for (const w of String(s).split(' ')) { const t = cur ? cur + ' ' + w : w; if (cur && measure(t, DFONT) > maxW) { out.push(cur); cur = w; } else cur = t; }
+      out.push(cur); return out;
+    };
+    lines = lines.flatMap(wrap);
     this.lines = lines.length ? lines : ['...']; this.page = 0; this.shown = 0; this.open = true; this.cv.style.display = 'block';
     this.choices = choices && choices.length ? choices : null; this.sel = 0; this.ccv.style.display = 'none';
     this.portrait = portrait; this.pcv.style.display = portrait ? 'block' : 'none';
@@ -55,8 +62,11 @@ export class Dialog {
   get choosing() { return !!this.choices && this.lastPage && this.shown >= this.pageText.join('').length; }
   move(d) { if (!this.choosing) return false; this.sel = (this.sel + d + this.choices.length) % this.choices.length; this.drawChoices(); return true; }
   drawChoices() {
-    const c = this.choices, h = 16 + c.length * 26, w = 260;
-    if (this.ccv.height !== h) { this.ccv.height = h; this.ccv.style.height = `calc(var(--px) * ${h / 2})`; this.cg.imageSmoothingEnabled = false; }
+    const c = this.choices, h = 16 + c.length * 26, w = Math.min(460, Math.max(200, 46 + Math.max(...c.map((o) => measure(o.label, DFONT)))));
+    if (this.ccv.height !== h || this.ccv.width !== w) {   // as wide as the longest option, growing to the left
+      this.ccv.width = w; this.ccv.height = h; this.cg.imageSmoothingEnabled = false;
+      this.ccv.style.width = `calc(var(--px) * ${w / 2})`; this.ccv.style.height = `calc(var(--px) * ${h / 2})`;
+    }
     const g = this.cg;
     g.clearRect(0, 0, w, h);
     g.fillStyle = '#383838'; g.fillRect(0, 0, w, h);

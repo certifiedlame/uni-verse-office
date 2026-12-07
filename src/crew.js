@@ -61,11 +61,13 @@ const SEATS = {
   perre: { x: -1.35, z: -21.6, yaw: PI, sit: true, sitH: 0.06, via: [[-2.6, -21.6]] },
   jip: { x: -1.35, z: -19.35, yaw: 0, sit: true, sitH: 0.06, via: [[-2.7, -19.3]] },
   sjoerd: { x: -1.35, z: -12.85, yaw: -PI / 2, sit: true, sitH: 0.06, via: [[-2.6, -12.85]] },
+  aurelion: { x: 0.95, z: -2.05, yaw: PI / 2, sit: true, sitH: 0.06, via: [[1.65, -2.05]] },   // the meeting booth by the entrance
   luka: backF(-3.4625, -7.33), tom: backF(-1.3875, -7.33), rob: frontF(-3.4625, -5.17), rein: frontF(-1.3875, -5.17),
-  denise: backF(-3.8125, -3.73), quirine: backF(-1.6375, -3.73), aurelion: frontF(-3.8125, -1.57), joep: frontF(-1.6375, -1.57),
+  denise: backF(-3.8125, -3.73), quirine: backF(-1.6375, -3.73), joep: frontF(-1.6375, -1.57),
 };
 const DOOR = { x: 3.6, z: -0.6, yaw: 0 };
 const COFFEE = { x: 5.25, z: -11.0, yaw: -PI / 2 };
+const OVEN = { x: 5.5, z: -15.4, yaw: -PI / 2 };   // in front of the ovens (Bente's breakfast)
 const SOFA_OWEN = { x: 3.78, z: -6.5, yaw: PI / 2, sit: true, sitH: 0.17, via: [[2.95, -6.0]] };
 export const SOFA_DOM = { x: 3.78, z: -5.55, yaw: PI / 2, sitH: 0.17, standX: 2.95, standZ: -5.6 };
 const YOGA = { x: 1.15, z: -6.25, yaw: -PI / 2 };
@@ -184,6 +186,92 @@ const ASKS = {
   joe: [['You alright, Joe?', ['FUCKING HELL.', 'No. Have you seen the news, mate?']]],
   luka: [['Cig?', ['Always. Ask Geri, I am out.', 'You look tired, man.']], ['Gym later?', ['Every other day, bro.']]],
 };
+// ------------------------------------------------------------ character sheet v002: more lines and habits
+const more = (id, k, items) => { PERSONA[id][k] = [...(PERSONA[id][k] || []), ...items]; };
+more('bente', 'talk', ['Is my breakfast still in the oven? ...oh no.', 'Kut. Sorry. Work stuff.']);
+more('bente', 'mutter', ['Kut!', 'Verdorie...', 'Jemig.', 'Godsamme...']);
+PERSONA.bente.mutterRate = 0.025;
+more('samira', 'talk', ["It's past three. I'm done. Brain's off."]);
+more('jip', 'talk', ['Drinks after work? Pleeease?']);
+more('yana', 'talk', ['Coffee at the corner later?']);
+more('rein', 'talk', ['Heeeeeeey Dom!', "Frietje's walk is after lunch. You coming?"]);
+more('rein', 'mutter', ['Heeeeeeey Geri!', 'Heeeeeeey Joep!', 'Heeeeeeey Frietje!', 'Heeeeeeey Tom!']);
+more('tom', 'talk', ['My daughters asked me what I do all day. I said "AI". They said "so nothing".', '*unintelligible fake Japanese*']);
+more('tom', 'mutter', ['*unintelligible fake Japanese*']);
+more('sjoerd', 'talk', ['What day is it today?']);
+more('sem', 'talk', ["Is Owen in? I came in to talk to Owen.", "Been learning the flute. It's... a process."]);
+more('sem', 'mutter', ['♪ fweee ♪', '♪ fwoo... fweep ♪']);
+more('geri', 'talk', ['*pats you on the back* Dom! My man.']);
+more('geri', 'mutter', ['*taps along to the beat*', '*drums on the desk*']);
+more('joep', 'talk', ['Going to a rave this weekend. Twelve hours. Easy.', 'Meal prep. Chicken, rice, broccoli. Every day.']);
+more('aurelion', 'talk', ['Feet up, mind clear.']);
+more('enzo', 'talk', ['Sup?']);
+more('owen', 'talk', ['Inspire me..', "Let's make it look good instead.", 'Aaaaalright man alright....', 'We are soooo back.']);
+more('kiara', 'talk', ["Wait I had a thing to tell you. It's gone. Oh! Lunch is at 12:50!"]);
+more('luka', 'talk', ['Beer later, Dom?']);
+PERSONA.bente.acts = [[0.05, 'couchwork']];
+PERSONA.jip.acts = [[0.12, 'yap', ['samira', 'bente', 'enzo'], ['Okay so listen.', 'No because...', 'Haha stop!', 'That is SO true.']]];
+PERSONA.yana.acts = [...PERSONA.yana.acts, [0.06, 'coffee'], [0.04, 'approach', 'yana']];
+PERSONA.perre.acts = [[0.35, 'debate'], [0.15, 'wander'], [0.08, 'elsewhere']];
+PERSONA.sem.acts = [[0.35, 'owenchat'], [0.15, 'flute'], [0.1, 'smoke', []]];
+PERSONA.joep.acts = [[0.18, 'shake'], [0.12, 'mealprep'], [0.1, 'yap', ['geri', 'luka', 'owen'], ['Rave this weekend. You in?', 'Twelve hours, no breaks.', 'The lineup is insane.']]];
+PERSONA.aurelion.acts = [[0.35, 'feetup']];
+PERSONA.enzo.acts = [[0.15, 'yap', ['owen'], ['Oweeen!', 'Bro.', 'Haha no.', 'Okay okay okay.']], [0.14, 'checkin'], [0.08, 'approach', 'enzo'], [0.05, 'booth']];
+PERSONA.owen.acts = [...PERSONA.owen.acts.filter((a) => a[1] !== 'visitdom'), [0.1, 'approach', 'owen']];
+PERSONA.luka.acts = [...PERSONA.luka.acts, [0.07, 'approach', 'luka']];
+PERSONA.sjoerd.acts = [...PERSONA.sjoerd.acts, [0.06, 'approach', 'sjoerd']];
+PERSONA.erifili.acts = [...PERSONA.erifili.acts, [0.05, 'approach', 'erifili']];
+PERSONA.geri.acts = [...PERSONA.geri.acts, [0.06, 'approach', 'geri']];
+PERSONA.joe.acts = [...PERSONA.joe.acts, [0.05, 'approach', 'joe']];
+PERSONA.samira.acts = [...PERSONA.samira.acts, [0.05, 'approach', 'samira']];
+PERSONA.tom.acts = [...(PERSONA.tom.acts || []).filter((a) => a[1] !== 'journal'), [0.05, 'approach', 'tom']];
+PERSONA.rein.acts = [...PERSONA.rein.acts, [0.05, 'approach', 'rein']];
+
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const addAsk = (id, ...q) => { ASKS[id] = [...(ASKS[id] || []), ...q]; };
+addAsk('bente', ["Is that your breakfast burning?", ['OH NO. Kut.', 'Every. Single. Time.']]);
+addAsk('jip', ['Drinks later?', (n, now) => ([4, 5].includes(now.getDay()) ? ['YES. Finally someone asks!', "Samira's in. Bente's in."] : ["On a weekday? ...okay, Thursday.", "I'll hold you to it."])]);
+addAsk('yana', ['Coffee at the corner?', ['Yes! Getting Owen and Enzo too.', 'You never tell me any fun stories though.']]);
+addAsk('tom', ['How are your daughters?', ['One of them asked me if AI is "just Google, but rude".', "Couldn't argue. Nani?!"]]);
+addAsk('sjoerd', ['What day is it?', (n, now) => (now.getDay() === 5 ? ['Thursday, right? ...', "FRIDAY? It's FRIDAY? Again?"] : [`${DAYS[now.getDay()]}. Huh. Feels like a Friday.`, "I'm 42, you know. Days blur."])]);
+addAsk('sem', ['How is the flute going?', ['♪ fweeee... fwep ♪', '...getting there. Is Owen in?']], ['Owen fan club meeting?', ["He's a legend, man. Don't tell him."]]);
+addAsk('joep', ['Going out this weekend?', ['Rave. Twelve hours.', 'Then meal prep on Sunday. Balance.']]);
+addAsk('aurelion', ['Comfy in there?', ['The booth is my atelier, Dominic.', 'Feet up. Ideas come.']]);
+addAsk('enzo', ['Sup?', (n, now) => [now.getDay() === 2 ? 'Joining boxing tonight?' : now.getDay() === 5 ? 'What you up to this weekend?' : 'What you up to this evening?', 'Smash with Oweeen maybe.']]);
+addAsk('owen', ['Inspire me.', ["Let's make it look good instead.", 'Aaaaalright man alright....']]);
+addAsk('kiara', ['How do you stay so busy?', ['Busy? Me? I watered the plants. Twice. Wait. Did I?', 'Ooh is that a new jacket? Anyway, lunch at 12:50!']]);
+addAsk('luka', ['Beer later?', ['Yes. Obviously. Six?', 'You look like you need one, honestly.']]);
+addAsk('liselot', ['Show me the handstand?', ['Ground yourself... and...', '*effortless handstand* Namaste.']]);
+
+// --- people who walk up to Dom and start talking. (n, now) => { lines, choices: [[label, reply, id?]] } | null (not now)
+const APPROACH = {
+  luka: (n, now) => ([4, 5].includes(now.getDay()) && hours(now) > 15.5 && Math.random() < 0.5
+    ? { lines: ['Dom. Beer later?'], choices: [['Always.', ["Nice. Six o'clock. Don't bail."]], ["Can't tonight.", ['Mid. Very mid.', 'You look tired anyway.']]] }
+    : { lines: ['Cig?'], choices: [['Yeah, go on.', ['Nice. Tree out front.'], 'cig'], ["Nah, I'm good.", ['You look tired, man. Are you okay?', 'You look really tired.']]] }),
+  enzo: (n, now) => {
+    const d = now.getDay(), h = hours(now);
+    if (h >= 10.25 && h < 11.25) return { lines: ['dOM! Lunch count. You in?'], choices: [["I'm in!", ['Counted. Kiara will be happy.']], ['Skipping today.', ['Booo. Your loss, buddy.']]] };
+    if (Math.random() < 0.18) return { lines: ['dOM!', '...gonna miss you buddy.'], choices: [['Miss you too, man.', ['*the too-long mid high five*', '...okay okay okay. Back to work.']], ["Stop, you'll make me cry.", ['Haha. Okay. Okay.']]] };
+    const q = d === 2 ? 'Joining boxing tonight?' : d === 5 ? 'What you up to this weekend?' : 'What you up to this evening?';
+    return { lines: ['Sup?', q], choices: [['Not much, you?', ['Smash with Oweeen probably.', 'Or sleep. Big plans.']], ['*fake jab*', ['Haha! Hands up, hands up!', 'Getting faster, Dom.']]] };
+  },
+  owen: () => ({ lines: ["Yo Dom, what're you working on?"], choices: [['Show me your Claude tool.', ['Okay so... it does a lot.', 'Aaaaalright man alright.... it is sick though.']], ['Smash later?', ['We are soooo back.']], ['Inspire me.', ["Let's make it look good instead."]]] }),
+  jip: (n, now) => ([4, 5].includes(now.getDay()) && hours(now) >= 16
+    ? { lines: [`Drinks after work? It's ${DAYS[now.getDay()]}!`], choices: [["I'm in.", ['Yesss! Samira and Bente are coming too.']], ['Not today.', ['Boooo. Next week then!']]] } : null),
+  yana: () => ({ lines: ['Coffee at the shop around the corner?'], choices: [['Yes please.', ['Okay! Getting Owen and Enzo too.']], ['Just had one.', ['Ugh. Fine.', 'You never tell me any fun stories.']]] }),
+  sjoerd: (n, now) => (Math.random() < 0.5
+    ? { lines: ['Dom! Come look at this!'], choices: [['Sure, what is it?', ['So basically... right... and then...', 'Hmm. It worked an hour ago. I am 42, you know.']], ['Later, busy.', ["Ah. Right. I'm leaving anyway.", 'Well. In a bit.']]] }
+    : { lines: ['Dom, what day is it today?'], choices: [[DAYS[now.getDay()] + '.', now.getDay() === 5 ? ["FRIDAY? It's Friday? AGAIN?", 'Feels good to be back though.'] : ['Huh. Feels like a Friday.']], ['No idea.', ['Me neither. I am 42, you know.']]] }),
+  erifili: () => ({ lines: ['...Dom?', pick(TECH_Q)], choices: [['Apply your transforms.', ['...oh. Thank you.']], ['Ask Owen.', ['...okay.']]] }),
+  geri: () => ({ lines: ['*pats you on the back*', 'Dom! Had the craziest party last night.'], choices: [['Where was it?', ['A friend of mine is doing this thing.', 'It was INSANE, man. Banger after banger.']], ['Respect.', ["That's banging, mate."]]] }),
+  joe: () => ({ lines: [pick(JOE_RANT), pick(JOE_RANT), '*walks off before you can answer*'], choices: [] }),
+  samira: () => ({ lines: ['Dom. ' + pick(WYR)], choices: [['The first one.', ['Boiled uncle answer.', 'Shut up.']], ['The second one.', ['Wrong. Shut up.']]] }),
+  tom: () => ({ lines: ['Dom! My daughter asked me why the sky is blue.', 'I said "sumimasen" and left the room.'], choices: [['Haha, classic.', ['*unintelligible fake Japanese*']], ['Tell me another one.', [pick(DAD)]]] }),
+  rein: () => ({ lines: ['Heeeeeeey Dom!'], choices: [['Heeeeeeey Rein!', ['Frietje says hi too.']], ["What's for lunch?", ['Eggs. And avocado. Obviously.']]] }),
+};
+const SEM_OWEN = ['So I got this new tech thing...', 'How do you get your renders like that?', 'Bro, the flute is HARD.', 'Okay but hear me out.', 'Are you going bouldering?'];
+const OWEN_SEM = ['Haha yeah.', 'Sick.', 'Aaaaalright man alright....', 'We are soooo back.', 'Inspire me..'];
+const CHECKIN = { a: ['Sup?', 'What you working on?', 'Show me.', 'Okay okay okay.'], b: ['Hey Enzo.', 'Stuff.', 'Nothing. Sup?', 'Look at this.'] };
 const LUKA_BUTT = ['Honestly? That idea is mid.', 'You both look tired.', "I'd never wear that.", 'That song is bad, actually.', 'Who asked? Me. I asked.'];
 
 // ------------------------------------------------------------ the crew
@@ -204,14 +292,14 @@ const CREW = [
   { id: 'erifili', name: 'Erifili', m: 0, look: { skin: S('#f2d6c2'), hair: '#120c0c', hairStyle: 'braids', shirt: 0x141414, collar: 0xf8f8f8, skirt: 0x141414, pants: 0x1a1a1a, shoes: 0x0c0c0c, soles: 0x2a2a2a, slim: true } },
   { id: 'sem', name: 'Sem', m: 1, role: 'drifter', look: { skin: S('#c99a72'), hair: '#1e140e', hat: { type: 'beanie', color: 0xd46a2a }, glasses: true, beard: '#2a1a12', shirt: 0x5a7a4a, pants: 0xb8a07a, shoes: 0xe86a2a, soles: 0x2a2a2a } },
   { id: 'geri', name: 'Geri', m: 1, look: { skin: S('#e6bfa2'), hair: '#1e1410', hairStyle: 'long', beard: '#2a1c14', shirt: 0x141416, pants: 0x121214, shoes: 0x0e0e0e, scarf: [0xff3a7a, 0x2ad0ff, 0xffd23a] } },
-  { id: 'joep', name: 'Joep', m: 1, look: { skin: S('#e2b49a'), hair: '#2a1d16', hairStyle: 'buzz', beard: '#6a5446', shirt: 0xeeeee8, pants: 0x2a2d35, tall: true, buff: true } },
-  { id: 'aurelion', name: 'Aurelion', m: 1, look: { skin: S('#c89070'), hair: '#1a1210', hairStyle: 'slick', beard: '#2a1a14', jacket: 0x2a2a30, shirt: 0xe8e0d0, pants: 0xb8a890, shoes: 0x5a3a24 } },
+  { id: 'joep', name: 'Joep', m: 1, look: { skin: S('#e2b49a'), hair: '#2a1d16', hairStyle: 'buzz', beard: '#6a5446', shirt: 0xf2f2ee, tank: true, pants: 0x2a2d35, tall: true, buff: true } },
+  { id: 'aurelion', name: 'Aurelion', m: 1, look: { skin: S('#c89070'), hair: '#1a1210', hairStyle: 'slick', beard: '#2a1a14', jacket: 0x1e2436, shirt: 0xf2f0ea, stripes: 0x1e2436, pants: 0x2a2a30, shoes: 0x141414 } },
   { id: 'quirine', name: 'Quirine', m: 0, look: { skin: S('#f3c9a8'), hair: '#d8b070', hairStyle: 'ponytail', shirt: 0xf2c84a, pants: 0x6a8ac0, shoes: 0xf4f4f4, slim: true } },
   { id: 'denise', name: 'Denise', m: 0, look: { skin: S('#d29a72'), hair: '#5a3a22', hairStyle: 'long', shirt: 0xe2507a, pants: 0xf0ece4, shoes: 0xc89a6a, earrings: 0xe8c050, slim: true } },
   { id: 'liselot', name: 'Liselot', m: 0, role: 'yoga', look: { skin: S('#efc3a0'), hair: '#d8b070', hairStyle: 'bun', shirt: 0xe86aa0, pants: 0x2a9a9a, shoes: 0xf0f0f0, slim: true } },
   { id: 'enzo', name: 'Enzo', m: 1, look: { skin: S('#dcaa88'), hair: '#1e1a22', hairStyle: 'short', glasses: true, beard: '#2a1a16', shirt: 0x8a8c90, pants: 0xc8b89a, shoes: 0xf6f6f6 } },
   { id: 'owen', name: 'Owen', m: 1, role: 'owen', look: { skin: S('#ecb994'), hair: '#5a3e2a', hairStyle: 'curly', jacket: 0x8a2222, shirt: 0x161616, pants: 0x1a1a1e, wide: true, shoes: 0x161616, soles: 0xf2f2f2, chain: 0xc8ccd0 } },
-  { id: 'kiara', name: 'Kiara', m: 0, role: 'chef', look: { skin: S('#c48a62'), hair: '#2a1a12', hairStyle: 'buzz', hat: { type: 'chef', color: 0xf8f8f8 }, shirt: 0xf4f4f0, apron: 0x2a2a2a, pants: 0x2a2a2a, shoes: 0x1a1a1a, earrings: 0xe8c050 } },
+  { id: 'kiara', name: 'Kiara', m: 0, role: 'chef', look: { skin: S('#9a6040'), hair: '#1a100c', hairStyle: 'long', hat: { type: 'chef', color: 0xf8f8f8 }, shirt: 0xf4f4f0, apron: 0x2a2a2a, pants: 0x2a2a2a, shoes: 0x1a1a1a, earrings: 0xe8c050, slim: true } },
   { id: 'kris', name: 'Kris', m: 1, look: { skin: S('#f1c6a2'), hair: '#f1c6a2', hairStyle: 'bald', jacket: 0x161618, shirt: 0x222226, pants: 0x1e1e22, shoes: 0x121212, buff: true } },
   { id: 'joe', name: 'Joe', m: 1, look: { skin: S('#e8bea0'), hair: '#e4e0d8', beard: '#e4e0d8', hat: { type: 'beanie', color: 0xd02a22 }, shirt: 0x8ab8d8, pants: 0x8ab8d8, shoes: 0xe8e8e8 } },
   { id: 'luka', name: 'Luka', m: null, look: { skin: S('#e4b08a'), hair: '#3a2a20', hairStyle: 'curly', jacket: 0x4a5a3a, shirt: 0xe8e0d0, pants: 0x2a2a2e, wide: true, shoes: 0xd8d0c0, chain: 0xc8ccd0 } },
@@ -246,28 +334,31 @@ function yanaDay(d) {   // two days a week between Tuesday and Friday, mostly We
 }
 // days: which days they come in; a / b: arrive / leave (hours); gaps: [from, to] they're out (meetings, gym, walks)
 const HOURS = {
-  daan: { a: 9, b: 17.33, gaps: (d) => [[13.75 + hash(dayKey(d) + 'd1') * 0.5, 17 + hash(dayKey(d) + 'd2') * 0.1]] },   // meeting at 2, pops back at 5 for 20 min
-  perre: { days: (d) => someDays(d, 'perre', 2), a: 12, b: 16 },
-  bente: { days: (d) => [1, 2, 4].includes(wd(d)), a: 9.5, b: 17.5 },                     // not on Wednesday or Friday
-  samira: { a: 9.5, b: 17.5 }, jip: { a: 9.5, b: 17.5 }, quirine: { a: 9.25, b: 17.5 }, denise: { a: 9.5, b: 17.5 },
+  daan: { a: 9.5, b: 17.33, gaps: (d) => [[13.75 + hash(dayKey(d) + 'd1') * 0.5, 17 + hash(dayKey(d) + 'd2') * 0.1]] },   // 4-5 hours somehow: meeting at 2, pops back at 5 for 20 min
+  perre: { days: (d) => someDays(d, 'perre', 2), a: 12, b: 16 },                          // the busiest schedule you can imagine
+  bente: { days: (d) => [1, 2, 4].includes(wd(d)), a: 9.25, b: 17.92 },                    // not on Wednesday or Friday
+  samira: { a: 9.25, b: 17.92 }, jip: { a: 9.25, b: 17.92 },
+  quirine: { a: 9.25, b: 17.25 }, denise: { a: 9.25, b: 17.25 },
   yana: { days: yanaDay, a: 9.75, b: 16.75 },
-  rein: { a: 9.0, b: 17.5, gaps: () => [[13.5, 13.85]] },                                 // the after-lunch walk with Joep and Frietje
-  tom: { a: 9.0, b: 17.5 },
-  rob: { days: (d) => someDays(d, 'rob', 3), a: 9.5, b: 17.5 },
+  rein: { a: 9.25, b: 17.92, gaps: () => [[13.5, 13.85]] },                               // walking Frietje after lunch
+  tom: { a: 9.0, b: 17.92 },
+  rob: { days: (d) => someDays(d, 'rob', 3), a: 11, b: 18 },
   sjoerd: { a: 10, b: 18.25 },
-  erifili: { days: (d) => wd(d) === 4 || wd(d) === 5, a: 9.5, b: 17.5 },                  // Thursday and Friday
-  sem: { days: (d) => someDays(d, 'sem', 3), a: (d) => 10 + hash(dayKey(d) + 'sem') * 4, len: 3.5 },
+  erifili: { days: (d) => wd(d) === 4 || wd(d) === 5, a: 10, b: 18.25 },                  // Thursday and Friday
+  sem: { days: (d) => someDays(d, 'sem', 2), a: (d) => 10 + hash(dayKey(d) + 'sem') * 4, len: 3.5 },   // some days, 3-4 hours
   geri: { a: 10, b: 18.25 },
-  joep: { a: 8.5, b: 16, gaps: () => [[13.5, 13.85]] },
-  aurelion: { days: (d) => someDays(d, 'aur', 2), a: 10, b: 17 },
+  joep: { a: 8.5, b: 16, gaps: (d) => [...(hash(dayKey(d) + 'jgym') < 0.5 ? [[14 + hash(dayKey(d) + 'jg2'), 15.5 + hash(dayKey(d) + 'jg2')]] : []),   // gym every other day
+    ...(hash(dayKey(d) + 'jwalk') < 0.4 ? [[13.5, 13.85]] : [])] },                                                                             // sometimes on Rein's walk
+  aurelion: { days: (d) => someDays(d, 'aur', 2), a: 10, b: 19.25 },
   liselot: { days: (d) => wd(d) === yogaDay(d), a: 7.75, b: 9.5, exact: true },             // ONLY there for the yoga class
-  enzo: { a: 9, b: 18 },
+  enzo: { a: 9.5, b: 17.92 },
   owen: { a: 9.25, b: 17.92 },
   kiara: { a: 11.83, b: 14, exact: true },                                                 // in at 11:50, lunch at 12:50, gone around 2
   kris: { a: 10, b: 19 },
   joe: { a: 11, b: 19.5 },
-  luka: { days: (d) => someDays(d, 'luka', 4), a: 9.5, b: 18, gaps: (d) => (hash(dayKey(d) + 'gym') < 0.5 ? [[15 + hash(dayKey(d) + 'g2'), 16.5 + hash(dayKey(d) + 'g2')]] : []) },   // the gym, every other day or so
+  luka: { days: (d) => someDays(d, 'luka', 4), a: 10, b: 18.25, gaps: (d) => (hash(dayKey(d) + 'gym') < 0.5 ? [[15 + hash(dayKey(d) + 'g2'), 16.5 + hash(dayKey(d) + 'g2')]] : []) },   // gym every other day
 };
+
 function scheduleFor(def) {
   const id = def.id, o = HOURS[id];
   if (ALL_IN || !o) return () => true;
@@ -449,7 +540,8 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     if (role === 'yoga') {
       const h = hours(now);
       if (!atHome) { n.plan.push(goTo(n, YOGA)); return; }
-      n.plan.push(stay(YOGA, rnd(6, 10), { arms: Math.random() < 0.6 ? 'yoga' : 'none', start: () => say(n, pick(YOGA_LINES)) }));
+      const hand = Math.random() < 0.22;
+      n.plan.push(stay(YOGA, hand ? rnd(4, 6) : rnd(6, 10), { arms: hand ? 'handstand' : Math.random() < 0.6 ? 'yoga' : 'none', start: () => say(n, hand ? 'And... handstand.' : pick(YOGA_LINES)) }));
       return;
     }
     if (YOGIS.includes(n.id) && yogaNow(now) && byId.liselot.here) {        // Liselot's class around the lunch table
@@ -463,6 +555,20 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       if (n.id === 'tom' && h < 9.5 && n.journal !== today) { n.journal = today; if (act(n, 'journal', [])) return; }        // journaling 9:00 - 9:30
       if (n.id === 'enzo' && h >= 10.25 && h < 11.25 && n.lunchCount !== today) { n.lunchCount = today; if (act(n, 'lunchcount', [])) return; }   // ~10:30
       if (n.id === 'kris' && h >= 12.3 && h < 12.8 && byId.kiara.here && n.prep !== today) { n.prep = today; if (act(n, 'krisprep', [])) return; }
+      if (n.id === 'enzo' && h >= 10.25 && h < 11.25 && n.domLunch !== today && act(n, 'approach', ['enzo'])) { n.domLunch = today; return; }   // ...and Dom
+      if (n.id === 'bente') {                // breakfast in the oven at 9:25... and then forgotten
+        if (h >= 9.4 && h < 10.5 && n.bk !== today) { n.bk = today; n.bkOn = true; n.plan.push(goTo(n, OVEN), stay(OVEN, 4, { arms: 'wipe', start: () => say(n, 'Breakfast in the oven!') })); return; }
+        if (n.bkOn && h >= 10.6 && Math.random() < 0.3) {
+          n.bkOn = false; say(n, 'MIJN ONTBIJT!', 2.5);
+          n.plan.push(goTo(n, OVEN, { speed: 3 }), stay(OVEN, 5, { arms: 'facepalm', start: () => say(n, '...charcoal. Again. Kut.', 3.5) })); return;
+        }
+        if (h >= 14 && Math.random() < 0.08 && act(n, 'couchwork', [])) return;
+      }
+      if (n.id === 'samira' && h >= 15 && Math.random() < 0.3) {   // can't focus anymore by three
+        say(n, pick(["I can't focus anymore.", "It's past three. I'm done.", 'Brain: off.']));
+        if (act(n, 'yap', [['enzo', 'owen', 'bente', 'jip'], ['Shut up.', 'No WAY.', 'Boiled uncle.', 'Listen. LISTEN.', 'Be serious.']]) || act(n, 'wander', [])) return;
+      }
+      if (n.id === 'jip' && [4, 5].includes(now.getDay()) && h >= 16 && n.drinks !== today && act(n, 'approach', ['jip'])) { n.drinks = today; return; }
       if (Math.random() < 0.06) { n.plan.push(goTo(n, COFFEE), stay(COFFEE, rnd(5, 9), { start: () => say(n, pick(['Coffee!', 'Need. Coffee.', 'Another one...', 'Is there oat milk?'])) })); return; }
       const pr = PERSONA[n.id];
       if (pr?.acts) {
@@ -480,6 +586,20 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
   // ------------------------------------------------------------ persona activities
   const free = (n, m) => m !== n && m.here && !m.leaving && seated(m) && !m.busy && m.home.via;
   const shuffled = (a) => a.map((v) => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+  // pop out of the front door for a while (coffee run, meeting elsewhere), then come back to the desk
+  function outing(n, secs) {
+    n.plan.push(goTo(n, DOOR), { fn: () => { n.away = true; } }, stay(DOOR, secs, {}), { fn: () => { n.away = false; } });
+  }
+  // a free spot next to Dom, on the side the walker is coming from
+  function nearDom(n) {
+    const P = lastP, a0 = Math.atan2(n.z - P.z, n.x - P.x);
+    for (let i = 0; i < 10; i++) {
+      const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.6, x = P.x + Math.cos(a) * 0.85, z = P.z + Math.sin(a) * 0.85;
+      if (freeSpot(x, z)) return { x, z, yaw: Math.atan2(-(P.x - x), -(P.z - z)) };
+    }
+    return { x: P.x + 0.8, z: P.z, yaw: PI / 2 };
+  }
+  let approachCool = 25;
   function mutterTick(n) {
     const pr = PERSONA[n.id];
     if (!pr?.mutter) return undefined;
@@ -605,6 +725,60 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       case 'rant': {                         // Joe starts a conversation, doesn't let anyone talk, walks off
         const t = p.filter((m) => free(n, m) && Math.hypot(m.x - n.x, m.z - n.z) < 9);
         if (!t.length) return false; chatWith(n, pick(t), { a: JOE_RANT, b: null }, rnd(5, 8)); return true;
+      }
+      case 'approach': {                     // walk up to Dom and start a conversation (main.js shows it)
+        const A = APPROACH[args[0]];
+        if (!A || approachCool > 0 || n.apCool > 0 || !lastP || !hooks.canApproach?.() || Math.hypot(lastP.x - n.x, lastP.z - n.z) > 16) return false;
+        const talk = A(n, lastNow); if (!talk) return false;
+        approachCool = 50; n.apCool = 240;
+        const go = (tries) => n.plan.push(goTo(n, nearDom(n), { speed: 1.6 }), { fn: () => {
+          if (lastP && Math.hypot(lastP.x - n.x, lastP.z - n.z) < 1.8 && hooks.canApproach?.()) hooks.onApproach?.(n, talk);
+          else if (tries > 0) go(tries - 1);
+        } });
+        go(2);
+        return true;
+      }
+      case 'coffee': {                       // Yana takes a couple of people to the coffee shop around the corner
+        const t = shuffled(p.filter((m) => ['owen', 'geri', 'enzo'].includes(m.id) && free(n, m))).slice(0, 2);
+        if (!t.length) return false;
+        say(n, 'Coffee at the corner?');
+        const secs = rnd(70, 120);
+        for (const m of t) { m.plan = []; m.step = null; m.plan.push(stay(m.home, 1.5, { arms: 'type', start: () => say(m, pick(['Yes!', 'Go on then.', 'Always.'])) })); outing(m, secs); }
+        outing(n, secs);
+        return true;
+      }
+      case 'elsewhere':                      // Perre, off to a meeting somewhere else
+        say(n, pick(['Off to a meeting. Ciao ciao!', 'Another meeting. Back later!', 'Gotta run!']));
+        outing(n, rnd(90, 180));
+        return true;
+      case 'couchwork':                      // Bente takes her laptop to the lounge couch for the afternoon
+        if (COUCH_A.taken) return false;
+        n.plan.push(goTo(n, COUCH_A), stay(COUCH_A, rnd(40, 80), { arms: 'type', tick: mutterTick(n) }));
+        return true;
+      case 'flute':
+        n.plan.push(stay(n.home, rnd(10, 18), { arms: 'flute', tick: (dt) => { if (n.sayT <= 0 && Math.random() < dt * 0.5) say(n, pick(['♪ fweee ♪', '♪ fwoo... fweep ♪', '♪ ~ fwe ~ ♪'])); } }));
+        return true;
+      case 'owenchat': {                     // Sem only really comes in to talk to Owen
+        if (!owen.here || !free(n, owen)) return false;
+        chatWith(n, owen, { a: SEM_OWEN, b: OWEN_SEM }, rnd(20, 32)); return true;
+      }
+      case 'mealprep':
+        n.plan.push(stay(n.home, rnd(12, 20), { arms: 'eat', start: () => say(n, pick(['Meal prep. Chicken, rice, broccoli.', 'Fuel.', 'Day four of the same tub.'])) }));
+        return true;
+      case 'feetup':                         // Aurelion in the booth, feet up on the desk
+        n.plan.push(stay(n.home, rnd(25, 50), { arms: 'feetup', start: () => { if (Math.random() < 0.4) say(n, pick(['Feet up, mind clear.', 'Mm. Bon.', 'The concept is... the vibe.'])); } }));
+        return true;
+      case 'checkin': {                      // Enzo walks round to see what Dom, Yana, Samira, Owen and Geri are up to
+        if (Math.random() < 0.3 && act(n, 'approach', ['enzo'])) return true;
+        const t = p.filter((m) => ['yana', 'samira', 'owen', 'geri'].includes(m.id) && free(n, m));
+        if (!t.length) return false; chatWith(n, pick(t), CHECKIN, rnd(5, 8)); return true;
+      }
+      case 'booth': {                        // Enzo borrows the booth when Aurelion isn't in
+        const b = SEATS.aurelion;
+        if (byId.aurelion.here || b.taken) return false;
+        b.taken = true;
+        n.plan.push(goTo(n, b), stay(b, rnd(30, 60), { arms: 'phone', end: () => { b.taken = false; }, tick: (dt) => { if (n.sayT <= 0 && Math.random() < dt * 0.06) say(n, pick(['Yes. Yes. Okay.', 'Booth life.', 'Can you hear me?'])); } }), { fn: () => { b.taken = false; } });
+        return true;
       }
       case 'phonebye':
         n.plan.push(stay(n.home, 3.5, { arms: 'phone', start: () => say(n, 'Mhm. Yea. Ok. Bye.') }));
@@ -750,7 +924,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
   // --- arrive / leave
   function arrive(n, instant) {
     if (n.id === 'rein') dogArrive(instant);
-    n.here = true; n.leaving = false; n.av.root.visible = true; n.plan = []; n.step = null; n.at = null;
+    n.here = true; n.leaving = false; n.away = false; n.av.root.visible = true; n.plan = []; n.step = null; n.at = null;
     if (instant) {
       const h = n.home;
       n.x = h.x; n.z = h.z; n.yaw = h.yaw; n.at = h;
@@ -818,7 +992,9 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
         else if (!want && n.here && !n.leaving) leave(n);
       }
       first = false;
+      approachCool -= dt;
       for (const n of npcs) {
+        if (n.apCool > 0) n.apCool -= dt;
         if (!n.here) continue;
         runStep(n, dt, now);
         if (!n.here) continue;   // just walked out of the door this frame: stay hidden
@@ -827,7 +1003,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
         if (n.faceT > 0) { n.faceT -= dt; if (n.av.pose !== 'sit') n.yawT = Math.atan2(-(P.x - n.x), -(P.z - n.z)); }
         if (n.yawT !== undefined) { let d = n.yawT - n.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); n.yaw += d * Math.min(1, dt * 10); }
         n.av.root.position.set(n.x, 0, n.z); n.av.root.rotation.y = n.yaw;
-        n.av.root.visible = !(inside && n.z > -0.2);           // out on the street: hidden while you're indoors (the street is blacked out)
+        n.av.root.visible = !n.away && !(inside && n.z > -0.2);           // out on the street: hidden while you're indoors (the street is blacked out)
         n.av.animate(dt, n.speed);
         if (n.dapT > 0) n.dapT -= dt;
         if (n.laughT > 0) { n.laughT -= dt; if (n.laughT <= 0) say(n, pick(['HAHAHA!', 'Hahaha, Joe!', 'Oh boy, here we go.', 'Ha! Classic.'])); }
@@ -895,7 +1071,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
       let best = null, bd = 1e9;
       for (const n of npcs) {
-        if (!n.here) continue;
+        if (!n.here || n.away) continue;
         const dx = n.x - P.x, dz = n.z - P.z, d = Math.hypot(dx, dz);
         if (d > 1.35) continue;
         const f = d < 0.3 ? 1 : (dx * fx + dz * fz) / d;
@@ -915,6 +1091,13 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       if (n.id === 'enzo') { n.armsO = 'dap'; n.armsOT = 1.8; hooks.onDap?.(n); }   // the too-long mid high five
       return lines.map((l) => `${n.name.toUpperCase()}: ${l}`);
     },
+    // keep someone standing there, facing Dom, while main.js shows a conversation they started
+    hold(n) {
+      n.talking = true;
+      if (!(n.step && n.step.hold)) interrupt(n, { hold: true, wait: 1.8, pose: 'stand', arms: 'talk', tick: () => { if (n.talking) { n.t = 0; n.faceT = 0.3; } } });
+    },
+    // Luka takes Dom up on the smoke he offered: off to the tree too
+    smokeWith(n) { n.plan = []; n.step = null; smokeBreak(n); },
     // the dialogue menu: what Dominic can ask this person
     asks(n) {
       return (ASKS[n.id] || []).map(([label, reply, id]) => ({ label, id,

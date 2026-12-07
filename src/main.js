@@ -233,6 +233,20 @@ let playerArmsT = 0, menaceT = 0, crewErr = false;
 const crew = createCrew({ scene, world, WORKERS, hooks: {
   onDap: () => { if (P.seat) return; player.arms = 'dap'; playerArmsT = 1.3; blip(660, 0.05, 0.05); setTimeout(() => blip(990, 0.07, 0.05), 90); },
   onSmashEnd: () => standUp(),
+  // someone walks up to Dom with something to say (see APPROACH in crew.js)
+  canApproach: () => state === 'play' && !dialog.open && !brawl.isOpen && !P.seat && smokeT <= 0 && !smokePending && menaceT <= 0 && P.z < -0.3 && Math.abs(P.x) < 7,
+  onApproach: (n, talk) => {
+    crew.hold(n);
+    P.yaw = Math.atan2(-(n.x - P.x), -(n.z - P.z));
+    const who = n.name.toUpperCase() + ': ', pre = (l) => who + l;
+    const choices = talk.choices.map(([label, reply, id]) => ({ label, pick() {
+      dialog.show(['DOMINIC: ' + label, ...reply.map(pre)], portraitOf(n), id === 'cig'
+        ? [{ label: '*head out to the tree*', pick: () => { crew.endTalk(); ciggies = Math.max(ciggies, 1); crew.smokeWith(n); startSmoke(true); } }]
+        : null);
+    } }));
+    dialog.show(talk.lines.map(pre), portraitOf(n), choices);
+    blip(990, 0.05, 0.04);
+  },
   // the crew's smokers out by the tree: a wisp off the tip, or a big exhale
   onPuff: (av, exhale, yaw) => {
     if (!av.root.visible) return;
