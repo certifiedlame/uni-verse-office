@@ -182,7 +182,7 @@ const ASKS = {
   liselot: [['Teach me a handstand?', ['Breathe in... and up.', 'Next class, beautiful soul.']]],
   enzo: [['Am I on the lunch count?', (n, now) => (hours(now) < 10.25 ? ["Count's at half ten, dOM!"] : ["You're on the list, dOM!"])], ['Spar?', ['Hands up, hands up!', '*fake jab* Haha!']]],
   owen: [["What're you working on?", ['A drawing. Then a sculpt. Then the Computa.', "You wouldn't get it. That's okay."]],
-    ['What are you drawing?', ["Nothing. Don't look.", '...okay, look.', 'it is what it is sometimes']], ['Can I see the sculpt?', ['oh god. It is not done.', "I can't with this shit man. The nose is wrong."]], ['Am I your favourite?', ['Favourite what?', '...next question.']],
+    ['Do you like AI?', ['I fucking hate this shit, Computa is fine tho']], ['What are you drawing?', ["Nothing. Don't look.", '...okay, look.', 'it is what it is sometimes']], ['Can I see the sculpt?', ['oh god. It is not done.', "I can't with this shit man. The nose is wrong."]], ['Am I your favourite?', ['Favourite what?', '...next question.']],
     ['Can you help me with something?', ['Can I? Yes. Will I?', 'Aaaaalright man alright.... show me.']]],
   kiara: [["What's for lunch?", ['Soup! At 12:50. Or curry?', 'Wait, have you seen my keys?']]],
   kris: [["Who's on the phone?", ['A guy. Sells printers.', 'Forty minutes in. Great guy.']]],
