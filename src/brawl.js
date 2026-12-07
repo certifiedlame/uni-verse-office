@@ -226,7 +226,7 @@ export function createBrawl({ canvas, onQuip, onSfx, onEnd }) {
           step(P2, P1, first ? c2 : { ...c2, jump: false, atk: false }, fixed);
           acc -= fixed; first = false;
         }
-        if (phase === 'game' && t > 1.6) { phase = 'menu'; t = 0; sel = 0; say(winner === P2 ? 'GG! Too easy.' : pick(['oh fuck this', 'As IF dude'])); }
+        if (phase === 'game' && t > 1.6) { phase = 'menu'; t = 0; sel = 0; say(winner === P2 ? pick(['Too easy.', 'Was that it?', 'Cute.']) : pick(['oh fuck this', 'As IF dude'])); }
       } else if (phase === 'menu') {
         if (c.ix < -0.5) sel = 0; if (c.ix > 0.5) sel = 1;
         if ((c.confirm) && t > 0.4) {

@@ -145,8 +145,9 @@ const PERSONA = {
   liselot: { talk: ['Good morning, beautiful soul.', 'Breathe in... and out.', 'Want to try a handstand?'] },
   enzo: { talk: ['dOM!', 'Geriman!', 'Oweeen!', 'Lunch count, you in?'],
     acts: [[0.15, 'yap', ['owen'], ['Oweeen!', 'Bro.', 'Haha no.', 'Okay okay okay.']]] },
-  owen: { talk: ['Yo Dom! Made a new tool with Claude, wanna see?', 'Wanna get destroyed at Smash?', "What's up, man?"],
-    acts: [[0.18, 'guitar'], [0.12, 'visitdom'], [0.1, 'yap', ['enzo'], ['So I made this tool with Claude...', 'Dude.', 'Haha yes.', "That's sick."]]] },
+  owen: { talk: ['What.', "Oh. It's you.", 'Did you need something, or are you just standing there?', "Made a new tool with Claude. You wouldn't get it.",
+    'Is that what you are wearing today? Okay.', "I'm busy. Being right."],
+    acts: [[0.18, 'guitar'], [0.12, 'visitdom'], [0.1, 'yap', ['enzo'], ['Enzo. No.', 'Haha. No.', 'Inspire me..', 'Okay, that was actually funny.', 'Why are you like this?']]] },
   kiara: { talk: ['Hiii! Wait, what was I saying? Oh! Lunch is at 12:50. Also, did you water the plants? I did. I think.', 'Okay so, soup, but ALSO, have you seen my keys?'],
     acts: [[0.25, 'water']] },
   kris: { talk: ["Hey buddy! How's it going?", 'Hold on, I got a guy on the line. He sells... printers?'],
@@ -180,7 +181,8 @@ const ASKS = {
   denise: [['Need my hours?', ['Always, Dom.', 'Before Friday, okay?']]],
   liselot: [['Teach me a handstand?', ['Breathe in... and up.', 'Next class, beautiful soul.']]],
   enzo: [['Am I on the lunch count?', (n, now) => (hours(now) < 10.25 ? ["Count's at half ten, dOM!"] : ["You're on the list, dOM!"])], ['Spar?', ['Hands up, hands up!', '*fake jab* Haha!']]],
-  owen: [["What're you working on?", ['Made a new tool with Claude.', "It's hard to explain. It's sick though."]], ['Smash later?', ['Couch. Whenever. You will lose.']]],
+  owen: [["What're you working on?", ['A tool. With Claude. It does everything.', "You wouldn't get it. That's okay."]], ['Rate my outfit.', ['Out of ten? Hm.', '...next question.']],
+    ['Can you help me with something?', ['Can I? Yes. Will I?', 'Aaaaalright man alright.... show me.']]],
   kiara: [["What's for lunch?", ['Soup! At 12:50. Or curry?', 'Wait, have you seen my keys?']]],
   kris: [["Who's on the phone?", ['A guy. Sells printers.', 'Forty minutes in. Great guy.']]],
   joe: [['You alright, Joe?', ['FUCKING HELL.', 'No. Have you seen the news, mate?']]],
@@ -237,7 +239,7 @@ addAsk('sjoerd', ['What day is it?', (n, now) => (now.getDay() === 5 ? ['Thursda
 addAsk('sem', ['How is the flute going?', ['♪ fweeee... fwep ♪', '...getting there. Is Owen in?']], ['Owen fan club meeting?', ["He's a legend, man. Don't tell him."]]);
 addAsk('joep', ['Going out this weekend?', ['Rave. Twelve hours.', 'Then meal prep on Sunday. Balance.']]);
 addAsk('aurelion', ['Comfy in there?', ['The booth is my atelier, Dominic.', 'Feet up. Ideas come.']]);
-addAsk('enzo', ['Sup?', (n, now) => [now.getDay() === 2 ? 'Joining boxing tonight?' : now.getDay() === 5 ? 'What you up to this weekend?' : 'What you up to this evening?', 'Smash with Oweeen maybe.']]);
+addAsk('enzo', ['Sup?', (n, now) => [now.getDay() === 2 ? 'Joining boxing tonight?' : now.getDay() === 5 ? 'What you up to this weekend?' : 'What you up to this evening?', 'Annoying Oweeen, probably.']]);
 addAsk('owen', ['Inspire me.', ["Let's make it look good instead.", 'Aaaaalright man alright....']]);
 addAsk('kiara', ['How do you stay so busy?', ['Busy? Me? I watered the plants. Twice. Wait. Did I?', 'Ooh is that a new jacket? Anyway, lunch at 12:50!']]);
 addAsk('luka', ['Beer later?', ['Yes. Obviously. Six?', 'You look like you need one, honestly.']]);
@@ -253,9 +255,9 @@ const APPROACH = {
     if (h >= 10.25 && h < 11.25) return { lines: ['dOM! Lunch count. You in?'], choices: [["I'm in!", ['Counted. Kiara will be happy.']], ['Skipping today.', ['Booo. Your loss, buddy.']]] };
     if (Math.random() < 0.18) return { lines: ['dOM!', '...gonna miss you buddy.'], choices: [['Miss you too, man.', ['*the too-long mid high five*', '...okay okay okay. Back to work.']], ["Stop, you'll make me cry.", ['Haha. Okay. Okay.']]] };
     const q = d === 2 ? 'Joining boxing tonight?' : d === 5 ? 'What you up to this weekend?' : 'What you up to this evening?';
-    return { lines: ['Sup?', q], choices: [['Not much, you?', ['Smash with Oweeen probably.', 'Or sleep. Big plans.']], ['*fake jab*', ['Haha! Hands up, hands up!', 'Getting faster, Dom.']]] };
+    return { lines: ['Sup?', q], choices: [['Not much, you?', ['Annoying Oweeen, probably.', 'Or sleep. Big plans.']], ['*fake jab*', ['Haha! Hands up, hands up!', 'Getting faster, Dom.']]] };
   },
-  owen: () => ({ lines: ["Yo Dom, what're you working on?"], choices: [['Show me your Claude tool.', ['Okay so... it does a lot.', 'Aaaaalright man alright.... it is sick though.']], ['Smash later?', ['We are soooo back.']], ['Inspire me.', ["Let's make it look good instead."]]] }),
+  owen: () => ({ lines: ['Dom. What are you doing?'], choices: [['Working.', ['Are you though?']], ['Nothing much.', ['Clearly.']], ['Inspire me.', ["Let's make it look good instead."]]] }),
   jip: (n, now) => ([4, 5].includes(now.getDay()) && hours(now) >= 16
     ? { lines: [`Drinks after work? It's ${DAYS[now.getDay()]}!`], choices: [["I'm in.", ['Yesss! Samira and Bente are coming too.']], ['Not today.', ['Boooo. Next week then!']]] } : null),
   yana: () => ({ lines: ['Coffee at the shop around the corner?'], choices: [['Yes please.', ['Okay! Getting Owen and Enzo too.']], ['Just had one.', ['Ugh. Fine.', 'You never tell me any fun stories.']]] }),
@@ -289,7 +291,7 @@ more('quirine', 'talk', ['Your hours, Dom. Before Friday!', "It's in the plannin
 more('denise', 'talk', ['Hours, hours, hours!', 'Lovely jacket, Dom. Now: hours.']);
 more('liselot', 'talk', ['Your shoulders are up by your ears, beautiful soul.', 'Next class: handstands. For everyone.']);
 more('enzo', 'talk', ['Boxing tonight?', 'Hands up, Dom. Hands UP.', 'Okay okay okay.']);
-more('owen', 'talk', ['Smash. You. Me. Couch.', 'Okay this tool is actually insane.']);
+more('owen', 'talk', ['Okay this tool is actually insane. Not that you would care.']);
 more('kiara', 'talk', ['Did I water the plants? I watered the plants. Did I?', 'Soup or curry? Both? Both.']);
 more('kris', 'talk', ['Forty minutes on the phone. Great guy. No idea who he is.', 'Bought a printer. Do we need a printer?']);
 more('joe', 'talk', ['What the FUCK happened to my bookmarks?', 'InDesign, mate. InDesign.']);
@@ -326,7 +328,10 @@ const AP2 = {
   joep: [() => ({ lines: ['Dom. Rave this weekend.', 'Twelve hours. You in?'], choices: [['Twelve HOURS?', ['Easy. Meal prep after.']], ["I'm in.", ["LET'S GO. Bring water."]], ['I need sleep.', ['Sleep is for Sunday.']]] }),
     () => ({ lines: ['Want some?', 'Chocolate flavour. Protein.'], choices: [['Go on then.', ['*hands you the shaker*', 'Gains, Dom. Gains.']], ["I'm good.", ['More for me.']]] })],
   sem: [() => ({ lines: ['Yo Dom! Is Owen in?'], choices: [["He's at his desk.", ['Sick. Gotta show him something.']], ['No idea.', ['Hm. I came in to talk to Owen.', 'Wanna hear the flute instead? ♪ fweep ♪']]] })],
-  owen: [() => ({ lines: ['Dom. Smash. Now.'], choices: [['You will lose.', ['We are soooo back.']], ['Later, busy.', ['Scared. Thought so.']]] })],
+  owen: [() => ({ lines: ['Yo. Come look at my tool.', "Made it with Claude. It's sick."], choices: [['Show me!', ['Okay so it... does a lot.', 'Aaaaalright man alright.... you had to be there.']], ['Is it actually useful?', ['Wow.', 'Rude. Correct, but rude.']]] }),
+    () => ({ lines: ['Dom.', 'Who dressed you today?'], choices: [['Me.', ['Yeah. It shows.']], ['Your mum.', ['...okay, that was good.', "Don't let it go to your head."]]] }),
+    () => ({ lines: ['Dom, settle this.', 'Am I the funniest person here?'], choices: [['Obviously.', ['Correct. You may go.']], ['Samira is.', ['Samira is MEAN. That is different.', 'Shut up. ...she taught me that.']]] }),
+    () => ({ lines: ['We are soooo back.'], choices: [['Back from what?', ['Inspire me..', '...exactly. You have nothing.']], ['Were we gone?', ['You were. Spiritually.']]] })],
   geri: [() => ({ lines: ["Dom! I'm organising a club night at Raum.", 'You should come, man.'], choices: [["I'm there.", ["Banger. That's banging, mate."]], ["What's the lineup?", ['A friend of mine is doing a thing.', 'Trust me. Banger after banger.']]] })],
   erifili: [() => ({ lines: ['...smoke?'], choices: [['Yeah.', ['...okay.', '*nods at the door*'], 'cig'], ['After this.', ['...okay.']]] })],
   tom: [() => ({ lines: ['Dom! Why did the scarecrow win an award?'], choices: [['Why?', ['He was outstanding in his field.', '...nani? Not even a smile?']], ['Outstanding in his field.', ['You KNEW. Sumimasen.']]] })],
@@ -374,15 +379,15 @@ const GATHER = {
     sem: ['Bouldering after this. Sick.', 'Owen, about that tool...'], geri: ['Party Saturday. Who is in?', 'This soup is a banger.'],
     joep: ['Brought my own. Chicken, rice, broccoli.', 'Protein, people.'], aurelion: ['Bon appétit.', 'Mm. The concept of soup.'],
     quirine: ['Hours before Friday, everyone!', "I'll put lunch in the planning."], denise: ['Did everyone fill in their hours?', 'Lovely, Kiara!'],
-    liselot: ['Eat mindfully, beautiful souls.', 'Chew... and breathe.'], enzo: ["Chef's kiss, Kiara!", "Counted right, didn't I?", 'Oweeen! Smash after?'],
-    owen: ['Sick.', 'We are soooo back.'], kiara: ['Is it good? Be honest. No, lie.', 'Where are my keys? ...oh, my pocket.'],
+    liselot: ['Eat mindfully, beautiful souls.', 'Chew... and breathe.'], enzo: ["Chef's kiss, Kiara!", "Counted right, didn't I?", 'Oweeen! Say something nice!'],
+    owen: ['Who made this? ...Kiara? Fine. Good.', 'Enzo. Mouth. Closed.', 'We are soooo back.'], kiara: ['Is it good? Be honest. No, lie.', 'Where are my keys? ...oh, my pocket.'],
     kris: ['Sorry, gotta take this.', 'Uh huh. Uh huh.'], joe: ["FUCKING HELL, that's hot.", 'Have you seen the news, mate?'], luka: ['This is mid. Kidding.', 'Cig after?'],
   },
   drinks: {
     _: ['Cheers!', 'Proost!', 'Friday!!', 'One more?', 'Who is buying the next round?'],
     geri: ['DJ set at Raum tonight. Coming?', 'Banger playlist incoming.'], jip: ['Told you. Drinks!', '♪ friday friday ♪'], luka: ['Beer. Finally.', 'You look less tired now.'],
     samira: ['Would you rather drink beer or wine forever?', 'Shut UP.'], daan: ['Ayyy! To the team!', 'Proud of you all, honestly.'], joep: ['Water. Rave tomorrow.', 'Okay ONE beer.'],
-    enzo: ['dOM! Cheers!', 'Okay okay okay, one more.'], sjoerd: ["I'm leaving. Well. In a bit."], owen: ['Smash tournament. Now.', 'We are soooo back.'],
+    enzo: ['dOM! Cheers!', 'Okay okay okay, one more.'], sjoerd: ["I'm leaving. Well. In a bit."], owen: ['One drink. Then I leave. I am not leaving.', 'Who picked this music? Geri? Obviously.', 'We are soooo back.'],
     joe: ['Fucking governments, mate. Cheers.'], tom: ['Kanpai!'], rob: ['Cheers.'], aurelion: ['Santé!'], erifili: ['...cheers.'], yana: ['Okay NOW tell me the tea.'],
   },
 };
@@ -430,7 +435,7 @@ function wyrVerdict() {
     ['I got nothing.', ['Boiled uncle.', 'Back to work. Shut up.']]] };
 }
 const SEM_OWEN = ['So I got this new tech thing...', 'How do you get your renders like that?', 'Bro, the flute is HARD.', 'Okay but hear me out.', 'Are you going bouldering?'];
-const OWEN_SEM = ['Haha yeah.', 'Sick.', 'Aaaaalright man alright....', 'We are soooo back.', 'Inspire me..'];
+const OWEN_SEM = ['Mm.', 'Sem. Focus.', 'Aaaaalright man alright....', 'We are soooo back.', 'Inspire me..', 'The flute? Really?'];
 const CHECKIN = { a: ['Sup?', 'What you working on?', 'Show me.', 'Okay okay okay.'], b: ['Hey Enzo.', 'Stuff.', 'Nothing. Sup?', 'Look at this.'] };
 const LUKA_BUTT = ['Honestly? That idea is mid.', 'You both look tired.', "I'd never wear that.", 'That song is bad, actually.', 'Who asked? Me. I asked.'];
 
@@ -467,7 +472,7 @@ const CREW = [
 
 // ------------------------------------------------------------ the LED ticker: random things people in the office say
 const TICKER = [[null, CHAT], [null, CHAT], ['perre', DEBATE], ['daan', CALL], ['daan', DAP], ['daan', ["Ayyy! What's up, my guy?"]],
-  ['kiara', CLEANING], ['liselot', YOGA_LINES], ['owen', SMASH_LINES],
+  ['kiara', CLEANING], ['liselot', YOGA_LINES], ['owen', ["Let's make it look good instead.", 'Inspire me..', 'We are soooo back.', 'Aaaaalright man alright....']],
   ...Object.entries(PERSONA).map(([id, p]) => [id, p.talk])];
 export function tickerLine() {
   const [id, lines] = pick(TICKER), def = id ? CREW.find((d) => d.id === id) : pick(CREW);

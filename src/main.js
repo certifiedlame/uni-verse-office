@@ -363,7 +363,7 @@ const brawl = createBrawl({
     hit: () => blip(140, 0.06, 0.06, 'square'), bighit: () => { blip(90, 0.16, 0.08, 'sawtooth'); blip(60, 0.2, 0.06); },
     ko: () => { blip(880, 0.08, 0.05); setTimeout(() => blip(440, 0.25, 0.06, 'sawtooth'), 80); },
     game: () => { blip(660, 0.1, 0.05); setTimeout(() => blip(990, 0.2, 0.05), 120); }, select: () => blip(990, 0.05, 0.04) }[k]?.()),
-  onEnd: (winner) => { brawl.close(); standUp(); crew.domStood(winner === 'dom' ? 'Rematch tomorrow. Watch.' : 'GG. Good game.'); },
+  onEnd: (winner) => { brawl.close(); standUp(); crew.domStood(winner === 'dom' ? 'Rematch tomorrow. Watch.' : 'Was that it? Cute.'); },
 });
 // phones only play sound once it's been unlocked by a tap: do that on the very first touch / key
 function unlockAudio() {
