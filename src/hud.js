@@ -36,8 +36,9 @@ const DFONT = 'bold 15px Verdana, Tahoma, sans-serif';
 export class Dialog {
   constructor() {
     [this.cv, this.g] = makeCanvas('dialog', 480, 96);
-    // the portrait canvas is deliberately low-res (96 px shown at the same size): the photos come out ~30% chunkier, which is funnier
-    [this.pcv, this.pg] = makeCanvas('portrait', 96, 96);
+    // the portrait canvas is deliberately low-res: 80 px portraits (assets/portraits, made by tools_pixelate_portraits.py)
+    // inside a 3 px frame, blown up with hard pixels so they read as pixel art, not photos
+    [this.pcv, this.pg] = makeCanvas('portrait', 86, 86);
     [this.ccv, this.cg] = makeCanvas('choice', 260, 40);
     this.open = false; this.lines = []; this.page = 0; this.shown = 0; this.onBlip = null; this.portrait = null;
     this.choices = null; this.sel = 0;
@@ -70,13 +71,13 @@ export class Dialog {
   }
   drawPortrait() {
     const g = this.pg, p = this.portrait; if (!p) return;
-    g.clearRect(0, 0, 96, 96);
-    g.fillStyle = '#383838'; g.fillRect(0, 0, 96, 96);
-    g.fillStyle = '#e05a3a'; g.fillRect(1, 1, 94, 94);
-    g.fillStyle = '#f8f8f8'; g.fillRect(2, 2, 92, 92);
-    g.fillStyle = '#6890c8'; g.fillRect(3, 3, 90, 90);
-    g.imageSmoothingEnabled = p.width > 90; g.imageSmoothingQuality = 'high';   // photos: average down to 90 px, then the canvas is shown blown up with hard pixels
-    try { g.drawImage(p, 0, 0, p.width, p.height, 3, 3, 90, 90); } catch (_) { /* not loaded yet */ }
+    g.clearRect(0, 0, 86, 86);
+    g.fillStyle = '#383838'; g.fillRect(0, 0, 86, 86);
+    g.fillStyle = '#e05a3a'; g.fillRect(1, 1, 84, 84);
+    g.fillStyle = '#f8f8f8'; g.fillRect(2, 2, 82, 82);
+    g.fillStyle = '#6890c8'; g.fillRect(3, 3, 80, 80);
+    g.imageSmoothingEnabled = false;   // portraits are 80 px (1:1); the 16 px pixel faces scale up 5x
+    try { g.drawImage(p, 0, 0, p.width, p.height, 3, 3, 80, 80); } catch (_) { /* not loaded yet */ }
   }
   get pageText() { return [this.lines[this.page * 2] ?? '', this.lines[this.page * 2 + 1] ?? '']; }
   advance() {
