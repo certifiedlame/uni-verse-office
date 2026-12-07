@@ -405,9 +405,9 @@ export function buildWorld(scene, T) {
     // glazed garden door, standing open into the courtyard
     group(0.6, -25.3, 1.2, () => { k.box(0, 0, -0.03, 1.0, 2.45, 0.05, white); shopWindow(0.06, 0.06, 0.88, 2.33, 1, 4, white, 0, null, 0.06); });
     k.box(0.6, 0, -25.3, 1.0, 0.03, 0.3, M('bluestone'));
-    // back facade above (courtyard side), brick upper floors
-    k.wall(-0.15, -25.3, 7.15, 0.3, 3 * FLOOR + 0.4, M('brickBrown'), 'back', { y0: H, collide: false });
-    for (let f = 0; f < 3; f++) for (const wx of [1.6, 3.5, 5.4]) k.cut('back', k.wallQuad(wx, H + 0.6 + f * FLOOR + 1.1, -25.31, 1.2, 2.0, M('winWhite4'), Math.PI));
+    // back facade above (courtyard side), brick upper floors: own cut group, hidden in the overhead view from inside
+    k.wall(-0.15, -25.3, 7.15, 0.3, 3 * FLOOR + 0.4, M('brickBrown'), 'backUp', { y0: H, collide: false });
+    for (let f = 0; f < 3; f++) for (const wx of [1.6, 3.5, 5.4]) k.cut('backUp', k.wallQuad(wx, H + 0.6 + f * FLOOR + 1.1, -25.31, 1.2, 2.0, M('winWhite4'), Math.PI));
   }
 
   // ceilings + beams (hidden in the overhead camera)

@@ -493,8 +493,8 @@ function updateCamera(dt) {
     ray.set(origin, d); ray.far = far;
     for (const h of ray.intersectObjects(cutMeshes, false)) lastHit.set(h.object.userData.cutGroup, now);
   }
-  if (camT < 0.75 && inside) lastHit.set('front', now);
-  if (camT < 0.75 && P.z < -25.2) { lastHit.set('back', now); lastHit.set('back296', now); }
+  if (camT < 0.75 && inside) { lastHit.set('front', now); lastHit.set('backUp', now); }
+  if (camT < 0.75 && P.z < -25.2) { lastHit.set('back', now); lastHit.set('back296', now); lastHit.set('backUp', now); }
   for (const [name, g] of world.cutGroups) {
     const hide = now - (lastHit.get(name) ?? -9) < 0.6;
     if (g.hidden === hide) continue;
