@@ -3,7 +3,9 @@
 //
 // Look options: skin, hair (colour), hairStyle (short|long|bob|bun|ponytail|curly|afro|buzz|slick),
 // shirt, pants, shoes, soles, jacket, accent, apron, hat {type: bucket|beanie|cap|chef, color},
-// beard, glasses (true | 'shades'), slim, tall, buff, keychain, pantsSheen, shadow (false = no shadow casting).
+// beard, glasses (true | 'shades'), slim, tall, buff, keychain, pantsSheen, shadow (false = no shadow casting),
+// hairStyle 'bald' | 'braids', scarf [c1, c2, c3], skirt, collar, sweater (second colour: a gradient knit),
+// chin (a big one), earrings, chain (neck chain colour), wide (baggy trousers), stripes (shirt stripe colour).
 //
 // Animation: api.pose = 'stand' | 'sit'   and   api.arms = 'none' | 'type' | 'phone' | 'wipe' | 'dap' |
 // 'talk' | 'game' | 'menace' | 'yoga' | 'facepalm'.  api.sitH = hip height offset when sitting.
@@ -51,7 +53,7 @@ function geo(w, h, d) { const k = `${w},${h},${d}`; if (!boxGeo.has(k)) boxGeo.s
 
 export function buildAvatar(o = {}) {
   const skin = o.skin ?? '#e9b994', hair = o.hair ?? '#3a2a22', shirt = o.shirt ?? 0x3f6fb5, pants = o.pants ?? 0x2b2d36, shoes = o.shoes ?? 0xf2f2f2;
-  const style = o.hairStyle ?? 'short';
+  const style = o.hairStyle ?? 'short', bald = style === 'bald';
   const castShadow = o.shadow !== false;
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
@@ -64,7 +66,7 @@ export function buildAvatar(o = {}) {
   // legs (pivot at hip)
   const legs = [-1, 1].map((s) => {
     const p = new THREE.Group(); p.position.set(s * (o.buff ? 0.11 : 0.09), hipY, 0); p.scale.y = lh; body.add(p);
-    box(0.13, 0.42, 0.14, pantsM, p, 0, -0.21, 0);
+    if (o.wide) box(0.16, 0.42, 0.17, pantsM, p, 0, -0.21, 0); else box(0.13, 0.42, 0.14, pantsM, p, 0, -0.21, 0);
     box(0.15, 0.07, 0.22, M(shoes), p, 0, -0.45, -0.03);
     if (o.soles !== undefined) box(0.155, 0.025, 0.225, M(o.soles), p, 0, -0.49, -0.03);
     return p;
@@ -76,6 +78,19 @@ export function buildAvatar(o = {}) {
   if (o.jacket !== undefined) box(0.12, 0.4, 0.01, M(shirt), torso, 0, 0.21, -0.112);         // open jacket: shirt peeks through
   if (o.accent !== undefined) box(tw + 0.01, 0.035, 0.225, M(o.accent), torso, 0, 0.3, 0);     // a stripe across the chest
   if (o.apron !== undefined) box(0.3, 0.55, 0.012, M(o.apron), torso, 0, 0.05, -0.116);
+  if (o.sweater !== undefined) {   // gradient knit: the second colour creeps up from the hem in bands
+    const a = new THREE.Color(topCol), b = new THREE.Color(o.sweater);
+    for (let i = 0; i < 3; i++) box(tw + 0.012, th * 0.16, td + 0.012, M(a.clone().lerp(b, (i + 1) / 3)), torso, 0, th * (0.1 + i * 0.16), 0);
+  }
+  if (o.stripes !== undefined) for (let i = 0; i < 3; i++) box(tw + 0.008, 0.03, td + 0.008, M(o.stripes), torso, 0, th * (0.3 + i * 0.2), 0);
+  if (o.skirt !== undefined) box(tw + 0.08, 0.22, td + 0.1, M(o.skirt), torso, 0, -0.06, 0);
+  if (o.collar !== undefined) for (const s of [-1, 1]) box(0.1, 0.03, 0.08, M(o.collar), torso, s * 0.06, th - 0.01, -td / 2 + 0.02).rotation.z = s * 0.25;
+  if (o.chain !== undefined) box(0.16, 0.025, 0.012, mat(null, { color: o.chain, emissive: 0x3a2a08 }), torso, 0, th - 0.07, -td / 2 - 0.006);
+  if (o.scarf) {   // a loud graphic scarf: a loop round the neck, both ends hanging down the front
+    const [c1, c2, c3] = o.scarf.map((c) => M(c));
+    box(tw * 0.75, 0.07, td + 0.05, c1, torso, 0, th - 0.02, 0);
+    for (const [x, len] of [[-0.06, 0.34], [0.06, 0.26]]) for (let i = 0; i * 0.06 < len; i++) box(0.07, 0.06, 0.03, [c1, c2, c3][i % 3], torso, x, th - 0.08 - i * 0.06, -td / 2 - 0.02);
+  }
   box(tw + 0.01, 0.06, td + 0.01, pantsM, torso, 0, 0.02, 0);
   // arms (pivot at shoulder)
   const skinM = mat(null, { color: new THREE.Color(skin) });
@@ -106,9 +121,9 @@ export function buildAvatar(o = {}) {
   box(0.16, 0.12, 0.01, M(0x1a1414), guitar, 0.03, -0.02, -0.035);
   // the big head
   const head = new THREE.Group(); head.position.y = th + 0.04; torso.add(head);
-  const hairM = mat(null, { color: new THREE.Color(hair) });
+  const hairM = bald ? skinM : mat(null, { color: new THREE.Color(hair) });
   const longish = style === 'long' || style === 'bob';
-  const faceTex = faceTexture({ skin, hair, beard: o.beard, glasses: o.glasses, long: longish });
+  const faceTex = faceTexture({ skin, hair: bald ? skin : hair, beard: o.beard, glasses: o.glasses, long: longish || style === 'braids' });
   const faceM = new THREE.MeshLambertMaterial({ map: faceTex });
   // box faces: +x,-x,+y,-y,+z,-z  -> face looks toward -z (forward)
   box(0.42, 0.4, 0.4, [skinM, skinM, hairM, skinM, hairM, faceM], head, 0, 0.2, 0);
@@ -116,7 +131,11 @@ export function buildAvatar(o = {}) {
   if (style === 'buzz') box(0.43, 0.05, 0.41, hairM, head, 0, 0.4, 0.005);
   else if (style === 'afro') box(0.58, 0.28, 0.54, hairM, head, 0, 0.44, 0.03);
   else if (style === 'curly') { box(0.5, 0.16, 0.48, hairM, head, 0, 0.42, 0.02); box(0.48, 0.14, 0.1, hairM, head, 0, 0.3, 0.2); }
+  else if (bald) { /* nothing on top: the shine says it all */ box(0.12, 0.012, 0.1, mat(null, { color: 0xffffff, emissive: 0x404040 }), head, -0.06, 0.402, -0.06); }
   else if (!hat || hat.type === 'cap') box(0.46, 0.1, 0.44, hairM, head, 0, 0.42, 0.01);
+  if (style === 'braids') for (const s of [-1, 1]) { box(0.06, 0.06, 0.06, hairM, head, s * 0.24, 0.14, 0.02); for (let i = 0; i < 4; i++) box(0.075 - i * 0.008, 0.08, 0.075 - i * 0.008, hairM, head, s * 0.24, 0.06 - i * 0.085, 0.02); }
+  if (o.chin) box(0.22, 0.1, 0.1, skinM, head, 0, 0.0, -0.17);
+  if (o.earrings !== undefined) for (const s of [-1, 1]) box(0.03, 0.06, 0.03, mat(null, { color: o.earrings, emissive: 0x3a2a08 }), head, s * 0.225, 0.08, 0.02);
   if (style === 'long') { box(0.46, 0.5, 0.1, hairM, head, 0, 0.17, 0.2); for (const s of [-1, 1]) box(0.04, 0.38, 0.28, hairM, head, s * 0.225, 0.2, 0.06); }
   if (style === 'bob') { box(0.46, 0.3, 0.1, hairM, head, 0, 0.26, 0.2); for (const s of [-1, 1]) box(0.04, 0.26, 0.34, hairM, head, s * 0.225, 0.26, 0.03); }
   if (style === 'bun') box(0.17, 0.15, 0.17, hairM, head, 0, 0.5, 0.16);

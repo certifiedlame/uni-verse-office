@@ -254,6 +254,7 @@ const SUN_MAP = TOUCH ? 1024 : 2048, FILL_MAP = TOUCH ? 512 : 1024;
 // ------------------------------------------------------------ input
 const keys = new Set();
 const pressed = new Set();
+let padUpWas = false, padDnWas = false, touchVWas = 0;   // edges for moving through dialogue choices
 addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].includes(e.key)) e.preventDefault();
   if (!keys.has(e.code)) pressed.add(e.code);
@@ -434,10 +435,18 @@ function updatePuffs(dt) {
     p.m.material.opacity = p.op * Math.min(1, k * 6) * (1 - k);
   }
 }
-function geriLines() {
+function geriCiggie() {
   if (ciggies > 0) return ["GERI: You've still got the one I gave you, man.", 'GERI: The tree out front. Go on.'];
   ciggies = 1;
-  return ['GERI: Smoke break? Here, take one.', 'You got a ciggie from Geri!', 'Have it by the tree out front.'];
+  return ['GERI: Course, man. Here.', 'You got a ciggie from Geri!', "GERI: Tree out front. I'll join you in a bit."];
+}
+// talking to someone: their greeting, then a menu of things Dominic can say; each answer brings the menu back
+// (minus what was already asked) until he says bye
+function talkTo(n) { dialog.show(crew.talk(n), portraitOf(n), talkMenu(n, new Set())); }
+function talkMenu(n, asked) {
+  const left = crew.asks(n).filter((a) => !asked.has(a.label));
+  return [...left.map((a) => ({ label: a.label, pick() { asked.add(a.label); const reply = a.id === 'ciggie' ? geriCiggie() : a.reply(); dialog.show(['DOMINIC: ' + a.label, ...reply], portraitOf(n), talkMenu(n, asked)); } })),
+    { label: 'Cheers. Later!', pick: () => crew.endTalk() }];
 }
 function startSmoke(teleport) {
   if (teleport) { smokePending = true; fadeTarget = 1; fadeSpeed = 2.2; blip(520, 0.06, 0.04); }
@@ -774,6 +783,11 @@ function frame(nowMs) {
     }
     else if (dialog.open) {
       move(0, 0, dt, 0);                       // stand still while talking (no walk cycle running on)
+      const up = pressed.has('ArrowUp') || pressed.has('KeyW') || (pad && pad.dup && !padUpWas), dn = pressed.has('ArrowDown') || pressed.has('KeyS') || (pad && pad.ddown && !padDnWas);
+      const tv = touch.iz < -0.6 ? -1 : touch.iz > 0.6 ? 1 : 0;
+      if ((up || (tv < 0 && touchVWas >= 0)) && dialog.move(-1)) blip(880, 0.02, 0.02);
+      if ((dn || (tv > 0 && touchVWas <= 0)) && dialog.move(1)) blip(880, 0.02, 0.02);
+      touchVWas = tv; padUpWas = !!pad?.dup; padDnWas = !!pad?.ddown;
       if (act) { dialog.advance(); blip(700, 0.03, 0.03); if (!dialog.open) crew.endTalk(); }
     }
     else {
@@ -797,7 +811,7 @@ function frame(nowMs) {
         const seat = !P.seat && crew.trySit(P);
         const n = seat ? null : crew.nearest(P), it = seat ? null : nearestTalk();
         if (seat) { P.seat = seat; P.x = seat.x; P.z = seat.z; P.yaw = seat.yaw; blip(990, 0.05, 0.04); brawl.open(); }
-        else if (n && (!it || Math.hypot(n.x - P.x, n.z - P.z) < Math.hypot(it.x - P.x, it.z - P.z) + 0.3)) { const tl = crew.talk(n); dialog.show(n.def.id === 'geri' ? [tl[0], ...geriLines()] : tl, portraitOf(n)); blip(990, 0.05, 0.04); }
+        else if (n && (!it || Math.hypot(n.x - P.x, n.z - P.z) < Math.hypot(it.x - P.x, it.z - P.z) + 0.3)) { talkTo(n); blip(990, 0.05, 0.04); }
         else if (it) {
           if (it.name === 'mirror') dialog.show(['You look into the tiny mirror.', "DOMINIC: ...lookin' good."], PORTRAITS.dom);
           else if (it.name === 'ashtray') { if (ciggies > 0) startSmoke(false); else dialog.show(['A dented tin tray on the tree pit, full of butts.', "Geri's smoking spot. You'd need a ciggie first."]); }

@@ -153,37 +153,68 @@ const PERSONA = {
     mutter: JOE_RANT, mutterRate: 0.035, acts: [[0.15, 'rant'], [0.1, 'phonebye']] },
   luka: { talk: ['Cig?', 'You look tired, man. Are you okay? You look really tired.', 'Gym later?'], acts: [[0.22, 'smoke', ['geri', 'erifili']]] },
 };
+// ------------------------------------------------------------ what Dominic can ask (the dialogue menu)
+// [label, reply lines | (n) => reply lines, id?]   an id is handled by main.js (e.g. Geri's ciggie)
+const DAD = ['Why did the scarecrow win an award? He was outstanding in his field.', "I'm reading a book on anti-gravity. Can't put it down.",
+  "What do you call a fake noodle? An impasta.", 'I used to hate facial hair. Then it grew on me.'];
+const ASKS = {
+  daan: [['How was the meeting?', ['Great, my guy. Love the energy.', 'Honestly? Proud of this team.']]],
+  perre: [["What's the debate today?", ['Typography. Jip is wrong.', 'Bente is also wrong. I am right.']]],
+  bente: [['Is Perre right?', ["Don't tell him. But... kind of."]]],
+  samira: [['Show me your nails.', ['LOOK at them.', "Fresh. Don't touch."]], ['Would you rather...?', () => [pick(WYR), 'Answer. Now. Shut up.']]],
+  jip: [['What are you singing?', ['Oh, was I singing?', '♪ la la laaa ♪']]],
+  yana: [["What's the tea?", ['You tell ME.', 'You never tell me any fun stories.']]],
+  rein: [["What's for lunch?", ['Eggs. And avocado.', 'Same as yesterday. Same as tomorrow.']], ["Where's Frietje?", ['Right behind me, probably.']]],
+  tom: [['Tell me a joke.', () => [pick(DAD)]], ['How was journaling?', ['Very zen. Sumimasen.']]],
+  rob: [["How's it going, Rob?", ['Good.', '...']]],
+  sjoerd: [['How old are you again?', ["42. Since you ask.", 'Feels good to be back, though.']], ['What are you working on?', ['Come look! No wait. Hold on.', '...it worked an hour ago.']]],
+  erifili: [['Smoke later?', ['...yes.', 'After this render.']], ['How are you?', ['...fine.', 'Why are my normals flipped?']]],
+  sem: [["How's bouldering?", ['V5, baby. Sick, sick.', 'Forearms are cooked.']]],
+  geri: [['Got a ciggie?', null, 'ciggie'], ["What're you listening to?", ['Something Sjoerd sent me.', "Banger, mate. That's banging."]],
+    ['Any parties coming up?', ["I'm organising a club night at Raum.", 'You should come, man. Bring Luka.']]],
+  joep: [['Is that protein?', ['Chocolate flavour. Want some?', 'Gains, Dom. Gains.']]],
+  aurelion: [["What's the concept?", ['The concept is... the vibe.', 'Ça va, Dominic?']]],
+  quirine: [['Need my hours?', ['Yes please!', "I'll put it in the planning."]]],
+  denise: [['Need my hours?', ['Always, Dom.', 'Before Friday, okay?']]],
+  liselot: [['Teach me a handstand?', ['Breathe in... and up.', 'Next class, beautiful soul.']]],
+  enzo: [['Am I on the lunch count?', (n, now) => (hours(now) < 10.25 ? ["Count's at half ten, dOM!"] : ["You're on the list, dOM!"])], ['Spar?', ['Hands up, hands up!', '*fake jab* Haha!']]],
+  owen: [["What're you working on?", ['Made a new tool with Claude.', "It's hard to explain. It's sick though."]], ['Smash later?', ['Couch. Whenever. You will lose.']]],
+  kiara: [["What's for lunch?", ['Soup! At 12:50. Or curry?', 'Wait, have you seen my keys?']]],
+  kris: [["Who's on the phone?", ['A guy. Sells printers.', 'Forty minutes in. Great guy.']]],
+  joe: [['You alright, Joe?', ['FUCKING HELL.', 'No. Have you seen the news, mate?']]],
+  luka: [['Cig?', ['Always. Ask Geri, I am out.', 'You look tired, man.']], ['Gym later?', ['Every other day, bro.']]],
+};
 const LUKA_BUTT = ['Honestly? That idea is mid.', 'You both look tired.', "I'd never wear that.", 'That song is bad, actually.', 'Who asked? Me. I asked.'];
 
 // ------------------------------------------------------------ the crew
 // m: 1 = he, 0 = she, null = not specified (Luka)
 const S = (skin) => skin;
 const CREW = [
-  { id: 'daan', name: 'Daan', m: 1, role: 'boss', look: { skin: S('#e6b48e'), hair: '#5a3822', hairStyle: 'slick', glasses: 'shades', jacket: 0x23314f, shirt: 0xf2f2f0, pants: 0x2a2c33, shoes: 0x5a3a24 },
+  { id: 'daan', name: 'Daan', m: 1, role: 'boss', look: { skin: S('#e6b48e'), hair: '#3a2618', hairStyle: 'slick', jacket: 0x17171a, shirt: 0x26262a, pants: 0x141416, shoes: 0x2a1a12 },
     lines: ["Ayyy! What's up, my guy?"] },
-  { id: 'perre', name: 'Perre', m: 1, role: 'perre', look: { skin: S('#d9a47e'), hair: '#2a1d15', hairStyle: 'slick', jacket: 0xb8875a, shirt: 0x111111, pants: 0xe6dcc6, shoes: 0xf4f4f4, glasses: 'shades' } },
-  { id: 'bente', name: 'Bente', m: 0, look: { skin: S('#eebd9c'), hair: '#d2b48a', hairStyle: 'long', shirt: 0xe8d6c8, pants: 0x2f3a55, slim: true } },
-  { id: 'samira', name: 'Samira', m: 0, look: { skin: S('#eab092'), hair: '#5a3a26', hairStyle: 'long', hat: { type: 'cap', color: 0x6e6c62 }, shirt: 0x24242c, pants: 0x22252b, slim: true } },
-  { id: 'jip', name: 'Jip', m: 0, look: { skin: S('#eebc98'), hair: '#6b3f26', hairStyle: 'bob', shirt: 0x6c8f6a, pants: 0x2a2a2e, glasses: true, slim: true } },
-  { id: 'yana', name: 'Yana', m: 0, role: 'yana', look: { skin: S('#f0c8a8'), hair: '#4a3020', hairStyle: 'bun', shirt: 0x151515, accent: 0x9dff3a, pants: 0x6b6f72, shoes: 0x111111, slim: true } },
-  { id: 'rein', name: 'Rein', m: 1, look: { skin: S('#eab896'), hair: '#8a6a45', shirt: 0x3b5b7a, pants: 0x30333a, beard: '#7a5a3a' } },
-  { id: 'tom', name: 'Tom', m: 1, look: { skin: S('#c98a5e'), hair: '#3a2418', hat: { type: 'cap', color: 0x7a5a3c }, glasses: 'shades', beard: '#5a3420', shirt: 0xf2f0ea, pants: 0x2a2f38 } },
-  { id: 'rob', name: 'Rob', m: 1, look: { skin: S('#dc9a78'), hair: '#c88a6a', hairStyle: 'buzz', beard: '#a07862', shirt: 0x9a8e78, pants: 0x2b2b30 } },
-  { id: 'sjoerd', name: 'Sjoerd', m: 1, look: { skin: S('#f0c09c'), hair: '#c49a5a', shirt: 0xf0eee8, pants: 0x34404e, beard: '#b08850' } },
-  { id: 'erifili', name: 'Erifili', m: 0, look: { skin: S('#d8a27c'), hair: '#20150f', hairStyle: 'long', shirt: 0x7a4a8a, pants: 0x1f1f24, slim: true } },
-  { id: 'sem', name: 'Sem', m: 1, role: 'drifter', look: { skin: S('#e6b18c'), hair: '#3a2818', hat: { type: 'beanie', color: 0xd46a2a }, shirt: 0x3a3a3a, pants: 0x2f3d2f } },
-  { id: 'geri', name: 'Geri', m: 1, look: { skin: S('#e6bfa2'), hair: '#2e1d16', hairStyle: 'long', shirt: 0x6e7c8c, pants: 0x2a2c33, beard: '#3a2a1c' } },
+  { id: 'perre', name: 'Perre', m: 1, role: 'perre', look: { skin: S('#d9a47e'), hair: '#6e665e', hairStyle: 'slick', jacket: 0xb8875a, shirt: 0x111111, pants: 0xe6dcc6, shoes: 0xf4f4f4, glasses: 'shades', wide: true } },
+  { id: 'bente', name: 'Bente', m: 0, look: { skin: S('#f0c4a4'), hair: '#e0c48e', hairStyle: 'long', shirt: 0xf08a3a, stripes: 0xf6d860, pants: 0x7a9ac8, shoes: 0xf6f6f6, slim: true } },
+  { id: 'samira', name: 'Samira', m: 0, look: { skin: S('#e2a888'), hair: '#2a1a12', hairStyle: 'ponytail', jacket: 0x1e1e24, shirt: 0xf4f4f4, pants: 0x1a1a1e, pantsSheen: true, shoes: 0xf4f4f4, chain: 0xe8c050, earrings: 0xe8c050, slim: true } },
+  { id: 'jip', name: 'Jip', m: 0, look: { skin: S('#eebc98'), hair: '#6b3f26', hairStyle: 'bob', shirt: 0xf6ece0, collar: 0xffffff, skirt: 0xc49a72, pants: S('#eebc98'), shoes: 0x7a2a2a, earrings: 0xe8d8a0, slim: true } },
+  { id: 'yana', name: 'Yana', m: 0, role: 'yana', look: { skin: S('#f0c8a8'), hair: '#18121a', hairStyle: 'bun', shirt: 0x151515, accent: 0x9dff3a, pants: 0x6b6f72, wide: true, shoes: 0x111111, soles: 0x2a2a2a, earrings: 0xd8dce0, slim: true } },
+  { id: 'rein', name: 'Rein', m: 1, look: { skin: S('#eab896'), hair: '#d8bf86', beard: '#c0a070', shirt: 0x2f6f8a, sweater: 0x8a4a9a, pants: 0x30333a, tall: true, buff: true } },
+  { id: 'tom', name: 'Tom', m: 1, look: { skin: S('#c98a5e'), hair: '#2a1a12', hat: { type: 'cap', color: 0x1a1a1e }, beard: '#3a2418', jacket: 0x2a3a6a, shirt: 0xf2f0ea, pants: 0x1c1c20, wide: true, shoes: 0xe8e4da } },
+  { id: 'rob', name: 'Rob', m: 1, look: { skin: S('#e8b090'), hair: '#a07850', beard: '#a07862', shirt: 0x4a6a9a, stripes: 0x8aa8d0, pants: 0x3a4a68, shoes: 0xf2f2f2 } },
+  { id: 'sjoerd', name: 'Sjoerd', m: 1, look: { skin: S('#f0c09c'), hair: '#5a3e28', glasses: true, chin: true, shirt: 0x6a7a8a, pants: 0x3a4a62, shoes: 0x2a2a2a, tall: true, slim: true } },
+  { id: 'erifili', name: 'Erifili', m: 0, look: { skin: S('#f2d6c2'), hair: '#120c0c', hairStyle: 'braids', shirt: 0x141414, collar: 0xf8f8f8, skirt: 0x141414, pants: 0x1a1a1a, shoes: 0x0c0c0c, soles: 0x2a2a2a, slim: true } },
+  { id: 'sem', name: 'Sem', m: 1, role: 'drifter', look: { skin: S('#c99a72'), hair: '#1e140e', hat: { type: 'beanie', color: 0xd46a2a }, glasses: true, beard: '#2a1a12', shirt: 0x5a7a4a, pants: 0xb8a07a, shoes: 0xe86a2a, soles: 0x2a2a2a } },
+  { id: 'geri', name: 'Geri', m: 1, look: { skin: S('#e6bfa2'), hair: '#1e1410', hairStyle: 'long', beard: '#2a1c14', shirt: 0x141416, pants: 0x121214, shoes: 0x0e0e0e, scarf: [0xff3a7a, 0x2ad0ff, 0xffd23a] } },
   { id: 'joep', name: 'Joep', m: 1, look: { skin: S('#e2b49a'), hair: '#2a1d16', hairStyle: 'buzz', beard: '#6a5446', shirt: 0xeeeee8, pants: 0x2a2d35, tall: true, buff: true } },
-  { id: 'aurelion', name: 'Aurelion', m: 1, look: { skin: S('#a8724e'), hair: '#141010', hairStyle: 'bun', shirt: 0x222226, pants: 0x3a3a40 } },
-  { id: 'quirine', name: 'Quirine', m: 0, look: { skin: S('#f3c9a8'), hair: '#d8b070', hairStyle: 'ponytail', shirt: 0xf0d0d8, pants: 0x3a4a6a, slim: true } },
-  { id: 'denise', name: 'Denise', m: 0, look: { skin: S('#e9b796'), hair: '#3a2418', hairStyle: 'bob', shirt: 0x3a6e8a, pants: 0x26262b, glasses: true, slim: true } },
-  { id: 'liselot', name: 'Liselot', m: 0, role: 'yoga', look: { skin: S('#efc3a0'), hair: '#b8864e', hairStyle: 'bun', shirt: 0x9cb59a, pants: 0x1c1c1e, shoes: 0xd0d0d0, slim: true } },
-  { id: 'enzo', name: 'Enzo', m: 1, look: { skin: S('#e6b49c'), hair: '#1e1a22', hairStyle: 'short', glasses: true, beard: '#4a2620', shirt: 0xb86e5e, pants: 0x2a2a30 } },
-  { id: 'owen', name: 'Owen', m: 1, role: 'owen', look: { skin: S('#ecb994'), hair: '#5a3e2a', shirt: 0x2d3540, pants: 0x22252a, shoes: 0xeeeeee } },
-  { id: 'kiara', name: 'Kiara', m: 0, role: 'chef', look: { skin: S('#c48a62'), hair: '#2a1a12', hairStyle: 'buzz', hat: { type: 'chef', color: 0xf8f8f8 }, shirt: 0xf4f4f0, apron: 0x2a2a2a, pants: 0x2a2a2a, shoes: 0x1a1a1a } },
-  { id: 'kris', name: 'Kris', m: 1, look: { skin: S('#f1c6a2'), hair: '#e0c080', shirt: 0x5a5ab0, pants: 0x2b2b33 } },
-  { id: 'joe', name: 'Joe', m: 1, look: { skin: S('#7a4e34'), hair: '#2a2a2a', hairStyle: 'afro', shirt: 0xf2f2f2, pants: 0x2a3040 } },
-  { id: 'luka', name: 'Luka', m: null, look: { skin: S('#e4b08a'), hair: '#3a2a20', hairStyle: 'curly', shirt: 0x6a7a5a, pants: 0x2d2d32 } },
+  { id: 'aurelion', name: 'Aurelion', m: 1, look: { skin: S('#c89070'), hair: '#1a1210', hairStyle: 'slick', beard: '#2a1a14', jacket: 0x2a2a30, shirt: 0xe8e0d0, pants: 0xb8a890, shoes: 0x5a3a24 } },
+  { id: 'quirine', name: 'Quirine', m: 0, look: { skin: S('#f3c9a8'), hair: '#d8b070', hairStyle: 'ponytail', shirt: 0xf2c84a, pants: 0x6a8ac0, shoes: 0xf4f4f4, slim: true } },
+  { id: 'denise', name: 'Denise', m: 0, look: { skin: S('#d29a72'), hair: '#5a3a22', hairStyle: 'long', shirt: 0xe2507a, pants: 0xf0ece4, shoes: 0xc89a6a, earrings: 0xe8c050, slim: true } },
+  { id: 'liselot', name: 'Liselot', m: 0, role: 'yoga', look: { skin: S('#efc3a0'), hair: '#d8b070', hairStyle: 'bun', shirt: 0xe86aa0, pants: 0x2a9a9a, shoes: 0xf0f0f0, slim: true } },
+  { id: 'enzo', name: 'Enzo', m: 1, look: { skin: S('#dcaa88'), hair: '#1e1a22', hairStyle: 'short', glasses: true, beard: '#2a1a16', shirt: 0x8a8c90, pants: 0xc8b89a, shoes: 0xf6f6f6 } },
+  { id: 'owen', name: 'Owen', m: 1, role: 'owen', look: { skin: S('#ecb994'), hair: '#5a3e2a', hairStyle: 'curly', jacket: 0x8a2222, shirt: 0x161616, pants: 0x1a1a1e, wide: true, shoes: 0x161616, soles: 0xf2f2f2, chain: 0xc8ccd0 } },
+  { id: 'kiara', name: 'Kiara', m: 0, role: 'chef', look: { skin: S('#c48a62'), hair: '#2a1a12', hairStyle: 'buzz', hat: { type: 'chef', color: 0xf8f8f8 }, shirt: 0xf4f4f0, apron: 0x2a2a2a, pants: 0x2a2a2a, shoes: 0x1a1a1a, earrings: 0xe8c050 } },
+  { id: 'kris', name: 'Kris', m: 1, look: { skin: S('#f1c6a2'), hair: '#f1c6a2', hairStyle: 'bald', jacket: 0x161618, shirt: 0x222226, pants: 0x1e1e22, shoes: 0x121212, buff: true } },
+  { id: 'joe', name: 'Joe', m: 1, look: { skin: S('#e8bea0'), hair: '#e4e0d8', beard: '#e4e0d8', hat: { type: 'beanie', color: 0xd02a22 }, shirt: 0x8ab8d8, pants: 0x8ab8d8, shoes: 0xe8e8e8 } },
+  { id: 'luka', name: 'Luka', m: null, look: { skin: S('#e4b08a'), hair: '#3a2a20', hairStyle: 'curly', jacket: 0x4a5a3a, shirt: 0xe8e0d0, pants: 0x2a2a2e, wide: true, shoes: 0xd8d0c0, chain: 0xc8ccd0 } },
 ];
 
 // ------------------------------------------------------------ the LED ticker: random things people in the office say
@@ -878,6 +909,11 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       const P_ = PERSONA[n.id], lines = P_ ? [pick(P_.talk)] : n.def.lines || [pick(GENERIC)];
       if (n.id === 'enzo') { n.armsO = 'dap'; n.armsOT = 1.8; hooks.onDap?.(n); }   // the too-long mid high five
       return lines.map((l) => `${n.name.toUpperCase()}: ${l}`);
+    },
+    // the dialogue menu: what Dominic can ask this person
+    asks(n) {
+      return (ASKS[n.id] || []).map(([label, reply, id]) => ({ label, id,
+        reply: () => (typeof reply === 'function' ? reply(n, lastNow) : reply || []).map((l) => `${n.name.toUpperCase()}: ${l}`) }));
     },
     // keep Dominic from walking through people
     // seated people never block (their chairs do); standing people bump you, but keep pushing and you slip past them

@@ -22,6 +22,7 @@
   #portrait { display: none; left: calc(50% - var(--px) * 120); bottom: calc(var(--px) * 53); width: calc(var(--px) * 42); height: calc(var(--px) * 42); }
   #brawl { display: none; position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(92vw, 150vh); aspect-ratio: 16 / 9; image-rendering: pixelated; image-rendering: crisp-edges;
            border: calc(var(--px) * 1.5) solid #111; outline: calc(var(--px) * .75) solid #444; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45); }
+  #choice { display: none; right: calc(50% - var(--px) * 120); bottom: calc(var(--px) * 53); width: calc(var(--px) * 130); height: calc(var(--px) * 20); }
   #dialog { display: none; left: 50%; bottom: calc(var(--px) * 4); width: calc(var(--px) * 240); height: calc(var(--px) * 48); transform: translateX(-50%); }
   #loc { left: calc(var(--px) * 4); top: calc(var(--px) * 2); width: calc(var(--px) * 120); height: calc(var(--px) * 20); transform: translateY(-120%); }
   #clock { right: calc(var(--px) * 4); top: calc(var(--px) * 3); width: calc(var(--px) * 64); height: calc(var(--px) * 26); }
@@ -88,6 +89,7 @@
 <canvas id="prompt" class="hud"></canvas>
 <canvas id="portrait" class="hud"></canvas>
 <canvas id="dialog" class="hud"></canvas>
+<canvas id="choice" class="hud"></canvas>
 <canvas id="brawl"></canvas>
 <div id="help">
   <div class="slider">EMERALD <input type="range" id="camT" min="0" max="100" value="0"> LEGENDS <b id="camVal" class="val">0</b></div>

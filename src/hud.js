@@ -37,14 +37,36 @@ export class Dialog {
   constructor() {
     [this.cv, this.g] = makeCanvas('dialog', 480, 96);
     [this.pcv, this.pg] = makeCanvas('portrait', 136, 136);
+    [this.ccv, this.cg] = makeCanvas('choice', 260, 40);
     this.open = false; this.lines = []; this.page = 0; this.shown = 0; this.onBlip = null; this.portrait = null;
+    this.choices = null; this.sel = 0;
   }
-  show(lines, portrait = null) {
-    this.lines = lines; this.page = 0; this.shown = 0; this.open = true; this.cv.style.display = 'block';
+  // choices: [{ label, pick() }] - offered once the last page has been read; pick() may show() the next bit
+  show(lines, portrait = null, choices = null) {
+    this.lines = lines.length ? lines : ['...']; this.page = 0; this.shown = 0; this.open = true; this.cv.style.display = 'block';
+    this.choices = choices && choices.length ? choices : null; this.sel = 0; this.ccv.style.display = 'none';
     this.portrait = portrait; this.pcv.style.display = portrait ? 'block' : 'none';
     if (portrait) { if (portrait.complete === false) portrait.onload = () => this.drawPortrait(); this.drawPortrait(); }
   }
-  close() { this.open = false; this.cv.style.display = 'none'; this.pcv.style.display = 'none'; }
+  close() { this.open = false; this.cv.style.display = 'none'; this.pcv.style.display = 'none'; this.ccv.style.display = 'none'; }
+  get lastPage() { return (this.page + 1) * 2 >= this.lines.length; }
+  get choosing() { return !!this.choices && this.lastPage && this.shown >= this.pageText.join('').length; }
+  move(d) { if (!this.choosing) return false; this.sel = (this.sel + d + this.choices.length) % this.choices.length; this.drawChoices(); return true; }
+  drawChoices() {
+    const c = this.choices, h = 16 + c.length * 26, w = 260;
+    if (this.ccv.height !== h) { this.ccv.height = h; this.ccv.style.height = `calc(var(--px) * ${h / 2})`; this.cg.imageSmoothingEnabled = false; }
+    const g = this.cg;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#383838'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#e05a3a'; g.fillRect(2, 2, w - 4, h - 4);
+    g.fillStyle = '#f8f8f8'; g.fillRect(6, 6, w - 12, h - 12);
+    c.forEach((o, i) => {
+      const y = 10 + i * 26;
+      if (i === this.sel) { g.fillStyle = '#383838'; for (let k = 0; k < 5; k++) g.fillRect(14 + k * 2, y + 4 + k, 2, 12 - k * 2); }
+      pixelText(g, o.label, 30, y + 2, '#383838', '#d4d4cc', DFONT);
+    });
+    this.ccv.style.display = 'block';
+  }
   drawPortrait() {
     const g = this.pg, p = this.portrait; if (!p) return;
     g.clearRect(0, 0, 136, 136);
@@ -59,13 +81,17 @@ export class Dialog {
   advance() {
     const total = this.pageText.join('').length;
     if (this.shown < total) { this.shown = total; return; }
-    if ((this.page + 1) * 2 < this.lines.length) { this.page++; this.shown = 0; } else this.close();
+    if ((this.page + 1) * 2 < this.lines.length) { this.page++; this.shown = 0; return; }
+    const ch = this.choices?.[this.sel];
+    this.close();
+    ch?.pick?.();
   }
   update(dt, t) {
     if (!this.open) return;
     const before = Math.floor(this.shown);
     this.shown = Math.min(this.shown + dt * 45, this.pageText.join('').length);
     if (Math.floor(this.shown) !== before && Math.floor(this.shown) % 3 === 0 && this.onBlip) this.onBlip();
+    if (this.choosing && this.ccv.style.display === 'none') this.drawChoices();
     const g = this.g, W = 480, H = 96;
     g.clearRect(0, 0, W, H);
     g.fillStyle = '#383838'; g.fillRect(2, 2, W - 4, H - 4);
@@ -76,7 +102,7 @@ export class Dialog {
     const [a, b] = this.pageText;
     pixelText(g, a.slice(0, left), 24, 20, '#383838', '#d4d4cc', DFONT); left -= a.length;
     if (left > 0) pixelText(g, b.slice(0, left), 24, 54, '#383838', '#d4d4cc', DFONT);
-    if (this.shown >= (a + b).length && Math.floor(t * 3) % 2 === 0) { // blinking arrow
+    if (this.shown >= (a + b).length && !this.choosing && Math.floor(t * 3) % 2 === 0) { // blinking arrow
       g.fillStyle = '#e05a3a'; for (let i = 0; i < 5; i++) g.fillRect(W - 36 + i * 2, 70 + i * 2, 14 - i * 4, 2);
     }
   }
