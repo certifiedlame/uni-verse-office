@@ -699,9 +699,9 @@ export function buildWorld(scene, T) {
     }
     // the opening between posts 1 and 2 is the way in (no door)
     // a long bright linear pendant: the meeting room is the brightest room in the building
-    k.cbox(3.6, 2.86, -22.6, 0.14, 0.06, 2.9, C(0x1d1d1f));
-    k.cbox(3.6, 2.845, -22.6, 0.1, 0.02, 2.8, glow(basic(null, { color: 0xffffff }), 0.8));
-    for (const dz of [-1.2, 1.2]) k.cbox(3.6, 2.92, -22.6 + dz, 0.01, H - 2.92, 0.01, C(0x1d1d1f));
+    k.cbox(3.6, 2.86, -22.6, 0.14, 0.06, 2.9, C(0x1d1d1f), { ceiling: true });
+    k.cbox(3.6, 2.845, -22.6, 0.1, 0.02, 2.8, glow(basic(null, { color: 0xffffff }), 0.8), { ceiling: true });
+    for (const dz of [-1.2, 1.2]) k.cbox(3.6, 2.92, -22.6 + dz, 0.01, H - 2.92, 0.01, C(0x1d1d1f), { ceiling: true });
     for (const zz of [-23.6, -22.6, -21.6]) { const p = new THREE.PointLight(0xf3f5ff, 1, 7.5, 1.3); p.position.set(3.6, 2.7, zz); p.userData.boost = 2.4; k.add(p); k.lights.push(p); }
     // tables pushed together, light wood, black trestle legs
     const mt = (x, zz) => {
