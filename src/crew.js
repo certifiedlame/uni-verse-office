@@ -305,7 +305,6 @@ addAsk('erifili', ['Need help with that?', () => [pick(TECH_Q), '...nevermind. F
 addAsk('geri', ['Who sent you that song?', ['Sjoerd. Man has taste.', 'Banger after banger.']]);
 addAsk('quirine', ["What's in the planning?", ['Everything. And you. Friday.']]);
 addAsk('denise', ['Can I do my hours Monday?', ['No.', '...okay, Monday. Early.']]);
-addAsk('kris', ['Who was that on the phone?', ['No idea. Lovely guy though.', 'I think I bought something.']]);
 addAsk('joe', ['Bookmarks okay?', ['FUCKING GONE, mate.', "Every single one. Twelve years."]]);
 addAsk('rein', ['Can I walk Frietje?', ['She decides who walks her.', '...she says maybe.']]);
 addAsk('tom', ['Teach me some Japanese.', ['Sumimasen. Nani. Arigato.', "That's all of it. You're fluent."]]);
@@ -342,6 +341,68 @@ const AP2 = {
   sjoerd: [() => ({ lines: ["Dom! I'm leaving.", '...well. In a bit.'], choices: [['See you tomorrow.', ['Yes. Well. One more thing first.']], ['Sure you are.', ["I'm 42, I know when I'm leaving.", '...in an hour.']]] })],
   kiara: [() => ({ lines: ['Dom! Lunch is served!', 'Come come come, before Joep eats everything.'], choices: [['Coming!', ['Yay! Wait, where did I put the ladle?']], ['In a sec.', ['It gets cold, Dom! COLD!']]] })],
 };
+// ------------------------------------------------------------ Joe and Kris: more to say
+more('joe', 'talk', ['Mate. Mate. MATE.', 'Who moved my chair? WHO moved my chair?', 'The printer is fucked again, mate.', 'Every update makes it worse. Every single one.', 'Right. Tea. I need tea.']);
+more('joe', 'mutter', ['Who moved my chair?', 'Every. Single. Update.', 'Oh for FUCK sake.']);
+addAsk('joe', ['What are you working on?', ['InDesign, mate. Fucking InDesign.', 'Everything moves when I touch it.']],
+  ["How's your day?", ['Started fine.', 'Then I opened my email.', 'FUCKING HELL.']],
+  ['Want a coffee?', ['Yes. Black. Like my mood, mate.']],
+  ['Calm down, Joe.', ['I AM calm.', '*is not calm*']]);
+more('kris', 'talk', ['Hey buddy! Hold on. ...no, not you, Dom.', 'Got a guy for that. I got a guy for everything.', 'Joe! Haha! Classic Joe.', "He's still on the line. Forty-five minutes now.", 'Leg day, buddy. Every day is leg day.']);
+addAsk('kris', ['Got a guy for that?', ['I got a guy for everything, buddy.', 'Printers. Boats. Feelings.']],
+  ['Is Joe okay?', ['Joe? Haha! Joe is GREAT.', "That's just how he loves things."]],
+  ['Hang up the phone.', ['Hang up? On Gary?', "Gary's family now, buddy."]],
+  ['Work out together?', ['Buddy. Look at me. Look at you.', "...yes. Six AM. Don't be late."]]);
+AP2.joe = [() => ({ lines: ['Dom. Mate.', 'Who keeps changing the font defaults?'], choices: [['Perre?', ['PERRE.', 'Of course it is. FUCKING HELL.']], ['Not me.', ['Hm. Suspicious answer, mate.']]] }),
+  () => ({ lines: ['Mate, does your computer do this?', '*shows you a spinning wheel*'], choices: [['Have you restarted?', ['Restarted? RESTARTED?', '...no. Hang on.']], ['Every day.', ['See? SEE? It is not just me.']]] }),
+  () => ({ lines: ['Dom. Got a minute?'], choices: [['Sure.', ['Good. So, the governments—', '*rants for eleven minutes*', '...anyway. Cheers, mate.']], ['Not really.', ["That's fine. That's fine. I'll tell Kris."]]] })];
+AP2.kris.push(() => ({ lines: ['Hey buddy!', 'You need a printer? I know a guy.'], choices: [['We have a printer.', ['Do you though? Do you REALLY?']], ['Sure, why not.', ["Great. Gary's gonna call you. Don't pick up after nine."]]] }),
+  () => ({ lines: ['Buddy! Did you hear what Joe just said?'], choices: [['No, what?', ['Something about InDesign and governments.', 'HAHA. Classic Joe.']], ['I heard.', ['HAHAHA. Every time, man.']]] }));
+
+// ------------------------------------------------------------ Enzo the poet: quotes the classics, and makes poems up on the spot
+const POETRY = [['Hope is the thing with feathers.', 'Emily Dickinson'], ["Shall I compare thee to a summer's day?", 'Shakespeare'],
+  ['Two roads diverged in a wood, and I, I took the one less traveled by.', 'Robert Frost'], ['I wandered lonely as a cloud.', 'Wordsworth'],
+  ['A thing of beauty is a joy for ever.', 'Keats'], ['Quoth the Raven, "Nevermore."', 'Edgar Allan Poe'], ['Tyger Tyger, burning bright, in the forests of the night.', 'William Blake'],
+  ['I celebrate myself, and sing myself.', 'Walt Whitman'], ["'Tis better to have loved and lost than never to have loved at all.", 'Tennyson'],
+  ['Look on my works, ye Mighty, and despair!', 'Shelley'], ['The woods are lovely, dark and deep, but I have promises to keep.', 'Robert Frost'],
+  ['Because I could not stop for Death, he kindly stopped for me.', 'Emily Dickinson'], ['Water, water, every where, nor any drop to drink.', 'Coleridge'],
+  ['All that we see or seem is but a dream within a dream.', 'Edgar Allan Poe'], ['I am the master of my fate, I am the captain of my soul.', 'W. E. Henley'],
+  ['Gather ye rosebuds while ye may.', 'Robert Herrick'], ['Nothing gold can stay.', 'Robert Frost'], ["I'm nobody! Who are you?", 'Emily Dickinson']];
+const POEM_AFTER = ['Beautiful. I cry every time.', 'Okay okay okay. Deep.', 'Let that sit with you, dOM.', 'Chills. Actual chills.'];
+const quoteLines = () => { const [q, by] = pick(POETRY); return ['"' + q + '"', '...' + by + '.', pick(POEM_AFTER)]; };
+const COUPLETS = [
+  (S) => [`${S}, you walk in like the morning sun,`, 'and suddenly the work is never done.'],
+  (S) => [`Oh ${S}, as grey as Monday rain,`, 'you jam the printer, then you jam again.'],
+  (S) => [`${S} sat down, the chair began to sigh,`, 'the coffee wept, the plants all wondered why.'],
+  (S) => ['Lunch is at twelve fifty, Kiara sings,', `and ${S} arrives with soup and other things.`],
+  (S) => ['The ticker scrolls, the jukebox hums along,', `${S} is here, and nothing can go wrong.`],
+  (S) => ['I counted heads for lunch, I counted ten,', `then ${S} walked in, so I counted again.`],
+  (S) => ['Hands up, hands up, the boxer in me cries,', `but ${S} dodges nothing. ${S} just sighs.`],
+  (S) => [`${S}, my friend, we laughed, we cried, we rendered,`, 'and every file was late when it was sendered.'],
+  (S) => ['Roses are red, the render is slow,', `${S} says "almost", but we all know.`],
+  (S) => [`${S} smokes by the tree, the leaves fall down,`, 'the saddest, coolest person in this town.'],
+  (S) => ['Owen said "inspire me", so I tried,', `now ${S} is here, and Owen cried. Inside.`],
+  (S) => [`The fridge is cold, the oat milk's gone,`, `but ${S}, like Monday, carries on.`],
+  (S) => [`Oh ${S}, your laptop fan is loud,`, 'like thunder in a tiny cloud.'],
+];
+const POEM_OPEN = ['Okay okay okay. Poem. Right now.', 'Wait. I feel a poem coming.', 'Freestyle. No notes. Here we go.', 'Ahem. This one is new.'];
+const POEM_END = ['*bows*', 'Okay okay okay. Thank you.', 'Snapping is allowed.', "That one's free, dOM."];
+function makePoem(subject) {
+  const a = pick(COUPLETS); let b = pick(COUPLETS); while (b === a) b = pick(COUPLETS);
+  return [pick(POEM_OPEN), `"Ode to ${subject}"`, ...a(subject), ...b(subject), pick(POEM_END)];
+}
+const poemSubject = () => (Math.random() < 0.5 ? 'Dom' : pick(CREW).name);
+function poemTalk(subject = poemSubject()) {
+  return { lines: makePoem(subject), choices: [['*snap snap snap*', ['Thank you, thank you. I am here all week.']],
+    ['Another one!', ['Okay okay okay. One more.'], null, () => poemTalk()], ['Do one about me.', ['About you? Easy.'], null, () => poemTalk('Dom')],
+    ['That was terrible.', ['Art is never terrible, dOM.', '...it was a bit terrible.']]] };
+}
+more('enzo', 'talk', ['"Hope is the thing with feathers." Dickinson, dOM.', 'I wrote a poem about the coffee machine. It is called "Beans".']);
+more('enzo', 'mutter', ['...the woods are lovely, dark and deep...', '*mumbles a rhyme for "Kiara"*', 'Soup... hoop... group... dOM, what rhymes with soup?']);
+addAsk('enzo', ['Quote me something.', () => quoteLines()], ['Make up a poem!', ['Right now? Okay okay okay.'], null, () => poemTalk()]);
+AP2.enzo = [() => ({ lines: ['dOM! Listen.', ...quoteLines()], choices: [['Who said that?', ['A poet, dOM. Like me.']], ['Do one of yours.', ['You asked for it.'], null, () => poemTalk()]] }),
+  () => ({ lines: ['dOM! I wrote you something.'], choices: [['Let me hear it.', [], null, () => poemTalk('Dom')], ['Please no.', ['Too late. It lives in my heart now.']]] })];
+PERSONA.enzo.acts = [...PERSONA.enzo.acts, [0.08, 'yap', ['owen', 'yana', 'samira', 'geri'], ['Listen to this one.', ...POETRY.map((q) => q[0]), 'Okay okay okay. Deep, right?']]];
 for (const [id, list] of Object.entries(AP2)) {
   const base = APPROACH[id];
   APPROACH[id] = (n, now) => {
