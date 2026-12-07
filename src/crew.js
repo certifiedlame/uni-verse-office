@@ -269,6 +269,124 @@ const APPROACH = {
   tom: () => ({ lines: ['Dom! My daughter asked me why the sky is blue.', 'I said "sumimasen" and left the room.'], choices: [['Haha, classic.', ['*unintelligible fake Japanese*']], ['Tell me another one.', [pick(DAD)]]] }),
   rein: () => ({ lines: ['Heeeeeeey Dom!'], choices: [['Heeeeeeey Rein!', ['Frietje says hi too.']], ["What's for lunch?", ['Eggs. And avocado. Obviously.']]] }),
 };
+// ------------------------------------------------------------ v003: more to say, more reasons to walk up to Dom
+more('daan', 'talk', ['My guy! How are we feeling?', "Big things coming, Dom. Big things.", 'Did you eat? Eat something.']);
+more('perre', 'talk', ['Serif or sans. Choose wisely.', 'I have notes. Many notes.', 'Ciao ciao, meeting. Back later. Maybe.']);
+more('bente', 'talk', ['Is something burning? ...oh no.', 'Breakfast attempt number four this week.', 'Couch afternoon. Best afternoon.']);
+more('samira', 'talk', ['Would you rather... no, YOU ask ME one.', 'Be serious for ONE second.', 'My nails cost more than your shoes.']);
+more('jip', 'talk', ['Drinks Friday? Say yes.', '♪ hmm hm hmmm ♪ ...sorry, what?', 'Perre is SO wrong about the font.']);
+more('yana', 'talk', ['Coffee? The good one, around the corner.', 'Where did you get that jacket?', 'Spill. Now.']);
+more('rein', 'talk', ['Frietje had a big morning. She napped.', 'Eggs. Avocado. Repeat.']);
+more('tom', 'talk', ["What do you call a fake noodle? An impasta.", 'Journaled this morning. Very zen.', 'My daughters think I am cringe. They are correct.']);
+more('rob', 'talk', ['Good.', 'Yeah. Good.', '*nods*']);
+more('sjoerd', 'talk', ['Is it Friday? It feels like a Friday.', 'Come look. No. Wait. Okay now. No.']);
+more('erifili', 'talk', ['...render is at 4%.', '...smoke in a bit?', '...my normals are flipped again.']);
+more('sem', 'talk', ['V5. Barely. Forearms are gone.', 'Flute update: neighbours hate me.']);
+more('geri', 'talk', ['Raum. Saturday. Be there.', 'Sjoerd sent me a banger. Listen.']);
+more('joep', 'talk', ['Leg day. Do not talk to me about stairs.', 'Twelve hour rave, then meal prep. Balance.']);
+more('aurelion', 'talk', ['Mm. Bon. Très bien.', 'The booth is my atelier.', 'Feet up is a lifestyle, Dominic.']);
+more('quirine', 'talk', ['Your hours, Dom. Before Friday!', "It's in the planning. Everything is in the planning."]);
+more('denise', 'talk', ['Hours, hours, hours!', 'Lovely jacket, Dom. Now: hours.']);
+more('liselot', 'talk', ['Your shoulders are up by your ears, beautiful soul.', 'Next class: handstands. For everyone.']);
+more('enzo', 'talk', ['Boxing tonight?', 'Hands up, Dom. Hands UP.', 'Okay okay okay.']);
+more('owen', 'talk', ['Smash. You. Me. Couch.', 'Okay this tool is actually insane.']);
+more('kiara', 'talk', ['Did I water the plants? I watered the plants. Did I?', 'Soup or curry? Both? Both.']);
+more('kris', 'talk', ['Forty minutes on the phone. Great guy. No idea who he is.', 'Bought a printer. Do we need a printer?']);
+more('joe', 'talk', ['What the FUCK happened to my bookmarks?', 'InDesign, mate. InDesign.']);
+more('luka', 'talk', ['That idea is mid. Respectfully.', 'Beer at six?']);
+
+addAsk('daan', ["How's business?", ['Booming, my guy. Booming.', 'Honestly? Proud of this team.']]);
+addAsk('perre', ['Serif or sans?', ['Serif. Obviously. Next question.']], ['Where are you off to?', ['Meeting. Then a meeting. Then... a meeting.']]);
+addAsk('samira', ['Ask me a would you rather.', () => [pick(WYR), "Don't think. Answer."]]);
+addAsk('rob', ['Anything new?', ['No.', '...good, though.']]);
+addAsk('erifili', ['Need help with that?', () => [pick(TECH_Q), '...nevermind. Found it.']]);
+addAsk('geri', ['Who sent you that song?', ['Sjoerd. Man has taste.', 'Banger after banger.']]);
+addAsk('quirine', ["What's in the planning?", ['Everything. And you. Friday.']]);
+addAsk('denise', ['Can I do my hours Monday?', ['No.', '...okay, Monday. Early.']]);
+addAsk('kris', ['Who was that on the phone?', ['No idea. Lovely guy though.', 'I think I bought something.']]);
+addAsk('joe', ['Bookmarks okay?', ['FUCKING GONE, mate.', "Every single one. Twelve years."]]);
+addAsk('rein', ['Can I walk Frietje?', ['She decides who walks her.', '...she says maybe.']]);
+addAsk('tom', ['Teach me some Japanese.', ['Sumimasen. Nani. Arigato.', "That's all of it. You're fluent."]]);
+addAsk('liselot', ['Fix my posture?', ['*pushes your shoulders down*', 'There. Breathe, beautiful soul.']]);
+
+// alternate walk-ups; the original APPROACH ones keep their time-specific moments (Enzo's lunch count, Jip's drinks)
+const AP2 = {
+  daan: [() => ({ lines: ['Ayyy Dom! My guy!', 'Honestly? Proud of this team.'], choices: [['*dap him up*', ['*the cleanest dap of your life*', 'Love the energy. Keep it up.']], ['Proud of you too, Daan.', ["Stop. You'll make me emotional.", 'Okay. Back to it, legend.']]] }),
+    () => ({ lines: ['Dom! Quick one.', 'How are we feeling about the deadline?'], choices: [['Feeling good.', ["That's what I like to hear, my guy."]], ['Honestly? Tight.', ["We'll make it. We always do.", "...I'll order pizza."]]] })],
+  perre: [() => ({ lines: ['Dom. Settle something.', 'Serif or sans?'], choices: [['Serif.', ['Correct. Jip, did you hear that?']], ['Sans.', ['Wrong. So wrong.', 'I am disappointed, Dom.']], ['Depends.', ['Coward answer.']]] }),
+    () => ({ lines: ['Dom! Have you SEEN the new campaign?'], choices: [['Loved it.', ['Bold. I respect it.', 'Still wrong, though.']], ['Not yet.', ['Go look. Then come back and agree with me.']]] })],
+  bente: [() => ({ lines: ['Dom! Have you seen my breakfast?', 'I put it in the oven. And then... I forgot.'], choices: [['Smelled something burning.', ['NO. Not again.', 'Kut.']], ['Check the oven?', ['Brilliant. Genius.', '...why did I not think of that.']]] }),
+    () => ({ lines: ["Don't tell Perre, but he's kind of right.", 'About the font thing.'], choices: [['Your secret is safe.', ['Thank you. He can never know.']], ["I'm telling him.", ["You wouldn't.", '...you would.']]] })],
+  jip: [() => ({ lines: ['♪ la la laaa ♪', 'Oh! Dom! Was I singing again?'], choices: [['Loudly.', ['Oops.', '♪ sorry sorry ♪']], ['Keep going.', ['♪ oooh baby ♪', 'Thank you, my one fan.']]] })],
+  kris: [() => ({ lines: ['Hey buddy!', "Hold on— no, he's still on the line.", 'Forty minutes. Great guy. Sells printers.'], choices: [['Buy one.', ['Already did. Two, actually.']], ['Hang up!', ["Can't. We're friends now."]]] })],
+  quirine: [() => ({ lines: ['Hi Dom! Quick question.', 'Did you fill in your hours?'], choices: [['Yes!', ["Amazing. I'll put it in the planning."]], ['...hours?', ['Dom.', 'Before Friday. Please.']]] })],
+  denise: [() => ({ lines: ['Hey Dom!', 'Hours. Friday. You know the drill.'], choices: [['On it.', ['My favourite words.']], ['What day is it?', ['You sound like Sjoerd.', 'Every day is hours day.']]] })],
+  rob: [() => ({ lines: ['Hey.'], choices: [['Hey Rob.', ['...', 'Good.']], ["How's it going?", ['Good.', '...you?']]] })],
+  aurelion: [() => ({ lines: ['Dominic! Viens.', 'I have a concept.'], choices: [["What's the concept?", ['It is... the vibe.', 'Feet up. Mind clear. Voilà.']], ['Ça va?', ['Ça va, ça va.', 'The booth is calling me.']]] })],
+  joep: [() => ({ lines: ['Dom. Rave this weekend.', 'Twelve hours. You in?'], choices: [['Twelve HOURS?', ['Easy. Meal prep after.']], ["I'm in.", ["LET'S GO. Bring water."]], ['I need sleep.', ['Sleep is for Sunday.']]] }),
+    () => ({ lines: ['Want some?', 'Chocolate flavour. Protein.'], choices: [['Go on then.', ['*hands you the shaker*', 'Gains, Dom. Gains.']], ["I'm good.", ['More for me.']]] })],
+  sem: [() => ({ lines: ['Yo Dom! Is Owen in?'], choices: [["He's at his desk.", ['Sick. Gotta show him something.']], ['No idea.', ['Hm. I came in to talk to Owen.', 'Wanna hear the flute instead? ♪ fweep ♪']]] })],
+  owen: [() => ({ lines: ['Dom. Smash. Now.'], choices: [['You will lose.', ['We are soooo back.']], ['Later, busy.', ['Scared. Thought so.']]] })],
+  geri: [() => ({ lines: ["Dom! I'm organising a club night at Raum.", 'You should come, man.'], choices: [["I'm there.", ["Banger. That's banging, mate."]], ["What's the lineup?", ['A friend of mine is doing a thing.', 'Trust me. Banger after banger.']]] })],
+  erifili: [() => ({ lines: ['...smoke?'], choices: [['Yeah.', ['...okay.', '*nods at the door*'], 'cig'], ['After this.', ['...okay.']]] })],
+  tom: [() => ({ lines: ['Dom! Why did the scarecrow win an award?'], choices: [['Why?', ['He was outstanding in his field.', '...nani? Not even a smile?']], ['Outstanding in his field.', ['You KNEW. Sumimasen.']]] })],
+  samira: [() => ({ lines: ['Dom. Look at my nails.', 'LOOK at them.'], choices: [['Gorgeous.', ['I know. Shut up.']], ['They look sharp.', ['They ARE sharp. Be careful.']]] })],
+  rein: [() => ({ lines: ["Frietje's walk is after lunch.", 'You coming?'], choices: [['Sure!', ['She will be thrilled. Probably.']], ['Next time.', ['Frietje will remember this.']]] })],
+  yana: [() => ({ lines: ["Dom. What's the tea?"], choices: [['No tea today.', ['You never tell me any fun stories.']], ['*spill the tea*', ['NO. Way.', 'Obsessed. Tell me everything.']]] })],
+  luka: [() => ({ lines: ['Gym later?'], choices: [['Every other day.', ["That's my guy."]], ['Skipping.', ['Mid.', 'You look tired anyway.']]] })],
+  sjoerd: [() => ({ lines: ["Dom! I'm leaving.", '...well. In a bit.'], choices: [['See you tomorrow.', ['Yes. Well. One more thing first.']], ['Sure you are.', ["I'm 42, I know when I'm leaving.", '...in an hour.']]] })],
+  kiara: [() => ({ lines: ['Dom! Lunch is served!', 'Come come come, before Joep eats everything.'], choices: [['Coming!', ['Yay! Wait, where did I put the ladle?']], ['In a sec.', ['It gets cold, Dom! COLD!']]] })],
+};
+for (const [id, list] of Object.entries(AP2)) {
+  const base = APPROACH[id];
+  APPROACH[id] = (n, now) => {
+    if (id === 'kiara') return list[0](n, now);
+    const h = hours(now);
+    if (id === 'enzo' && h >= 10.25 && h < 11.25) return base(n, now);            // lunch count first
+    const o = base ? base(n, now) : null;
+    if (id === 'jip' && o) return o;                                            // Thu/Fri drinks
+    // pick something different from last time
+    for (let i = 0; i < 4; i++) {
+      const t = (o && Math.random() < 0.45) ? base(n, now) : pick(list)(n, now);
+      if (t && t.lines[0] !== n.lastAp) { n.lastAp = t.lines[0]; return t; }
+    }
+    return o || pick(list)(n, now);
+  };
+}
+for (const [id, w] of [['daan', 0.05], ['perre', 0.06], ['bente', 0.05], ['jip', 0.05], ['kris', 0.05], ['quirine', 0.06], ['denise', 0.06], ['rob', 0.03], ['aurelion', 0.05], ['joep', 0.05], ['sem', 0.05]])
+  PERSONA[id].acts = [...(PERSONA[id].acts || []), [w, 'approach', id]];
+
+// ------------------------------------------------------------ the 12:50 lunch at the dining table (and Friday drinks there after five)
+const DINE = { x: 3.4, z: -16.7 };
+const LUNCH_SEATS = [[-0.9, -0.95, PI], [0, -0.95, PI], [0.9, -0.95, PI], [-0.9, 0.95, 0], [0, 0.95, 0], [0.9, 0.95, 0], [-1.95, 0, -PI / 2], [1.95, 0, PI / 2]]
+  .map(([dx, dz, yaw]) => { const x = DINE.x + dx, z = DINE.z + dz; return { x, z, yaw, sit: true, sitH: 0.06, via: [dz ? [x, z + Math.sign(dz) * 0.65] : [x + Math.sign(dx) * 0.6, z]] }; });
+const lunchNow = (d) => weekday(d) && hours(d) >= 12.83 && hours(d) < 13.4;
+const drinksNow = (d) => wd(d) === 5 && hours(d) >= 17 && hours(d) < 19;
+export const gatherNow = (d) => (lunchNow(d) ? 'lunch' : drinksNow(d) ? 'drinks' : null);
+const GATHER = {
+  lunch: {
+    _: ['Mmm.', 'So good.', 'Pass the bread?', 'Is there more?', 'Seconds!', 'Kiara, this is amazing.'],
+    daan: ['Love this. Love this team.', 'Honestly? Best lunch in Amsterdam.'], perre: ['This soup is a statement.', 'Hot take: bread is overrated.', 'Jip, you are wrong about the font.'],
+    bente: ['At least this one did not burn.', 'Better than my breakfast. Ha.'], samira: ['Would you rather only eat soup forever?', 'Shut up, this is so good.', 'Boiled uncle.'],
+    jip: ['♪ soup soup soup ♪', 'Drinks Friday? Yes? Yes.'], yana: ["What's the tea?", 'Tell me something fun. Anything.'],
+    rein: ['Brought my own. Eggs. Avocado.', 'Frietje wants your crust.'], tom: ['Itadakimasu!', 'My daughter would love this. She hates everything.'],
+    rob: ['Good.', 'Mm.'], sjoerd: ['Is it Friday? Feels like a Friday.', 'At 42 you appreciate soup.'], erifili: ['...good soup.', '...'],
+    sem: ['Bouldering after this. Sick.', 'Owen, about that tool...'], geri: ['Party Saturday. Who is in?', 'This soup is a banger.'],
+    joep: ['Brought my own. Chicken, rice, broccoli.', 'Protein, people.'], aurelion: ['Bon appétit.', 'Mm. The concept of soup.'],
+    quirine: ['Hours before Friday, everyone!', "I'll put lunch in the planning."], denise: ['Did everyone fill in their hours?', 'Lovely, Kiara!'],
+    liselot: ['Eat mindfully, beautiful souls.', 'Chew... and breathe.'], enzo: ["Chef's kiss, Kiara!", "Counted right, didn't I?", 'Oweeen! Smash after?'],
+    owen: ['Sick.', 'We are soooo back.'], kiara: ['Is it good? Be honest. No, lie.', 'Where are my keys? ...oh, my pocket.'],
+    kris: ['Sorry, gotta take this.', 'Uh huh. Uh huh.'], joe: ["FUCKING HELL, that's hot.", 'Have you seen the news, mate?'], luka: ['This is mid. Kidding.', 'Cig after?'],
+  },
+  drinks: {
+    _: ['Cheers!', 'Proost!', 'Friday!!', 'One more?', 'Who is buying the next round?'],
+    geri: ['DJ set at Raum tonight. Coming?', 'Banger playlist incoming.'], jip: ['Told you. Drinks!', '♪ friday friday ♪'], luka: ['Beer. Finally.', 'You look less tired now.'],
+    samira: ['Would you rather drink beer or wine forever?', 'Shut UP.'], daan: ['Ayyy! To the team!', 'Proud of you all, honestly.'], joep: ['Water. Rave tomorrow.', 'Okay ONE beer.'],
+    enzo: ['dOM! Cheers!', 'Okay okay okay, one more.'], sjoerd: ["I'm leaving. Well. In a bit."], owen: ['Smash tournament. Now.', 'We are soooo back.'],
+    joe: ['Fucking governments, mate. Cheers.'], tom: ['Kanpai!'], rob: ['Cheers.'], aurelion: ['Santé!'], erifili: ['...cheers.'], yana: ['Okay NOW tell me the tea.'],
+  },
+};
+const gatherLine = (n, kind) => pick(Math.random() < 0.7 && GATHER[kind][n.id] ? GATHER[kind][n.id] : GATHER[kind]._);
 const SEM_OWEN = ['So I got this new tech thing...', 'How do you get your renders like that?', 'Bro, the flute is HARD.', 'Okay but hear me out.', 'Are you going bouldering?'];
 const OWEN_SEM = ['Haha yeah.', 'Sick.', 'Aaaaalright man alright....', 'We are soooo back.', 'Inspire me..'];
 const CHECKIN = { a: ['Sup?', 'What you working on?', 'Show me.', 'Okay okay okay.'], b: ['Hey Enzo.', 'Stuff.', 'Nothing. Sup?', 'Look at this.'] };
@@ -527,9 +645,12 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
   function think(n, now) {
     const role = n.def.role;
     const atHome = n.at === n.home;
+    const gk = gatherNow(now);
+    if (!gk) n.gatherSpot = null;
+    else if ((role !== 'chef' || n.served === dayKey(now)) && (gk !== 'lunch' || byId.kiara.here) && joinGather(n, now, gk)) return;
     if (role === 'chef') {
       const h = hours(now), today = dayKey(now);
-      if (h >= 12.83 && n.served !== today) { n.served = today; n.plan.push(stay(n.at || CLEAN[0], 3, { arms: 'dap', start: () => say(n, 'LUNCH IS SERVED!', 4) })); return; }
+      if (h >= 12.83 && n.served !== today) { n.served = today; n.plan.push(stay(n.at || CLEAN[0], 3, { arms: 'dap', start: () => say(n, 'LUNCH IS SERVED!', 4) })); if (lastP && Math.hypot(lastP.x - DINE.x, lastP.z - DINE.z) > 5) { approachCool = 0; n.apCool = 0; act(n, 'approach', ['kiara']); } return; }
       if (h < 12.83) { const spot = pick(CLEAN.filter((c) => c !== n.at)); n.plan.push(goTo(n, spot), stay(spot, rnd(7, 14), { arms: 'wipe', start: () => say(n, pick(['Chop chop!', 'Smells good, right?', 'Almost ready!', 'Who ate the croutons?'])) })); return; }
       if (Math.random() < 0.22 && act(n, 'water', [])) return;
       const spot = pick(CLEAN.filter((c) => c !== n.at));
@@ -730,9 +851,11 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
         const A = APPROACH[args[0]];
         if (!A || approachCool > 0 || n.apCool > 0 || !lastP || !hooks.canApproach?.() || Math.hypot(lastP.x - n.x, lastP.z - n.z) > 16) return false;
         const talk = A(n, lastNow); if (!talk) return false;
-        approachCool = 50; n.apCool = 240;
+        approachCool = 70; n.apCool = 420;
+        let said = false;
         const go = (tries) => n.plan.push(goTo(n, nearDom(n), { speed: 1.6 }), { fn: () => {
-          if (lastP && Math.hypot(lastP.x - n.x, lastP.z - n.z) < 1.8 && hooks.canApproach?.()) hooks.onApproach?.(n, talk);
+          if (said) return;
+          if (lastP && Math.hypot(lastP.x - n.x, lastP.z - n.z) < 1.8 && hooks.canApproach?.()) { said = true; hooks.onApproach?.(n, talk); }
           else if (tries > 0) go(tries - 1);
         } });
         go(2);
@@ -785,6 +908,33 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
         return true;
     }
     return false;
+  }
+  // lunch / drinks: the chairs round the dining table first, then standing round it
+  const gatherSpots = [];
+  function gatherSpot(n) {
+    if (!gatherSpots.length) for (const [cx, cz, rx, rz, k0] of [[DINE.x, DINE.z, 2.75, 1.75, 18], [DINE.x, DINE.z, 3.3, 2.3, 22]]) for (let k = 0; k < k0; k++) {
+      const a = k / k0 * PI * 2, x = cx + Math.cos(a) * rx, z = cz + Math.sin(a) * rz;
+      if (freeSpot(x, z) && !isBlocked(x, z) && !gatherSpots.some((q) => Math.hypot(q.x - x, q.z - z) < 0.75)) gatherSpots.push({ x, z, yaw: Math.atan2(-(cx - x), -(cz - z)) });
+    }
+    const taken = new Set(npcs.filter((m) => m !== n && m.here && m.gatherSpot).map((m) => m.gatherSpot));
+    if (n.gatherSpot && !taken.has(n.gatherSpot)) return n.gatherSpot;
+    n.gatherSpot = shuffled(LUNCH_SEATS).find((q) => !taken.has(q)) || gatherSpots.find((q) => !taken.has(q)) || null;
+    return n.gatherSpot;
+  }
+  function joinGather(n, now, kind) {
+    const key = kind + dayKey(now);
+    if (n.gatherKey !== key) {
+      n.gatherKey = key; n.gatherSkip = n.def.role !== 'chef' && Math.random() < (kind === 'lunch' ? 0.08 : 0.3);
+      if (n.gatherSkip) say(n, pick(kind === 'lunch' ? ['Skipping lunch. Deadline.', 'Eating at my desk today.', 'Save me some!'] : ['Not tonight, sorry!', 'Gotta run after this.', 'One more render...']));
+    }
+    if (n.gatherSkip) return false;
+    const spot = gatherSpot(n); if (!spot) return false;
+    const arriving = n.at !== spot;
+    if (arriving) n.plan.push(goTo(n, spot));
+    n.plan.push(stay(spot, rnd(20, 40), { arms: kind === 'lunch' && Math.random() < 0.7 ? 'eat' : 'talk', until: () => gatherNow(lastNow) !== kind,
+      ...(arriving ? { start: () => say(n, pick(kind === 'lunch' ? ['Lunch!', 'Ooh, soup.', 'Smells amazing, Kiara!', 'Finally.'] : ['Cheers!', 'Proost!', 'Friday!', 'Drinks!'])) } : {}),
+      tick: (dt) => { if (n.sayT <= 0 && Math.random() < dt * 0.045) say(n, gatherLine(n, kind)); } }));
+    return true;
   }
   const yogaSpots = [];
   function yogaSpot(n) {        // mats in a ring around Liselot
@@ -947,7 +1097,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
         else if (n.here && n.leaving) leave(n);   // something interrupted the walk out (a chat, a dap, Dom): head for the door again
         return;
       }
-      if (n.step.fn) { n.step.fn(); n.step = null; return; }
+      if (n.step.fn) { const f = n.step.fn; n.step = null; f(); return; }   // clear first: fn may interrupt() this person (a chat), which would re-queue it
       if (n.step.go) n.step.i = n.step.i ?? 0;
       if (n.step.start && !n.step._s) { n.step._s = true; n.step.start(); }
     }
@@ -1087,7 +1237,8 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
         interrupt(n, { hold: true, wait: 1.8, at: sit ? n.at : null, pose: sit ? 'sit' : 'stand', arms: 'talk',
           tick: () => { if (n.talking) { n.t = 0; n.faceT = 0.3; } } });
       }
-      const P_ = PERSONA[n.id], lines = P_ ? [pick(P_.talk)] : n.def.lines || [pick(GENERIC)];
+      const P_ = PERSONA[n.id], gk = gatherNow(lastNow);
+      const lines = gk && n.gatherSpot && n.at === n.gatherSpot ? [gatherLine(n, gk)] : P_ ? [pick(P_.talk)] : n.def.lines || [pick(GENERIC)];
       if (n.id === 'enzo') { n.armsO = 'dap'; n.armsOT = 1.8; hooks.onDap?.(n); }   // the too-long mid high five
       return lines.map((l) => `${n.name.toUpperCase()}: ${l}`);
     },
@@ -1100,7 +1251,9 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     smokeWith(n) { n.plan = []; n.step = null; smokeBreak(n); },
     // the dialogue menu: what Dominic can ask this person
     asks(n) {
-      return (ASKS[n.id] || []).map(([label, reply, id]) => ({ label, id,
+      const gk = gatherNow(lastNow), extra = gk && n.gatherSpot && n.at === n.gatherSpot
+        ? [[gk === 'lunch' ? "How's the food?" : 'Cheers!', () => [gatherLine(n, gk), gatherLine(n, gk)]]] : [];
+      return [...extra, ...(ASKS[n.id] || [])].map(([label, reply, id]) => ({ label, id,
         reply: () => (typeof reply === 'function' ? reply(n, lastNow) : reply || []).map((l) => `${n.name.toUpperCase()}: ${l}`) }));
     },
     // keep Dominic from walking through people
