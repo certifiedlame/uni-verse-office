@@ -103,17 +103,18 @@ export function buildTextures() {
   });
   // street paving, colours taken from the Lijnbaansgracht itself: muted, slightly mauve red-brown herringbone
   T.pavers = make(32, 32, (g, w, h) => herringbone(g, w, h, { mortar: '#5b423d', cols: ['#7f4f46', '#87574c', '#764841', '#8d5e53', '#6f453e', '#7d5d55', '#83524a'] }));
+  T.sidewalk = make(32, 32, (g, w, h) => bricks(g, w, h, { bw: 8, bh: 4, mortar: '#8f7a6a', cols: ['#b68a6e', '#ad8166', '#bf9477', '#a67b62', '#b98f74'], burn: 0.06 }));
   T.quay = make(32, 32, (g, w, h) => herringbone(g, w, h, { mortar: '#5e4c46', cols: ['#7a5b52', '#836358', '#71544c', '#8a6b5f', '#6c5048'] }));
   T.courtyardBricks = make(32, 32, (g, w, h) => bricks(g, w, h, { bw: 8, bh: 4, mortar: '#7a666a', cols: ['#8a6a70', '#7d5f66', '#94747a', '#83656b', '#735a60'], burn: 0.05 }));
   T.bikelane = make(32, 32, (g, w, h) => herringbone(g, w, h, { mortar: '#583c37', cols: ['#7b4a42', '#84534a', '#71443d', '#8a5a4f'] }));
   T.asphalt = make(16, 16, (g, w, h) => noise(g, w, h, '#5c5a5a', ['#545252', '#646262', '#5a5656'], 0.5));
-  T.kerb = make(16, 8, (g, w, h) => { noise(g, w, h, '#64686b', ['#5b5f62', '#6e7275', '#585b5e'], 0.4); rect(g, 0, h - 1, w, 1, '#4a4d50'); });   // dark bluestone kerb
+  T.kerb = make(16, 8, (g, w, h) => { noise(g, w, h, '#8a8d8f', ['#7f8285', '#969a9c', '#7a7d80'], 0.4); rect(g, 0, h - 1, w, 1, '#5e6164'); });   // grey granite kerb
   T.sand = make(16, 16, (g, w, h) => noise(g, w, h, '#a08c6c', ['#958163', '#ab9877', '#8a765a', '#6d7a46'], 0.5));   // tree-pit sand, a few weeds
   T.grass = make(16, 16, (g, w, h) => noise(g, w, h, '#5f7d3a', ['#567234', '#6d8a44', '#4c6a2f', '#7a9a4e'], 0.6));
   T.water = make(32, 32, (g, w, h) => {
     // murky olive-brown canal water with grey sky reflections
     noise(g, w, h, '#4a4432', ['#433e2d', '#544d39', '#3e392a'], 0.4);
-    for (let i = 0; i < 18; i++) { const x = rnd() * w | 0, y = rnd() * h | 0; rect(g, x, y, rr(2, 6) | 0, 1, pick(['#78715b', '#6a6450', '#8c8670'])); }
+    for (let i = 0; i < 10; i++) { const x = rnd() * w | 0, y = rnd() * h | 0; rect(g, x, y, rr(2, 7) | 0, 1, pick(['#5e5845', '#686250', '#57513f'])); }
   });
 
   // ---------- walls ----------

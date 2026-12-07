@@ -78,7 +78,7 @@ export function buildWorld(scene, T) {
 
   // ============================================================ STREET & CANAL
   k.outside = true; // everything until 296/297 is the street: blacked out when you're indoors
-  k.floorQuad(-40, 0, 80, 4.2, M('pavers'), 0, 1);
+  k.floorQuad(-40, 0, 80, 4.2, M('sidewalk'), 0, 1);   // pavement: lighter, sandier bricks than the road
   k.box(-40, 0, 4.2, 80, 0.06, 0.25, M('kerb'), { tile: 0.5 });
   k.floorQuad(-40, 4.45, 80, 1.6, M('bikelane'), 0.0, 1);       // red bike lane
   k.floorQuad(-40, 6.05, 80, 3.0, M('pavers'), 0.0, 1);         // brick street
@@ -87,7 +87,7 @@ export function buildWorld(scene, T) {
   // canal
   const water = k.floorQuad(-40, 11.15, 80, 15, M('water'), -0.75, 2);
   k.animated.push((t) => { water.material.map.offset.set(t * 0.02, t * 0.035); });
-  k.box(-40, -1.2, 11.15, 80, 0.45, 15, C(0x2e2a1e)); // canal bed shadow under murky water
+  k.box(-40, -1.6, 11.15, 80, 0.7, 15, C(0x2e2a1e));  // canal bed under the murky water (top well below the surface: no z-fighting)
   k.box(-40, -1.2, 26.15, 80, 1.22, 0.3, M('bluestone'));
   k.floorQuad(-40, 26.45, 80, 4.2, M('pavers'), 0, 1);
   k.collide(-40, 10.85, 80, 30);
@@ -97,9 +97,8 @@ export function buildWorld(scene, T) {
   // trees along the quay (cut away if they block the camera)
   const tree = (x, z, h = 7.5, id) => {
     const grp = 'tree' + id;
-    // trunk and canopy cut away separately: looking under the leaves keeps the trunk standing
-    const trunk = k.cyl(x, 0, z, id === 'uv' ? 0.2 : 0.14, id === 'uv' ? 0.27 : 0.2, h * 0.55, M('bark'), 6, { collide: true, shadow: true });
-    k.cut(grp + 'trunk', trunk);
+    // only the canopy cuts away when it blocks the view; trunks always stay (popping them made the trees blink)
+    k.cyl(x, 0, z, id === 'uv' ? 0.2 : 0.14, id === 'uv' ? 0.27 : 0.2, h * 0.55, M('bark'), 6, { collide: true, shadow: true });
     const blobs = [[0, h * 0.62, 0, 1.9], [0.9, h * 0.72, 0.3, 1.4], [-0.8, h * 0.78, -0.2, 1.5], [0.2, h * 0.92, -0.4, 1.3], [-0.3, h * 0.55, 0.6, 1.2]];
     for (const [dx, y, dz, r] of blobs) {
       const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), M(rnd() < 0.5 ? 'leaves' : 'leavesLight', { flatShading: true }));
