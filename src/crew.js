@@ -213,7 +213,7 @@ const CREW = [
   { id: 'owen', name: 'Owen', m: 1, role: 'owen', look: { skin: S('#e8b48e'), hair: '#2a1c14', hairStyle: 'long', shirt: 0x8a7e66, pants: 0x1a1a1e, wide: true, shoes: 0x161616, soles: 0xf2f2f2, chain: 0xc8ccd0 } },
   { id: 'kiara', name: 'Kiara', m: 0, role: 'chef', look: { skin: S('#c48a62'), hair: '#2a1a12', hairStyle: 'buzz', hat: { type: 'chef', color: 0xf8f8f8 }, shirt: 0xf4f4f0, apron: 0x2a2a2a, pants: 0x2a2a2a, shoes: 0x1a1a1a, earrings: 0xe8c050 } },
   { id: 'kris', name: 'Kris', m: 1, look: { skin: S('#eab49a'), hair: '#eab49a', hairStyle: 'bald', glasses: 'shades', beard: '#8a8078', shirt: 0x1e2a5a, stripes: 0xf2f2f2, pants: 0x1e1e22, shoes: 0x121212, buff: true } },
-  { id: 'joe', name: 'Joe', m: 1, look: { skin: S('#d8a282'), hair: '#8a8078', beard: '#8a7e72', hat: { type: 'cone', color: 0xe8dcb8, band: 0x6a4a3a }, shirt: 0x1e2a44, pants: 0x2a3040, shoes: 0x3a2a20 } },
+  { id: 'joe', name: 'Joe', m: 1, look: { skin: S('#e8bea0'), hair: '#e4e0d8', beard: '#e4e0d8', hat: { type: 'beanie', color: 0xd02a22 }, shirt: 0x8ab8d8, pants: 0x8ab8d8, shoes: 0xe8e8e8 } },
   { id: 'luka', name: 'Luka', m: null, look: { skin: S('#e4b08a'), hair: '#1a1414', hairStyle: 'slick', jacket: 0x4a4a4e, shirt: 0xe8e0d0, pants: 0x2a2a2e, wide: true, shoes: 0xd8d0c0, chain: 0xc8ccd0 } },
 ];
 
