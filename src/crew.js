@@ -442,7 +442,7 @@ const CREW = [
     lines: ["Ayyy! What's up, my guy?"] },
   { id: 'perre', name: 'Perre', m: 1, role: 'perre', look: { skin: S('#d9a47e'), hair: '#6e665e', hairStyle: 'slick', jacket: 0xb8875a, shirt: 0x111111, pants: 0xe6dcc6, shoes: 0xf4f4f4, glasses: 'shades', wide: true } },
   { id: 'bente', name: 'Bente', m: 0, look: { skin: S('#f0c4a4'), hair: '#e0c48e', hairStyle: 'long', shirt: 0xf08a3a, stripes: 0xf6d860, pants: 0x7a9ac8, shoes: 0xf6f6f6, slim: true } },
-  { id: 'samira', name: 'Samira', m: 0, look: { skin: S('#e2a888'), hair: '#2a1a12', hairStyle: 'ponytail', jacket: 0x1e1e24, shirt: 0xf4f4f4, pants: 0x1a1a1e, pantsSheen: true, shoes: 0xf4f4f4, chain: 0xe8c050, earrings: 0xe8c050, slim: true } },
+  { id: 'samira', name: 'Samira', m: 0, look: { skin: S('#e2a888'), hair: '#e6c88a', hairStyle: 'ponytail', jacket: 0x1e1e24, shirt: 0xf4f4f4, pants: 0x1a1a1e, pantsSheen: true, shoes: 0xf4f4f4, chain: 0xe8c050, earrings: 0xe8c050, slim: true } },
   { id: 'jip', name: 'Jip', m: 0, look: { skin: S('#eebc98'), hair: '#6b3f26', hairStyle: 'bob', shirt: 0xf6ece0, collar: 0xffffff, skirt: 0xc49a72, pants: S('#eebc98'), shoes: 0x7a2a2a, earrings: 0xe8d8a0, slim: true } },
   { id: 'yana', name: 'Yana', m: 0, role: 'yana', look: { skin: S('#f0c8a8'), hair: '#18121a', hairStyle: 'bun', shirt: 0x151515, accent: 0x9dff3a, pants: 0x6b6f72, wide: true, shoes: 0x111111, soles: 0x2a2a2a, earrings: 0xd8dce0, slim: true } },
   { id: 'rein', name: 'Rein', m: 1, look: { skin: S('#eab896'), hair: '#d8bf86', beard: '#c0a070', shirt: 0x2f6f8a, sweater: 0x8a4a9a, pants: 0x30333a, tall: true, buff: true } },
