@@ -145,7 +145,7 @@ const PERSONA = {
   liselot: { talk: ['Good morning, beautiful soul.', 'Breathe in... and out.', 'Want to try a handstand?'] },
   enzo: { talk: ['dOM!', 'Geriman!', 'Oweeen!', 'Lunch count, you in?'],
     acts: [[0.15, 'yap', ['owen'], ['Oweeen!', 'Bro.', 'Haha no.', 'Okay okay okay.']]] },
-  owen: { talk: ['What.', "Oh. It's you.", 'Did you need something, or are you just standing there?', "Made a new tool with Claude. You wouldn't get it.",
+  owen: { talk: ['What.', "Oh. It's you.", 'Did you need something, or are you just standing there?', "Made a new tool on the Computa. You wouldn't get it.", "I can't with this shit man", 'oh god', 'it is what it is sometimes',
     'Wow. Okay. Interesting.', "I'm busy. Being right."],
     acts: [[0.18, 'guitar'], [0.12, 'visitdom'], [0.1, 'yap', ['enzo'], ['Enzo. No.', 'Haha. No.', 'Inspire me..', 'Okay, that was actually funny.', 'Why are you like this?']]] },
   kiara: { talk: ['Hiii! Wait, what was I saying? Oh! Lunch is at 12:50. Also, did you water the plants? I did. I think.', 'Okay so, soup, but ALSO, have you seen my keys?'],
@@ -181,7 +181,8 @@ const ASKS = {
   denise: [['Need my hours?', ['Always, Dom.', 'Before Friday, okay?']]],
   liselot: [['Teach me a handstand?', ['Breathe in... and up.', 'Next class, beautiful soul.']]],
   enzo: [['Am I on the lunch count?', (n, now) => (hours(now) < 10.25 ? ["Count's at half ten, dOM!"] : ["You're on the list, dOM!"])], ['Spar?', ['Hands up, hands up!', '*fake jab* Haha!']]],
-  owen: [["What're you working on?", ['A tool. With Claude. It does everything.', "You wouldn't get it. That's okay."]], ['Am I your favourite?', ['Favourite what?', '...next question.']],
+  owen: [["What're you working on?", ['A drawing. Then a sculpt. Then the Computa.', "You wouldn't get it. That's okay."]],
+    ['What are you drawing?', ["Nothing. Don't look.", '...okay, look.', 'it is what it is sometimes']], ['Can I see the sculpt?', ['oh god. It is not done.', "I can't with this shit man. The nose is wrong."]], ['Am I your favourite?', ['Favourite what?', '...next question.']],
     ['Can you help me with something?', ['Can I? Yes. Will I?', 'Aaaaalright man alright.... show me.']]],
   kiara: [["What's for lunch?", ['Soup! At 12:50. Or curry?', 'Wait, have you seen my keys?']]],
   kris: [["Who's on the phone?", ['A guy. Sells printers.', 'Forty minutes in. Great guy.']]],
@@ -198,7 +199,7 @@ more('jip', 'talk', ['Drinks after work? Pleeease?']);
 more('yana', 'talk', ['Coffee at the corner later?']);
 more('rein', 'talk', ['Heeeeeeey Dom!', "Frietje's walk is after lunch. You coming?"]);
 more('rein', 'mutter', ['Heeeeeeey Geri!', 'Heeeeeeey Joep!', 'Heeeeeeey Frietje!', 'Heeeeeeey Tom!']);
-more('tom', 'talk', ['My daughters asked me what I do all day. I said "AI". They said "so nothing".', '*unintelligible fake Japanese*']);
+more('tom', 'talk', ['My daughters asked me what I do all day. I said "Computa". They said "so nothing".', '*unintelligible fake Japanese*']);
 more('tom', 'mutter', ['*unintelligible fake Japanese*']);
 more('sjoerd', 'talk', ['What day is it today?']);
 more('sem', 'talk', ["Is Owen in? I came in to talk to Owen.", "Been learning the flute. It's... a process."]);
@@ -219,7 +220,7 @@ PERSONA.sem.acts = [[0.35, 'owenchat'], [0.15, 'flute'], [0.1, 'smoke', []]];
 PERSONA.joep.acts = [[0.18, 'shake'], [0.12, 'mealprep'], [0.1, 'yap', ['geri', 'luka', 'owen'], ['Rave this weekend. You in?', 'Twelve hours, no breaks.', 'The lineup is insane.']]];
 PERSONA.aurelion.acts = [[0.35, 'feetup']];
 PERSONA.enzo.acts = [[0.15, 'yap', ['owen'], ['Oweeen!', 'Bro.', 'Haha no.', 'Okay okay okay.']], [0.14, 'checkin'], [0.08, 'approach', 'enzo'], [0.05, 'booth']];
-PERSONA.owen.acts = [...PERSONA.owen.acts.filter((a) => a[1] !== 'visitdom'), [0.1, 'approach', 'owen']];
+PERSONA.owen.acts = [[0.26, 'draw'], [0.2, 'sculpt'], ...PERSONA.owen.acts.filter((a) => a[1] !== 'visitdom'), [0.08, 'approach', 'owen']];
 PERSONA.luka.acts = [...PERSONA.luka.acts, [0.07, 'approach', 'luka']];
 PERSONA.sjoerd.acts = [...PERSONA.sjoerd.acts, [0.06, 'approach', 'sjoerd']];
 PERSONA.erifili.acts = [...PERSONA.erifili.acts, [0.05, 'approach', 'erifili']];
@@ -234,7 +235,7 @@ const addAsk = (id, ...q) => { ASKS[id] = [...(ASKS[id] || []), ...q]; };
 addAsk('bente', ["Is that your breakfast burning?", ['OH NO. Kut.', 'Every. Single. Time.']]);
 addAsk('jip', ['Drinks later?', (n, now) => ([4, 5].includes(now.getDay()) ? ['YES. Finally someone asks!', "Samira's in. Bente's in."] : ["On a weekday? ...okay, Thursday.", "I'll hold you to it."])]);
 addAsk('yana', ['Coffee at the corner?', ['Yes! Getting Owen and Enzo too.', 'You never tell me any fun stories though.']]);
-addAsk('tom', ['How are your daughters?', ['One of them asked me if AI is "just Google, but rude".', "Couldn't argue. Nani?!"]]);
+addAsk('tom', ['How are your daughters?', ['One of them asked me if Computa is "just Google, but rude".', "Couldn't argue. Nani?!"]]);
 addAsk('sjoerd', ['What day is it?', (n, now) => (now.getDay() === 5 ? ['Thursday, right? ...', "FRIDAY? It's FRIDAY? Again?"] : [`${DAYS[now.getDay()]}. Huh. Feels like a Friday.`, "I'm 42, you know. Days blur."])]);
 addAsk('sem', ['How is the flute going?', ['♪ fweeee... fwep ♪', '...getting there. Is Owen in?']], ['Owen fan club meeting?', ["He's a legend, man. Don't tell him."]]);
 addAsk('joep', ['Going out this weekend?', ['Rave. Twelve hours.', 'Then meal prep on Sunday. Balance.']]);
@@ -327,7 +328,9 @@ const AP2 = {
   joep: [() => ({ lines: ['Dom. Rave this weekend.', 'Twelve hours. You in?'], choices: [['Twelve HOURS?', ['Easy. Meal prep after.']], ["I'm in.", ["LET'S GO. Bring water."]], ['I need sleep.', ['Sleep is for Sunday.']]] }),
     () => ({ lines: ['Want some?', 'Chocolate flavour. Protein.'], choices: [['Go on then.', ['*hands you the shaker*', 'Gains, Dom. Gains.']], ["I'm good.", ['More for me.']]] })],
   sem: [() => ({ lines: ['Yo Dom! Is Owen in?'], choices: [["He's at his desk.", ['Sick. Gotta show him something.']], ['No idea.', ['Hm. I came in to talk to Owen.', 'Wanna hear the flute instead? ♪ fweep ♪']]] })],
-  owen: [() => ({ lines: ['Yo. Come look at my tool.', "Made it with Claude. It's sick."], choices: [['Show me!', ['Okay so it... does a lot.', 'Aaaaalright man alright.... you had to be there.']], ['Is it actually useful?', ['Wow.', 'Rude. Correct, but rude.']]] }),
+  owen: [() => ({ lines: ['Dom. Look at this sculpt.', 'Be honest.'], choices: [["It's amazing.", ['You are lying.', 'it is what it is sometimes']], ['The nose is weird.', ["I can't with this shit man.", '...you are right though.']]] }),
+    () => ({ lines: ['oh god.', 'Dom. Is this drawing bad?'], choices: [['No, it is great!', ['Hm. Okay.', "Let's make it look good instead."]], ['A bit.', ['Wow.', '...yeah. It is.']]] }),
+    () => ({ lines: ['Yo. Come look at my tool.', "Made it on the Computa. It's sick."], choices: [['Show me!', ['Okay so it... does a lot.', 'Aaaaalright man alright.... you had to be there.']], ['Is it actually useful?', ['Wow.', 'Rude. Correct, but rude.']]] }),
     () => ({ lines: ['Dom.', 'Did you make that thing on your screen?'], choices: [['Yeah!', ['Yeah. It shows.']], ['Your mum did.', ['...okay, that was good.', "Don't let it go to your head."]]] }),
     () => ({ lines: ['Dom, settle this.', 'Am I the funniest person here?'], choices: [['Obviously.', ['Correct. You may go.']], ['Samira is.', ['Samira is MEAN. That is different.', 'Shut up. ...she taught me that.']]] }),
     () => ({ lines: ['We are soooo back.'], choices: [['Back from what?', ['Inspire me..', '...exactly. You have nothing.']], ['Were we gone?', ['You were. Spiritually.']]] })],
@@ -1034,6 +1037,12 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       case 'owenchat': {                     // Sem only really comes in to talk to Owen
         if (!owen.here || !free(n, owen)) return false;
         chatWith(n, owen, { a: SEM_OWEN, b: OWEN_SEM }, rnd(20, 32)); return true;
+      }
+      case 'draw': case 'sculpt': {          // Owen, sketchbook or a lump of clay at his desk
+        const say1 = name === 'draw' ? ['*sketch sketch sketch*', 'Hmm. No.', 'oh god', "I can't with this shit man", 'it is what it is sometimes', "Let's make it look good instead."]
+          : ['*squish*', 'The nose. The NOSE.', 'oh god', 'it is what it is sometimes', 'Hmm. Better.', "I can't with this shit man"];
+        n.plan.push(stay(n.home, rnd(30, 60), { arms: name, tick: (dt) => { if (n.sayT <= 0 && Math.random() < dt * 0.035) say(n, pick(say1)); } }));
+        return true;
       }
       case 'mealprep':
         n.plan.push(stay(n.home, rnd(12, 20), { arms: 'eat', start: () => say(n, pick(['Meal prep. Chicken, rice, broccoli.', 'Fuel.', 'Day four of the same tub.'])) }));

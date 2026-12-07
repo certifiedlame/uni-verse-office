@@ -114,6 +114,10 @@ export function buildAvatar(o = {}) {
   const shaker = new THREE.Group(); shaker.position.set(0, -0.42, 0); arms[1].add(shaker); shaker.visible = false;
   box(0.08, 0.16, 0.08, M(0xf0f0ee), shaker, 0, 0, 0); box(0.085, 0.04, 0.085, M(0x2a2a2e), shaker, 0, 0.09, 0);
 
+  // Owen's sketchbook and pencil, and his lump of clay
+  const sketch = box(0.2, 0.02, 0.26, M(0xf4f0e6), arms[0], 0, -0.4, -0.05); sketch.visible = false;
+  const pencil = box(0.02, 0.14, 0.02, M(0x2a2a2a), arms[1], 0, -0.42, -0.02); pencil.visible = false;
+  const clay = box(0.13, 0.11, 0.12, M(0xa8a29a), torso, 0, 0.02, -0.3); clay.visible = false;
   // Joep's meal prep tub
   const tub = box(0.16, 0.06, 0.12, M(0xdfe6e8), arms[0], 0, -0.4, -0.04); tub.visible = false;
   // a guitar slung in front (Owen on the couch)
@@ -214,6 +218,8 @@ export function buildAvatar(o = {}) {
         tgt.tx = 0.3; tgt.ty = 0.45; tgt.hx = -0.25; tgt.a1 = 2.95; tgt.a1z = -0.45; tgt.a0 = -0.35; tgt.a0z = 0.9;
         if (!sitting) { tgt.l0 = -0.35; tgt.l1 = 0.3; tgt.l1z = 0.15; } break;
       case 'flute': tgt.a0 = 1.55; tgt.a0z = 0.65; tgt.a1 = 1.6 + jit(9, 0.05); tgt.a1z = -0.15; tgt.hx = -0.08; break;
+      case 'draw': tgt.a0 = 1.2; tgt.a0z = 0.35; tgt.a1 = 1.15 + Math.sin(t * 14) * 0.07; tgt.a1z = -0.32 + Math.cos(t * 9) * 0.07; tgt.hx = 0.3; break;
+      case 'sculpt': tgt.a0 = 1.15 + Math.sin(t * 5) * 0.15; tgt.a1 = 1.15 - Math.sin(t * 5) * 0.15; tgt.a0z = 0.4; tgt.a1z = -0.4; tgt.hx = 0.3; break;
       case 'eat': tgt.a0 = 0.9; tgt.a0z = 0.15; tgt.a1 = 1.0 + Math.max(0, Math.sin(t * 2.6 + seed)) * 1.3; tgt.a1z = -0.3; tgt.hx = 0.12; break;
       case 'feetup':   // lean back, hands behind the head, feet up on the desk
         tgt.tx = 0.32; tgt.hx = -0.1; tgt.a0 = tgt.a1 = 2.75; tgt.a0z = 0.8; tgt.a1z = -0.8; if (sitting) { tgt.l0 = tgt.l1 = 1.95; } break;
@@ -223,6 +229,7 @@ export function buildAvatar(o = {}) {
       default: break;
     }
     flute.visible = api.arms === 'flute'; tub.visible = api.arms === 'eat';
+    sketch.visible = pencil.visible = api.arms === 'draw'; clay.visible = api.arms === 'sculpt';
     phone.visible = api.arms === 'phone'; cig.visible = api.arms === 'smoke'; guitar.visible = api.arms === 'guitar'; shaker.visible = api.arms === 'shake'; cloth.visible = api.arms === 'wipe'; pad.visible = api.arms === 'game';
     const k = moving && api.arms === 'none' ? 1 : 1 - Math.exp(-dt * 12);
     for (const key in cur) cur[key] += (tgt[key] - cur[key]) * (moving && /^(l0|l1|a0|a1|by)$/.test(key) && api.arms === 'none' ? 1 : k);
