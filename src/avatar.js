@@ -89,6 +89,11 @@ export function buildAvatar(o = {}) {
   const phone = box(0.03, 0.12, 0.07, M(0x15161a), arms[1], 0.02, -0.36, -0.02); phone.visible = false;
   const cloth = box(0.12, 0.03, 0.1, M(0xf2c94c), arms[1], 0, -0.38, 0); cloth.visible = false;
   const pad = box(0.24, 0.05, 0.09, M(0x2b2b2e), arms[0], 0.12, -0.38, -0.02); pad.visible = false;   // Switch pro controller
+  // a ciggie between the fingers, with a glowing tip
+  const cig = new THREE.Group(); cig.position.set(0, -0.37, 0.07); arms[1].add(cig); cig.visible = false;
+  box(0.022, 0.022, 0.1, M(0xf2eee6), cig, 0, 0, 0.03);
+  box(0.024, 0.024, 0.03, M(0xd08a4a), cig, 0, 0, -0.02);
+  const cigTip = box(0.026, 0.026, 0.02, mat(null, { color: 0xff7a2a, emissive: 0xff5a10 }), cig, 0, 0, 0.085);
 
   // the big head
   const head = new THREE.Group(); head.position.y = th + 0.04; torso.add(head);
@@ -135,6 +140,7 @@ export function buildAvatar(o = {}) {
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.012; root.add(sh);
 
   const api = { root, head, onStep: null, swing: 0, pose: 'stand', arms: 'none', sitH: 0.03, face: faceTex.image };
+  api.cigTip = cigTip;
   let phase = 0, lastHalf = 0, t = 0;
   const seed = Math.random() * 10;
   // pendulum state for the keychain
@@ -158,6 +164,7 @@ export function buildAvatar(o = {}) {
     switch (api.arms) {
       case 'type': tgt.a0 = 1.05 + jit(23); tgt.a1 = 1.05 + jit(19, 0.06); tgt.a0z = 0.28; tgt.a1z = -0.28; tgt.tx = -0.06; break;
       case 'game': tgt.a0 = 1.0 + jit(31, 0.05); tgt.a1 = 1.0 + jit(27, 0.05); tgt.a0z = 0.42; tgt.a1z = -0.42; tgt.tx = -0.12 + jit(3, 0.04); tgt.hx = 0.1; break;
+      case 'smoke': if (api.smokeUp) { tgt.a1 = 2.45; tgt.a1z = -0.62; tgt.hx = -0.08; } else { tgt.a1 = 0.55; tgt.a1z = -0.15; } tgt.a0 = 0.12; break;
       case 'phone': tgt.a1 = 2.35; tgt.a1z = -0.32; tgt.a0 = moving ? tgt.a0 * 0.4 : 0.25; tgt.a0z = moving ? 0 : 0.35; break;
       case 'wipe': tgt.a1 = 1.25 + Math.sin(t * 6) * 0.28; tgt.a1z = -0.2 + Math.cos(t * 6) * 0.3; tgt.a0 = 0.5; tgt.tx = -0.22; tgt.hx = 0.25; break;
       case 'dap': tgt.a1 = 1.55; tgt.a1z = -0.12; tgt.tx = -0.05; break;
@@ -170,7 +177,7 @@ export function buildAvatar(o = {}) {
         tgt.a0 = tgt.a1 = 3.05; tgt.a0z = 0.12; tgt.a1z = -0.12; tgt.l0 = 0; tgt.l1 = 0.6; tgt.l1z = 1.0; tgt.by = 0.02 + jit(1.3, 0.01); break;
       default: break;
     }
-    phone.visible = api.arms === 'phone'; cloth.visible = api.arms === 'wipe'; pad.visible = api.arms === 'game';
+    phone.visible = api.arms === 'phone'; cig.visible = api.arms === 'smoke'; cloth.visible = api.arms === 'wipe'; pad.visible = api.arms === 'game';
     const k = moving && api.arms === 'none' ? 1 : 1 - Math.exp(-dt * 12);
     for (const key in cur) cur[key] += (tgt[key] - cur[key]) * (moving && /^(l0|l1|a0|a1|by)$/.test(key) && api.arms === 'none' ? 1 : k);
     legs[0].rotation.x = cur.l0; legs[1].rotation.x = cur.l1; legs[0].rotation.z = cur.l0z; legs[1].rotation.z = cur.l1z;

@@ -401,6 +401,64 @@ function exitGame() {
   blip(520, 0.08, 0.05); setTimeout(() => blip(330, 0.14, 0.05), 100);
   fadeTarget = 1; fadeSpeed = 1.6;
 }
+// ------------------------------------------------------------ smoke break
+// Geri hands out ciggies; with one in your pocket, heading off down the street takes you to the tree out front instead of ending the day
+const SMOKE_SPOT = { x: 4.55, z: 8.8, yaw: Math.PI };
+let ciggies = 0, smokeT = 0, smokePending = false, wispT = 0, exhaled = -1;
+const SMOKE_LEN = 13.5, PUFF_CYCLE = 4.5;
+const puffGeo = new THREE.IcosahedronGeometry(1, 0), puffs = [];
+for (let i = 0; i < 40; i++) {
+  const m = new THREE.Mesh(puffGeo, new THREE.MeshBasicMaterial({ color: 0xd9d6d0, transparent: true, opacity: 0, depthWrite: false }));
+  m.visible = false; m.layers.enableAll(); scene.add(m); puffs.push({ m, t: 9, life: 1, vx: 0, vy: 0, vz: 0, r: 0.05, grow: 0.1, op: 0.5 });
+}
+function puff(pos, { vx = 0, vy = 0.3, vz = 0, r = 0.04, grow = 0.12, life = 2.2, op = 0.45 } = {}) {
+  const p = puffs.find((q) => q.t >= q.life); if (!p) return;
+  Object.assign(p, { t: 0, life, vx, vy, vz, r, grow, op }); p.m.position.copy(pos); p.m.rotation.set(Math.random() * 3, Math.random() * 3, 0); p.m.visible = true;
+}
+function updatePuffs(dt) {
+  for (const p of puffs) {
+    if (p.t >= p.life) continue;
+    p.t += dt; const k = p.t / p.life;
+    if (k >= 1) { p.m.visible = false; continue; }
+    p.m.position.x += (p.vx + Math.sin(elapsed * 1.3 + p.life * 7) * 0.06) * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
+    p.vx *= 1 - dt * 0.8; p.vz *= 1 - dt * 0.8;
+    p.m.scale.setScalar(p.r + p.grow * k);
+    p.m.material.opacity = p.op * Math.min(1, k * 6) * (1 - k);
+  }
+}
+function geriLines() {
+  if (ciggies > 0) return ["GERI: You've still got the one I gave you, man.", 'GERI: The tree out front. Go on.'];
+  ciggies = 1;
+  return ['GERI: Smoke break? Here, take one.', 'You got a ciggie from Geri!', 'Have it by the tree out front.'];
+}
+function startSmoke(teleport) {
+  if (teleport) { smokePending = true; fadeTarget = 1; fadeSpeed = 2.2; blip(520, 0.06, 0.04); }
+  else beginSmoke();
+}
+function beginSmoke() {
+  ciggies = Math.max(0, ciggies - 1); smokeT = SMOKE_LEN; exhaled = -1;
+  P.x = SMOKE_SPOT.x; P.z = SMOKE_SPOT.z; P.yaw = SMOKE_SPOT.yaw; P.speed = 0;
+  player.arms = 'smoke'; player.smokeUp = false; playerArmsT = 0;
+  sign.show('SMOKE BREAK');
+}
+function endSmoke() { smokeT = 0; player.arms = 'none'; player.smokeUp = false; }
+const _v = new THREE.Vector3();
+function updateSmoke(dt) {
+  smokeT -= dt;
+  const t = SMOKE_LEN - smokeT, cyc = Math.floor(t / PUFF_CYCLE), ph = t % PUFF_CYCLE;
+  const last = smokeT < 1.2;                                  // flick it in the tray at the end
+  player.smokeUp = !last && ph > 0.5 && ph < 1.9;
+  // a thin wisp off the tip, and a big lazy exhale after each drag
+  if ((wispT -= dt) <= 0 && !last) { wispT = 0.28; player.cigTip.getWorldPosition(_v); puff(_v, { vy: 0.35, r: 0.015, grow: 0.07, life: 1.8, op: 0.35 }); }
+  if (ph > 2.3 && exhaled !== cyc && !last) {
+    exhaled = cyc;
+    player.head.getWorldPosition(_v); _v.y -= 0.05;
+    const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+    _v.x += fx * 0.22; _v.z += fz * 0.22;
+    for (let i = 0; i < 6; i++) puff(_v, { vx: fx * (0.5 + i * 0.08), vy: 0.12 + i * 0.03, vz: fz * (0.5 + i * 0.08), r: 0.04, grow: 0.28, life: 2.6 + i * 0.15, op: 0.5 });
+  }
+  if (smokeT <= 0) { endSmoke(); dialog.show(['Ahh. That hit the spot.', 'Back to work.']); }
+}
 endEl.addEventListener('click', () => { if (state === 'end' && stateT > 4.8) location.reload(); });
 // "menacing" letters drifting up around Dominic
 function goGlyphs() {
@@ -493,6 +551,7 @@ function updateCamera(dt) {
     ray.set(origin, d); ray.far = far;
     for (const h of ray.intersectObjects(cutMeshes, false)) lastHit.set(h.object.userData.cutGroup, now);
   }
+  if (smokeT > 0) lastHit.set('treeuv', now);           // smoke break: lift the canopy so you can see Dominic under it
   if (camT < 0.75 && inside) { lastHit.set('front', now); lastHit.set('backUp', now); }
   if (camT < 0.75 && P.z < -25.2) { lastHit.set('back', now); lastHit.set('back296', now); lastHit.set('backUp', now); }
   for (const [name, g] of world.cutGroups) {
@@ -693,6 +752,14 @@ function frame(nowMs) {
       brawl.update(dt, { ix: Math.max(-1, Math.min(1, ix)), up, down, jump, atk, confirm: jump || atk || pressed.has('Enter') });
       if (pressed.has('Escape')) { brawl.close(); standUp(); crew.domStood(); }
     }
+    else if (smokePending || smokeT > 0) {     // smoke break: stand by the tree; walk to put it out early
+      move(0, 0, dt, 0);
+      if (smokePending && fade >= 0.99) { smokePending = false; beginSmoke(); snapCamera = true; fadeTarget = 0; fadeSpeed = 2.5; }
+      else if (!smokePending) {
+        const walk = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].some((c) => keys.has(c)) || (pad && Math.hypot(pad.lx, pad.ly) > 0.5) || Math.hypot(touch.ix, touch.iz) > 0.5;
+        if (walk && SMOKE_LEN - smokeT > 1) endSmoke(); else updateSmoke(dt);
+      }
+    }
     else if (dialog.open) {
       move(0, 0, dt, 0);                       // stand still while talking (no walk cycle running on)
       if (act) { dialog.advance(); blip(700, 0.03, 0.03); if (!dialog.open) crew.endTalk(); }
@@ -718,9 +785,10 @@ function frame(nowMs) {
         const seat = !P.seat && crew.trySit(P);
         const n = seat ? null : crew.nearest(P), it = seat ? null : nearestTalk();
         if (seat) { P.seat = seat; P.x = seat.x; P.z = seat.z; P.yaw = seat.yaw; blip(990, 0.05, 0.04); brawl.open(); }
-        else if (n && (!it || Math.hypot(n.x - P.x, n.z - P.z) < Math.hypot(it.x - P.x, it.z - P.z) + 0.3)) { dialog.show(crew.talk(n), portraitOf(n)); blip(990, 0.05, 0.04); }
+        else if (n && (!it || Math.hypot(n.x - P.x, n.z - P.z) < Math.hypot(it.x - P.x, it.z - P.z) + 0.3)) { const tl = crew.talk(n); dialog.show(n.def.id === 'geri' ? geriLines() : tl, portraitOf(n)); blip(990, 0.05, 0.04); }
         else if (it) {
           if (it.name === 'mirror') dialog.show(['You look into the tiny mirror.', "DOMINIC: ...lookin' good."], PORTRAITS.dom);
+          else if (it.name === 'ashtray') { if (ciggies > 0) startSmoke(false); else dialog.show(['A dented tin tray on the tree pit, full of butts.', "Geri's smoking spot. You'd need a ciggie first."]); }
           else if (it.name === 'dogbed') dialog.show(dogBedLines(), crew.dog.here && crew.dog.inBed ? PORTRAITS.frietje : null);
           else dialog.show(it.name === 'jukebox' ? jukeboxPress() : it.lines);
           blip(990, 0.05, 0.04);
@@ -731,8 +799,8 @@ function frame(nowMs) {
         if (keys.has('KeyR')) camYaw -= dt * 2.2;
         if (pad) camYaw -= pad.rx * dt * 2.6;
       }
-      // the street is free to walk; heading off either end of it ends the game
-      if (!P.seat && P.z > -0.35 && Math.abs(P.x) > 37) exitGame();
+      // the street is free to walk; heading off either end of it ends the game (or, with a ciggie, goes for a smoke)
+      if (!P.seat && P.z > -0.35 && Math.abs(P.x) > 37) { if (ciggies > 0) { P.x = Math.sign(P.x) * 36.5; startSmoke(true); } else exitGame(); }
     }
     if (pressed.has('KeyC') || pressed.has('Tab') || (pad && pad.y)) {
       const ci = CAM_PRESETS.findIndex((p) => Math.abs(p - camT) < 0.005);
@@ -763,6 +831,7 @@ function frame(nowMs) {
   fadeEl.style.opacity = fade;
 
   try { crew.update(dt, now, P, state === 'play'); } catch (e) { if (!crewErr) { crewErr = true; console.error(e); } }   // a crew bug must never freeze the game
+  updatePuffs(dt);
   if (menaceT > 0) menaceT -= dt;
   if (playerArmsT > 0) { playerArmsT -= dt; if (playerArmsT <= 0) player.arms = 'none'; }
   if (P.seat) { player.pose = 'sit'; player.sitH = P.seat.sitH; if (playerArmsT <= 0) player.arms = crew.smashOn ? 'game' : 'none'; }
@@ -798,7 +867,7 @@ function frame(nowMs) {
   } else updateCamera(dt);
 
   // "!" bubble over the player's head when something is inspectable
-  const it = state === 'play' && !dialog.open && !brawl.isOpen && !P.seat ? (crew.nearest(P) || nearestTalk() || (crew.smash.phase === 'waiting' && Math.hypot(P.x - SOFA_DOM.x, P.z - SOFA_DOM.z) < 1.7 ? P : null)) : null;
+  const it = state === 'play' && !dialog.open && !brawl.isOpen && !P.seat && smokeT <= 0 && !smokePending ? (crew.nearest(P) || nearestTalk() || (crew.smash.phase === 'waiting' && Math.hypot(P.x - SOFA_DOM.x, P.z - SOFA_DOM.z) < 1.7 ? P : null)) : null;
   if (it) {
     tmp.set(P.x, 2.0, P.z).project(camera);
     const r = canvas.getBoundingClientRect();

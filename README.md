@@ -13,7 +13,7 @@ To update it, run `npm run deploy`. It builds the web version and pushes it to t
 Copy both files in **`dist/`** onto the stick, then double-click **`Play Uni_Verse Office.cmd`**. It opens the game full-screen in its own Edge (or Chrome) window.
 You can also double-click `Uni_Verse_Office.html` to play it in any browser.
 
-When you press start, the character walks in through the front door. You can walk back out and stroll along the street; **walking off either end of the street ends the game**:
+When you press start, the character walks in through the front door. You can walk back out and stroll along the street; **walking off either end of the street ends the game**, unless you've picked up a ciggie from Geri: then you go for a smoke by the tree out front instead (the tin tray on the tree pit works too):
 the end card shows and the window closes. If a browser refuses to close the window, it tells you to close it yourself.
 It's one self-contained file and needs no internet or install. The in-game clock follows the computer's real time. The sun and moon are placed where they really are over Amsterdam at that moment, so low winter sun pours through the front windows, sunsets turn golden, and at night the lamps and the windows upstairs light up.
 
@@ -55,7 +55,7 @@ Everyone else is in all day for now; proper hours can follow. Everyone's look is
 The options are listed at the top of `src/avatar.js`.
 
 ## Layout
-- **Street**: Lijnbaansgracht with the canal, trees, bikes and bollards, plus the 294–299 facades.
+- **Street**: Lijnbaansgracht with the canal, trees, parked cars, the railing, bikes and bollards, plus the 294–299 facades. Herringbone paving and murky canal colours taken from street view.
 - **No. 297**: the lounge (cloud sofa), the kitchen and travertine island, the dark oval dining table,
   the steel-and-glass meeting room, and the courtyard out back.
 - **No. 296 (the workfloor)**: five desk pods (every desk has a monitor and a PC, and the chairs are all different), a desk against the party wall,

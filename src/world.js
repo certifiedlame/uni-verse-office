@@ -82,12 +82,12 @@ export function buildWorld(scene, T) {
   k.box(-40, 0, 4.2, 80, 0.06, 0.25, M('kerb'), { tile: 0.5 });
   k.floorQuad(-40, 4.45, 80, 1.6, M('bikelane'), 0.0, 1);       // red bike lane
   k.floorQuad(-40, 6.05, 80, 3.0, M('pavers'), 0.0, 1);         // brick street
-  k.floorQuad(-40, 9.05, 80, 1.8, M('pavers'), 0.0, 0.8);        // quay strip with trees
+  k.floorQuad(-40, 9.05, 80, 1.8, M('quay'), 0.0, 0.8);          // quay strip with trees
   k.box(-40, -1.2, 10.85, 80, 1.22, 0.3, M('bluestone'));           // quay edge stone
   // canal
   const water = k.floorQuad(-40, 11.15, 80, 15, M('water'), -0.75, 2);
   k.animated.push((t) => { water.material.map.offset.set(t * 0.02, t * 0.035); });
-  k.box(-40, -1.2, 11.15, 80, 0.45, 15, C(0x2a3b38)); // canal bed shadow under water
+  k.box(-40, -1.2, 11.15, 80, 0.45, 15, C(0x2e2a1e)); // canal bed shadow under murky water
   k.box(-40, -1.2, 26.15, 80, 1.22, 0.3, M('bluestone'));
   k.floorQuad(-40, 26.45, 80, 4.2, M('pavers'), 0, 1);
   k.collide(-40, 10.85, 80, 30);
@@ -97,8 +97,9 @@ export function buildWorld(scene, T) {
   // trees along the quay (cut away if they block the camera)
   const tree = (x, z, h = 7.5, id) => {
     const grp = 'tree' + id;
-    const trunk = k.cyl(x, 0, z, 0.14, 0.2, h * 0.55, M('bark'), 6, { collide: true, shadow: true });
-    k.cut(grp, trunk);
+    // trunk and canopy cut away separately: looking under the leaves keeps the trunk standing
+    const trunk = k.cyl(x, 0, z, id === 'uv' ? 0.2 : 0.14, id === 'uv' ? 0.27 : 0.2, h * 0.55, M('bark'), 6, { collide: true, shadow: true });
+    k.cut(grp + 'trunk', trunk);
     const blobs = [[0, h * 0.62, 0, 1.9], [0.9, h * 0.72, 0.3, 1.4], [-0.8, h * 0.78, -0.2, 1.5], [0.2, h * 0.92, -0.4, 1.3], [-0.3, h * 0.55, 0.6, 1.2]];
     for (const [dx, y, dz, r] of blobs) {
       const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), M(rnd() < 0.5 ? 'leaves' : 'leavesLight', { flatShading: true }));
@@ -106,7 +107,45 @@ export function buildWorld(scene, T) {
       k.add(m); k.cut(grp, m);
     }
   };
-  [-28, -17, -7.5, 9.5, 20, 30].forEach((x, i) => tree(x, 9.9, rr(7, 8.5), i));
+  [-28, -17, -7.5, 14.5, 20, 30].forEach((x, i) => tree(x, 9.9, rr(7, 8.5), i));
+  // the big plane tree right in front of 297, in its square bluestone-edged sand pit: the smoking spot
+  {
+    const x0 = 2.85, z0 = 9.2, w = 1.5, d = 1.4, stone = M('bluestone');
+    k.box(x0, 0, z0, w, 0.14, 0.1, stone); k.box(x0, 0, z0 + d - 0.1, w, 0.14, 0.1, stone);
+    k.box(x0, 0, z0 + 0.1, 0.1, 0.14, d - 0.2, stone); k.box(x0 + w - 0.1, 0, z0 + 0.1, 0.1, 0.14, d - 0.2, stone);
+    k.floorQuad(x0 + 0.1, z0 + 0.1, w - 0.2, d - 0.2, M('sand'), 0.09, 0.6);
+    k.collide(x0, z0, w, d);
+    tree(3.6, 9.95, 8.6, 'uv');
+    // the smoking tray: a dented tin tray on the front corner of the kerb, full of Geri's butts
+    const tray = C(0x4a4d50), tx = 4.12, tz = 9.3;
+    k.cbox(tx, 0.14, tz, 0.26, 0.015, 0.22, tray);
+    k.cbox(tx, 0.155, tz - 0.105, 0.26, 0.03, 0.012, tray); k.cbox(tx, 0.155, tz + 0.105, 0.26, 0.03, 0.012, tray);
+    k.cbox(tx - 0.125, 0.155, tz, 0.012, 0.03, 0.22, tray); k.cbox(tx + 0.125, 0.155, tz, 0.012, 0.03, 0.22, tray);
+    k.cbox(tx, 0.156, tz, 0.22, 0.004, 0.18, C(0x8a8580));                       // ash
+    const butt = C(0xece6da), filt = C(0xd08a4a);
+    [[-0.07, -0.04, 0.4], [0.02, 0.05, -0.9], [0.08, -0.03, 1.6], [-0.03, 0.02, 2.4], [0.06, 0.06, 0.1], [-0.08, 0.05, -0.3]].forEach(([dx, dz, r]) => {
+      const g = new THREE.Group(); g.position.set(tx + dx, 0.168, tz + dz); g.rotation.y = r; k.add(g);
+      const prev = k.parent; k.parent = g; k.cbox(0.012, 0, 0, 0.035, 0.012, 0.012, butt); k.cbox(-0.012, 0, 0, 0.018, 0.013, 0.013, filt); k.parent = prev;
+    });
+    k.talk(tx, tz - 0.25, 0.9, 'ashtray', []);
+  }
+  // low black railing along the canal edge
+  for (let x = -39; x <= 39; x += 2.6) k.cbox(x, 0, 10.72, 0.05, 0.5, 0.05, C(0x1d1f1f));
+  k.cbox(0, 0.48, 10.72, 78, 0.05, 0.05, C(0x1d1f1f));
+  // cars parked along the quay
+  const car = (x, z, col) => group(x, z, 0, () => {
+    const body = C(col), glassC = C(0x252b30), tyre = C(0x161616), hub = C(0xa8acb0);
+    k.cbox(0, 0.28, 0, 4.2, 0.62, 1.74, body);
+    k.cbox(-0.2, 0.9, 0, 2.3, 0.5, 1.56, glassC);
+    k.cbox(-0.2, 1.38, 0, 2.1, 0.06, 1.5, body);
+    for (const px of [-1.3, 0.9]) k.cbox(px, 0.9, 0, 0.08, 0.5, 1.58, body);
+    for (const sx of [-2.08, 2.08]) k.cbox(sx, 0.55, 0, 0.06, 0.14, 1.5, C(sx < 0 ? 0xb03028 : 0xe8e4d8));   // tail / head lights
+    for (const wx of [-1.35, 1.35]) for (const wz of [-0.82, 0.82]) {
+      const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.2, 10), tyre); wh.rotation.x = Math.PI / 2; wh.position.set(wx, 0.32, wz); k.add(wh);
+      k.cbox(wx, 0.2, wz * 1.13, 0.24, 0.24, 0.02, hub);
+    }
+  });
+  [[-3.8, 8.1, 0xb8b2a6], [9.6, 8.1, 0xe9e9e6], [14.6, 8.1, 0x55585c], [-13.5, 8.1, 0x2a3646]].forEach(([x, z, c]) => { car(x, z, c); k.collide(x - 2.1, z - 0.87, 4.2, 1.74); });
   [-22, -11, 0, 11, 22].forEach((x, i) => tree(x, 28.3, rr(7, 8.5), 'far' + i));
 
   // street lanterns (Amsterdam style: dark post, lantern head)
@@ -117,7 +156,7 @@ export function buildWorld(scene, T) {
     k.cbox(x, 4.1, z, 0.42, 0.06, 0.42, C(0x22302c));
     const p = new THREE.PointLight(0xffc27a, 0, 11, 1.4); p.position.set(x, 3.3, z - 0.6); k.add(p); k.streetLights.push(p);
   };
-  [-23, -1, 21].forEach((x) => lantern(x, 10.2));
+  [-23, 2.3, 21].forEach((x) => lantern(x, 10.2));
   // brown "Amsterdammertje" bollards along the kerb
   for (let x = -38; x < 38; x += 1.6) {
     k.cyl(x, 0, 4.2, 0.07, 0.085, 0.85, C(0x5a2a22), 6, { collide: true });
@@ -138,7 +177,7 @@ export function buildWorld(scene, T) {
     k.cbox(-0.55, 0.72, 0, 0.36, 0.04, 0.22, C(0x333333)); // rack
   });
   [[-20, 2.8, 0.15, 0x2f4a6b], [-19.2, 2.9, -0.1, 0x1d1d1d], [-12, 3.3, 0.05, 0x7a2b2b], [9.8, 3.0, -0.2, 0x3a5d3a], [10.6, 3.2, 0.1, 0xdedad2], [17, 2.9, 0, 0x1d1d1d],
-   [-8.6, 9.6, 1.3, 0x1d1d1d], [6.8, 9.5, -1.4, 0x5a3b6b]].forEach(([x, z, r, c]) => { bike(x, z, r, c); collideRot(x, z, 1.2, 0.4, r); });
+   [-8.6, 9.6, 1.3, 0x1d1d1d], [5.0, 9.75, 0.12, 0xb0302c]].forEach(([x, z, r, c]) => { bike(x, z, r, c); collideRot(x, z, 1.2, 0.4, r); });
   k.talk(-19.6, 2.85, 1.3, 'bike', ['A classic Dutch omafiets.', 'The lock is just looped around itself. Bold.']);
   k.talk(10.2, 3.1, 1.3, 'bike', ['Two bikes chained together.', 'Nobody remembers whose they are.']);
   // planters / steps against the facades (from the street view)

@@ -56,6 +56,21 @@ function bricks(g, w, h, { bw = 8, bh = 4, mortar = '#6e5048', cols, burn = 0.15
   }
 }
 
+// herringbone brick paving (Amsterdam streets): 2:1 bricks laid in a zig-zag, u = brick width in pixels
+function herringbone(g, w, h, { u = 4, mortar, cols }) {
+  rect(g, 0, 0, w, h, mortar);
+  const hash = (a, b) => { const n = Math.sin(((a % 64) + 64) % 64 * 12.9898 + (((b % 64) + 64) % 64) * 78.233) * 43758.5453; return n - Math.floor(n); };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = Math.floor(x / u), j = Math.floor(y / u), d = (((i - j) % 4) + 4) % 4;
+    // d: 0/1 = left/right half of a lying brick, 3/2 = top/bottom half of a standing one
+    const si = d === 1 ? i - 1 : i, sj = d === 2 ? j - 1 : j;
+    const bx = (i - si) * u + (x % u), by = (j - sj) * u + (y % u);
+    if (bx === 0 || by === 0) continue;                    // mortar joint
+    const r = hash(si, sj), c = cols[Math.floor(r * cols.length)];
+    px(g, x, y, rnd() < 0.12 ? shade(c, rnd() < 0.5 ? -0.04 : 0.035) : c);
+  }
+}
+
 function grain(g, w, h, base, dark, light, horizontal = true) {
   rect(g, 0, 0, w, h, base);
   const n = horizontal ? h : w;
@@ -86,15 +101,19 @@ export function buildTextures() {
     for (let i = 0; i < 14; i++) rect(g, rnd() * w | 0, rnd() * h | 0, rr(3, 10) | 0, rr(2, 8) | 0, pick(['#d3aa96', '#b98875', '#cfa08f', '#bf9a8c', '#d6b7a6']));
     for (let i = 0; i < 80; i++) px(g, rnd() * w | 0, rnd() * h | 0, pick(['#e6cfc2', '#a77866', '#8f6b5e']));
   });
-  T.pavers = make(32, 32, (g, w, h) => bricks(g, w, h, { bw: 8, bh: 4, mortar: '#7b5248', cols: ['#a3614f', '#9a5848', '#ad6d58', '#8f5144', '#a8665a'] }));
+  // street paving, colours taken from the Lijnbaansgracht itself: muted, slightly mauve red-brown herringbone
+  T.pavers = make(32, 32, (g, w, h) => herringbone(g, w, h, { mortar: '#5b423d', cols: ['#7f4f46', '#87574c', '#764841', '#8d5e53', '#6f453e', '#7d5d55', '#83524a'] }));
+  T.quay = make(32, 32, (g, w, h) => herringbone(g, w, h, { mortar: '#5e4c46', cols: ['#7a5b52', '#836358', '#71544c', '#8a6b5f', '#6c5048'] }));
   T.courtyardBricks = make(32, 32, (g, w, h) => bricks(g, w, h, { bw: 8, bh: 4, mortar: '#7a666a', cols: ['#8a6a70', '#7d5f66', '#94747a', '#83656b', '#735a60'], burn: 0.05 }));
-  T.bikelane = make(16, 16, (g, w, h) => noise(g, w, h, '#a2524a', ['#9a4a43', '#ab5d54', '#954640'], 0.5));
+  T.bikelane = make(32, 32, (g, w, h) => herringbone(g, w, h, { mortar: '#583c37', cols: ['#7b4a42', '#84534a', '#71443d', '#8a5a4f'] }));
   T.asphalt = make(16, 16, (g, w, h) => noise(g, w, h, '#5c5a5a', ['#545252', '#646262', '#5a5656'], 0.5));
-  T.kerb = make(16, 8, (g, w, h) => { noise(g, w, h, '#9a9894', ['#8e8c88', '#a6a4a0'], 0.4); rect(g, 0, h - 1, w, 1, '#77756f'); });
+  T.kerb = make(16, 8, (g, w, h) => { noise(g, w, h, '#64686b', ['#5b5f62', '#6e7275', '#585b5e'], 0.4); rect(g, 0, h - 1, w, 1, '#4a4d50'); });   // dark bluestone kerb
+  T.sand = make(16, 16, (g, w, h) => noise(g, w, h, '#a08c6c', ['#958163', '#ab9877', '#8a765a', '#6d7a46'], 0.5));   // tree-pit sand, a few weeds
   T.grass = make(16, 16, (g, w, h) => noise(g, w, h, '#5f7d3a', ['#567234', '#6d8a44', '#4c6a2f', '#7a9a4e'], 0.6));
   T.water = make(32, 32, (g, w, h) => {
-    noise(g, w, h, '#3d5652', ['#3a514d', '#41605b', '#38504c'], 0.4);
-    for (let i = 0; i < 18; i++) { const x = rnd() * w | 0, y = rnd() * h | 0; rect(g, x, y, rr(2, 6) | 0, 1, pick(['#6f8f86', '#5b7a72', '#86a69c'])); }
+    // murky olive-brown canal water with grey sky reflections
+    noise(g, w, h, '#4a4432', ['#433e2d', '#544d39', '#3e392a'], 0.4);
+    for (let i = 0; i < 18; i++) { const x = rnd() * w | 0, y = rnd() * h | 0; rect(g, x, y, rr(2, 6) | 0, 1, pick(['#78715b', '#6a6450', '#8c8670'])); }
   });
 
   // ---------- walls ----------
@@ -155,7 +174,7 @@ export function buildTextures() {
   T.paperCord = make(8, 8, (g, w, h) => { rect(g, 0, 0, w, h, '#c9b48a'); for (let y = 0; y < h; y += 2) rect(g, 0, y, w, 1, '#b39d74'); });
   T.leaves = make(16, 16, (g, w, h) => noise(g, w, h, '#3e6b34', ['#35602d', '#4b7d3f', '#2d5226', '#5a8c49'], 0.7));
   T.leavesLight = make(16, 16, (g, w, h) => noise(g, w, h, '#5f8a3e', ['#567f37', '#6d9a49', '#4a7231', '#7fae56'], 0.7));
-  T.bark = make(8, 16, (g, w, h) => grain(g, w, h, '#5b4a3c', '#4a3c30', '#6a584a', false));
+  T.bark = make(8, 16, (g, w, h) => grain(g, w, h, '#4f4a3e', '#3d392f', '#66614f', false));   // mossy grey-brown plane-tree bark
   T.potWhite = make(16, 16, (g, w, h) => noise(g, w, h, '#e5e0d6', ['#d6d0c4', '#c9c2b5', '#efebe4'], 0.4));
   T.potTerracotta = make(8, 8, (g, w, h) => noise(g, w, h, '#b7654a', ['#a95b42', '#c27155'], 0.4));
   T.potRed = make(8, 8, (g, w, h) => noise(g, w, h, '#b23a3a', ['#a53333', '#c04444'], 0.3));
