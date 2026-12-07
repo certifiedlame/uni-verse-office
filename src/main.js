@@ -24,13 +24,13 @@ rt.depthBuffer = true;
 rt.depthTexture = new THREE.DepthTexture(lowW, lowH);   // the post pass reads depth to know which room a pixel is in
 
 const post = new THREE.ShaderMaterial({
-  uniforms: { tScene: { value: rt.texture }, uLevels: { value: 32 }, uDither: { value: 1 }, uRes: { value: new THREE.Vector2(lowW, lowH) }, uNight: { value: 0 }, uBlue: { value: 0 }, uInside: { value: 0 },
+  uniforms: { tScene: { value: rt.texture }, uLevels: { value: 32 }, uDither: { value: 1 }, uRes: { value: new THREE.Vector2(lowW, lowH) }, uNight: { value: 0 }, uGold: { value: 0 }, uInside: { value: 0 },
     tDepth: { value: rt.depthTexture }, uInvVP: { value: new THREE.Matrix4() }, uRoomA: { value: new THREE.Vector4() }, uRoomB: { value: new THREE.Vector4() }, uRoomMix: { value: 1 }, uDim: { value: 0 },
     uVP: { value: new THREE.Matrix4() }, uCamPos: { value: new THREE.Vector3() }, uCamDir: { value: new THREE.Vector3() }, uOrtho: { value: 1 }, uRefl: { value: 0 },
     uBlack: { value: 0 }, uWcL: { value: new THREE.Vector4() }, uWcR: { value: new THREE.Vector4() }, uWcLo: { value: new THREE.Vector4() }, uWcRo: { value: new THREE.Vector4() }, uInWc: { value: 0 }, uGlow: { value: 0.7 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tScene; uniform float uLevels; uniform float uDither; uniform vec2 uRes; uniform float uNight; uniform float uBlue; uniform float uInside; varying vec2 vUv;
+    uniform sampler2D tScene; uniform float uLevels; uniform float uDither; uniform vec2 uRes; uniform float uNight; uniform float uGold; uniform float uInside; varying vec2 vUv;
     uniform sampler2D tDepth; uniform mat4 uInvVP; uniform vec4 uRoomA; uniform vec4 uRoomB; uniform float uRoomMix; uniform float uDim;
     uniform float uGlow;
     uniform float uBlack; uniform vec4 uWcL; uniform vec4 uWcR; uniform vec4 uWcLo; uniform vec4 uWcRo; uniform float uInWc;
@@ -81,9 +81,9 @@ const post = new THREE.ShaderMaterial({
       c = mix(vec3(l), c, 1.1);                                    // saturation, a touch softer than before (nostalgic)
       c = c * vec3(1.0, 0.985, 0.95) + vec3(0.006);                // slightly warm, faded grade
       c += vec3(0.022, 0.012, 0.0) * (1.0 - smoothstep(0.0, 0.45, l));   // warm, lifted shadows
-      // blue hour (mornings and evenings): daylight goes deep blue, bright lamps stay warm; night: cool the shadows
+      // golden hour: warm the highlights; night: cool the shadows, keep lamps warm
       float L = dot(c, vec3(0.299, 0.587, 0.114));
-      c = mix(c, c * vec3(0.62, 0.78, 1.36), uBlue * (1.0 - smoothstep(0.5, 0.97, L)));
+      c = mix(c, c * vec3(1.10, 0.98, 0.82), uGold * smoothstep(0.2, 0.9, L));
       // evening: outside the shadows go moonlit blue, inside they glow amber
       float shade = uNight * (1.0 - smoothstep(0.2, 0.75, L));
       c = mix(c, c * mix(vec3(0.78, 0.84, 1.12), vec3(1.08, 0.96, 0.82), uInside), shade);
@@ -632,9 +632,8 @@ function ramp(stops, x) { // [[x, '#hex'], ...] -> Color
   }
   return new THREE.Color(stops[stops.length - 1][1]);
 }
-// mornings and evenings are deep blue (blue hour), not orange
-const SKY = [[-18, '#070a20'], [-10, '#0e1848'], [-5, '#16297a'], [-1.5, '#2342a0'], [1, '#3a5cb4'], [5, '#7896cc'], [12, '#b4d0ec'], [30, '#93c6f0']];
-const SUNC = [[-2, '#6c86e8'], [2, '#a4b0e4'], [6, '#e8dcd0'], [12, '#fff0e2'], [30, '#fffaf5']];
+const SKY = [[-18, '#090d22'], [-10, '#1a1c46'], [-5, '#55407a'], [-1.5, '#c0607e'], [1, '#f08a5a'], [5, '#f6b77a'], [12, '#bcd8ee'], [30, '#93c6f0']];
+const SUNC = [[-2, '#ff7a50'], [2, '#ffa874'], [6, '#ffd4ae'], [12, '#fff0e2'], [30, '#fffaf5']];
 const ss = THREE.MathUtils.smoothstep;
 const skyNow = new THREE.Color(), VOID = new THREE.Color(0x000000);
 const sunDir = new THREE.Vector3(0, 1, 0);
@@ -651,7 +650,7 @@ function updateDaylight(now) {
   const moonI = (1 - ss(el, -9, -3)) * 0.45;
   if (sunI >= moonI) { sunDir.copy(worldDir(az, Math.max(el, 2))); sun.color.copy(ramp(SUNC, el)); sun.intensity = sunI; }
   else { sunDir.copy(worldDir(az + 180, 38)); sun.color.set(0x8fa6ff); sun.intensity = moonI; }
-  hemi.color.copy(sky).lerp(new THREE.Color(0xffffff), 0.12 + 0.23 * ss(el, 4, 14));   // keep the twilight blue saturated
+  hemi.color.copy(sky).lerp(new THREE.Color(0xffffff), 0.35);
   hemi.groundColor.set(day > 0.5 ? 0x837c74 : insideNow ? 0x443a30 : 0x2a2a40);
   hemi.intensity = 0.28 + 0.5 * day;
   ambient.color.copy(new THREE.Color(0xf7f5f1).lerp(new THREE.Color(insideNow ? 0xc4aa8a : 0x8898c8), 1 - ss(el, -6, 8)));
@@ -664,7 +663,7 @@ function updateDaylight(now) {
   world.litWin.opacity = 0.85 * (1 - ss(el, -6, 1));
   post.uniforms.uNight.value = 1 - ss(el, -10, 2);
   post.uniforms.uGlow.value = 0.7 + 0.55 * post.uniforms.uNight.value;   // screens and lamps glow more after dark
-  post.uniforms.uBlue.value = Math.max(0, 1 - Math.abs(el + 1) / 9) * 0.9;   // peaks just around sunrise/sunset
+  post.uniforms.uGold.value = Math.max(0, 1 - Math.abs(el - 3) / 7) * 0.5;
 }
 
 // ------------------------------------------------------------ interaction

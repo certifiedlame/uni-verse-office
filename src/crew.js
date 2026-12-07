@@ -768,7 +768,11 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
   function runStep(n, dt, now) {
     if (!n.step) {
       n.step = n.plan.shift() || null; n.t = 0;
-      if (!n.step) { if (n.here && !n.leaving) think(n, now); return; }
+      if (!n.step) {
+        if (n.here && !n.leaving) think(n, now);
+        else if (n.here && n.leaving) leave(n);   // something interrupted the walk out (a chat, a dap, Dom): head for the door again
+        return;
+      }
       if (n.step.fn) { n.step.fn(); n.step = null; return; }
       if (n.step.go) n.step.i = n.step.i ?? 0;
       if (n.step.start && !n.step._s) { n.step._s = true; n.step.start(); }
