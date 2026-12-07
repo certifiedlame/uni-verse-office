@@ -102,11 +102,11 @@ export function buildTextures() {
     for (let i = 0; i < 80; i++) px(g, rnd() * w | 0, rnd() * h | 0, pick(['#e6cfc2', '#a77866', '#8f6b5e']));
   });
   // street paving, colours taken from the Lijnbaansgracht itself: muted, slightly mauve red-brown herringbone
-  T.pavers = make(32, 32, (g, w, h) => herringbone(g, w, h, { mortar: '#5b423d', cols: ['#7f4f46', '#87574c', '#764841', '#8d5e53', '#6f453e', '#7d5d55', '#83524a'] }));
-  T.sidewalk = make(32, 32, (g, w, h) => bricks(g, w, h, { bw: 8, bh: 4, mortar: '#8f7a6a', cols: ['#b68a6e', '#ad8166', '#bf9477', '#a67b62', '#b98f74'], burn: 0.06 }));
+  T.pavers = make(32, 32, (g, w, h) => herringbone(g, w, h, { mortar: '#6f5548', cols: ['#a0745e', '#977058', '#a87c65', '#916854', '#9c705c', '#a37962'] }));   // road: a touch lighter and sandier than the pavement
+  T.sidewalk = make(32, 32, (g, w, h) => herringbone(g, w, h, { mortar: '#62463f', cols: ['#8a5a4e', '#925f53', '#82554a', '#98685a', '#875a50', '#8e6457'] }));   // pavement: the red-brown herringbone
   T.quay = make(32, 32, (g, w, h) => herringbone(g, w, h, { mortar: '#5e4c46', cols: ['#7a5b52', '#836358', '#71544c', '#8a6b5f', '#6c5048'] }));
   T.courtyardBricks = make(32, 32, (g, w, h) => bricks(g, w, h, { bw: 8, bh: 4, mortar: '#7a666a', cols: ['#8a6a70', '#7d5f66', '#94747a', '#83656b', '#735a60'], burn: 0.05 }));
-  T.bikelane = make(32, 32, (g, w, h) => herringbone(g, w, h, { mortar: '#583c37', cols: ['#7b4a42', '#84534a', '#71443d', '#8a5a4f'] }));
+  T.bikelane = make(32, 32, (g, w, h) => herringbone(g, w, h, { mortar: '#6f5548', cols: ['#9c705a', '#946c56', '#a47862', '#8e6652'] }));
   T.asphalt = make(16, 16, (g, w, h) => noise(g, w, h, '#5c5a5a', ['#545252', '#646262', '#5a5656'], 0.5));
   T.kerb = make(16, 8, (g, w, h) => { noise(g, w, h, '#8a8d8f', ['#7f8285', '#969a9c', '#7a7d80'], 0.4); rect(g, 0, h - 1, w, 1, '#5e6164'); });   // grey granite kerb
   T.sand = make(16, 16, (g, w, h) => noise(g, w, h, '#a08c6c', ['#958163', '#ab9877', '#8a765a', '#6d7a46'], 0.5));   // tree-pit sand, a few weeds

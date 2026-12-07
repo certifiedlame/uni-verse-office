@@ -558,10 +558,19 @@ function updateCamera(dt) {
     const hide = now - (lastHit.get(name) ?? -9) < 0.6;
     if (g.hidden === hide) continue;
     g.hidden = hide;
+    if (name.startsWith('tree')) continue;                 // tree canopies fade (below) instead of popping out
     for (const m of g.tall) m.visible = !hide;
     for (const s of g.stub) s.visible = hide;
   }
   setCeiling(camera === persp && inside && persp.position.y < 3.4);
+  // canopies in the way go see-through smoothly, so the trees never blink out of existence
+  for (const [name, g] of world.cutGroups) {
+    if (!name.startsWith('tree')) continue;
+    const target = g.hidden ? 0.28 : 1;
+    g.op = g.op ?? 1; if (g.op === target) continue;
+    g.op += (target - g.op) * Math.min(1, dt * 7); if (Math.abs(g.op - target) < 0.01) g.op = target;
+    for (const m of g.tall) { m.material.opacity = g.op; m.material.transparent = g.op < 1; m.material.depthWrite = g.op >= 1; }   // opaque again at rest (so it still casts its shadow)
+  }
 }
 
 // camera slider UI (saved between runs)

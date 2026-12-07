@@ -78,7 +78,7 @@ export function buildWorld(scene, T) {
 
   // ============================================================ STREET & CANAL
   k.outside = true; // everything until 296/297 is the street: blacked out when you're indoors
-  k.floorQuad(-40, 0, 80, 4.2, M('sidewalk'), 0, 1);   // pavement: lighter, sandier bricks than the road
+  k.floorQuad(-40, 0, 80, 4.2, M('sidewalk'), 0, 1);   // pavement: red-brown, the road is a touch sandier
   k.box(-40, 0, 4.2, 80, 0.06, 0.25, M('kerb'), { tile: 0.5 });
   k.floorQuad(-40, 4.45, 80, 1.6, M('bikelane'), 0.0, 1);       // red bike lane
   k.floorQuad(-40, 6.05, 80, 3.0, M('pavers'), 0.0, 1);         // brick street
@@ -97,11 +97,11 @@ export function buildWorld(scene, T) {
   // trees along the quay (cut away if they block the camera)
   const tree = (x, z, h = 7.5, id) => {
     const grp = 'tree' + id;
-    // only the canopy cuts away when it blocks the view; trunks always stay (popping them made the trees blink)
+    // trunks always stay; the canopy turns see-through when it blocks the view (see main.js)
     k.cyl(x, 0, z, id === 'uv' ? 0.2 : 0.14, id === 'uv' ? 0.27 : 0.2, h * 0.55, M('bark'), 6, { collide: true, shadow: true });
     const blobs = [[0, h * 0.62, 0, 1.9], [0.9, h * 0.72, 0.3, 1.4], [-0.8, h * 0.78, -0.2, 1.5], [0.2, h * 0.92, -0.4, 1.3], [-0.3, h * 0.55, 0.6, 1.2]];
     for (const [dx, y, dz, r] of blobs) {
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), M(rnd() < 0.5 ? 'leaves' : 'leavesLight', { flatShading: true }));
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), M(rnd() < 0.5 ? 'leaves' : 'leavesLight', { flatShading: true, name: grp }));   // own material per tree: it fades instead of vanishing
       m.position.set(x + dx, y, z + dz); m.rotation.set(rnd() * 3, rnd() * 3, 0); m.scale.y = 0.8;
       k.add(m); k.cut(grp, m);
     }
