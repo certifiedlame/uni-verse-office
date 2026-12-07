@@ -821,6 +821,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       for (const n of npcs) {
         if (!n.here) continue;
         runStep(n, dt, now);
+        if (!n.here) continue;   // just walked out of the door this frame: stay hidden
         if (n.armsOT > 0) { n.armsOT -= dt; n.av.arms = n.armsO; }
         // turn to face Dom for a moment after talking to him (if standing)
         if (n.faceT > 0) { n.faceT -= dt; if (n.av.pose !== 'sit') n.yawT = Math.atan2(-(P.x - n.x), -(P.z - n.z)); }
