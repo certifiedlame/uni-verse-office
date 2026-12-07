@@ -36,7 +36,8 @@ const DFONT = 'bold 15px Verdana, Tahoma, sans-serif';
 export class Dialog {
   constructor() {
     [this.cv, this.g] = makeCanvas('dialog', 480, 96);
-    [this.pcv, this.pg] = makeCanvas('portrait', 136, 136);
+    // the portrait canvas is deliberately low-res (96 px shown at the same size): the photos come out ~30% chunkier, which is funnier
+    [this.pcv, this.pg] = makeCanvas('portrait', 96, 96);
     [this.ccv, this.cg] = makeCanvas('choice', 260, 40);
     this.open = false; this.lines = []; this.page = 0; this.shown = 0; this.onBlip = null; this.portrait = null;
     this.choices = null; this.sel = 0;
@@ -69,13 +70,13 @@ export class Dialog {
   }
   drawPortrait() {
     const g = this.pg, p = this.portrait; if (!p) return;
-    g.clearRect(0, 0, 136, 136);
-    g.fillStyle = '#383838'; g.fillRect(0, 0, 136, 136);
-    g.fillStyle = '#e05a3a'; g.fillRect(1, 1, 134, 134);
-    g.fillStyle = '#f8f8f8'; g.fillRect(3, 3, 130, 130);
-    g.fillStyle = '#6890c8'; g.fillRect(4, 4, 128, 128);
-    g.imageSmoothingEnabled = false;
-    try { g.drawImage(p, 0, 0, p.width, p.height, 4, 4, 128, 128); } catch (_) { /* not loaded yet */ }
+    g.clearRect(0, 0, 96, 96);
+    g.fillStyle = '#383838'; g.fillRect(0, 0, 96, 96);
+    g.fillStyle = '#e05a3a'; g.fillRect(1, 1, 94, 94);
+    g.fillStyle = '#f8f8f8'; g.fillRect(2, 2, 92, 92);
+    g.fillStyle = '#6890c8'; g.fillRect(3, 3, 90, 90);
+    g.imageSmoothingEnabled = p.width > 90; g.imageSmoothingQuality = 'high';   // photos: average down to 90 px, then the canvas is shown blown up with hard pixels
+    try { g.drawImage(p, 0, 0, p.width, p.height, 3, 3, 90, 90); } catch (_) { /* not loaded yet */ }
   }
   get pageText() { return [this.lines[this.page * 2] ?? '', this.lines[this.page * 2 + 1] ?? '']; }
   advance() {
