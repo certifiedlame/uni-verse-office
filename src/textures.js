@@ -1,7 +1,6 @@
 // Procedural pixel-art textures. Everything is drawn at tiny resolutions and
 // sampled with NearestFilter so it reads like GBA tiles wrapped onto PS1 polys.
 import * as THREE from 'three';
-import { pixelTexture } from './pixelart.js';
 
 let seed = 1337;
 export const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -21,8 +20,12 @@ function make(w, h, draw, { repeat = true, alpha = false } = {}) {
   g.imageSmoothingEnabled = false;
   draw(g, w, h);
   const t = new THREE.CanvasTexture(cv);
-  // filtering is sharp (nearest) or smooth (sharp-bilinear + mipmaps), see pixelart.js; F switches
-  pixelTexture(t);
+  // linear + mipmaps: the shader (see pixelart.js) keeps texels crisp but anti-aliases their edges,
+  // so 1-texel lines never pop in and out while the camera moves
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
   t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.userData.alpha = alpha;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { pixelMode, setSharp } from './pixelart.js';
+import './pixelart.js';
 import { buildTextures } from './textures.js';
 import { buildWorld, ZONES, ROOMS } from './world.js';
 import { buildAvatar } from './avatar.js';
@@ -131,13 +131,11 @@ const CAM_UP = new THREE.Vector3(0, Math.cos(PITCH), -Math.sin(PITCH));
 ortho.up.copy(CAM_UP);
 
 function resize() {
-  // integer pixel scale in REAL device pixels: every game pixel is exactly s x s physical pixels, also with
-  // Windows display scaling at 125% / 150% (CSS pixels would give uneven, smeared game pixels there)
-  const dpr = devicePixelRatio || 1, devW = Math.round(innerWidth * dpr), devH = Math.round(innerHeight * dpr);
-  const s = Math.max(1, Math.round(devH / RES_STEPS[resIdx]));
-  lowW = Math.ceil(devW / s); lowH = Math.ceil(devH / s);
+  // integer pixel scale: every game pixel is exactly s x s screen pixels (no uneven pixels, no shimmer)
+  const s = Math.max(1, Math.round(innerHeight / RES_STEPS[resIdx]));
+  lowW = Math.ceil(innerWidth / s); lowH = Math.ceil(innerHeight / s);
   renderer.setSize(lowW, lowH, false);
-  canvas.style.width = lowW * s / dpr + 'px'; canvas.style.height = lowH * s / dpr + 'px';
+  canvas.style.width = lowW * s + 'px'; canvas.style.height = lowH * s + 'px';
   rt.setSize(lowW, lowH);
   post.uniforms.uRes.value.set(lowW, lowH);
   SNAP.value.set(lowW / 2, lowH / 2);
@@ -869,7 +867,6 @@ function frame(nowMs) {
   if (pressed.has('KeyM')) { sfx.toggleMute(); music.el.muted = !music.el.muted; }
   if (pressed.has('KeyP')) { resIdx = (resIdx + 1) % RES_STEPS.length; resize(); }
   if (pressed.has('KeyO')) WOBBLE.value = 1 - WOBBLE.value;
-  if (pressed.has('KeyF')) { setSharp(!pixelMode.sharp); }
   if (pressed.has('KeyH')) document.getElementById('help').classList.toggle('hidden');
   if (pressed.has('Equal') || pressed.has('NumpadAdd')) { VIEW_H = Math.max(7, VIEW_H - 1.5); resize(); }
   if (pressed.has('Minus') || pressed.has('NumpadSubtract')) { VIEW_H = Math.min(20, VIEW_H + 1.5); resize(); }
