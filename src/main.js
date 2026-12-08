@@ -833,7 +833,7 @@ function frame(nowMs) {
         const seat = !P.seat && crew.trySit(P);
         const n = seat ? null : crew.nearest(P), it = seat ? null : nearestTalk();
         if (seat) { P.seat = seat; P.x = seat.x; P.z = seat.z; P.yaw = seat.yaw; blip(990, 0.05, 0.04); brawl.open(); }
-        else if (n && (!it || Math.hypot(n.x - P.x, n.z - P.z) < Math.hypot(it.x - P.x, it.z - P.z) + 0.3)) { talkTo(n); blip(990, 0.05, 0.04); }
+        else if (n && (!it || it.name === 'booth' || Math.hypot(n.x - P.x, n.z - P.z) < Math.hypot(it.x - P.x, it.z - P.z) + 0.3)) { talkTo(n); blip(990, 0.05, 0.04); }
         else if (it) {
           if (it.name === 'mirror') dialog.show(['You look into the tiny mirror.', "DOMINIC: ...lookin' good."], PORTRAITS.dom);
           else if (it.name === 'ashtray') { if (ciggies > 0) startSmoke(false); else dialog.show(['A dented tin tray on the tree pit, full of butts.', "Geri's smoking spot. You'd need a ciggie first."]); }

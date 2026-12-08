@@ -476,6 +476,52 @@ AP2.perre = [(n) => ({ lines: ['Dom! Got a second?', 'I am planning the next pod
   () => ({ lines: ['Dom! Did you see the match?'], choices: [['What a game.', ['WHAT a game.', 'I need to find Geri. We need to talk about it.']], ['I do not follow football.', ['That is okay!', '...I will convert you. Slowly.']]] })];
 PERSONA.perre.acts = [[0.3, 'yap', ['geri'], FOOTBALL], [0.2, 'yap', ['jip', 'bente', 'samira', 'enzo', 'joe', 'yana', 'tom'], CARING], ...PERSONA.perre.acts];
 PERSONA.geri.acts = [...PERSONA.geri.acts, [0.12, 'yap', ['perre'], ['Perre! The match, mate!', 'That goal was a banger.', 'Banging. Absolutely banging.', 'The ref, man.', 'Five-a-side?']]];
+// ------------------------------------------------------------ Joep: just back from Asia, already planning the next trip
+more('joep', 'talk', ['Still jetlagged, Dom. Worth it.', 'Vietnam was insane. The FOOD.', 'Next stop: Japan. Already booked.', 'Did leg day in a Bangkok gym. Respect from the locals.', 'Asia again in spring. Cannot wait.']);
+more('joep', 'mutter', ['...cheaper flights via Doha...', 'Pho for breakfast. Every day. Miss it.', '*scrolls through holiday photos*']);
+const joepTrip = () => ({ lines: ['Okay so. Three weeks.', 'Hanoi, Ha Long Bay, then down to Bangkok.', 'Scooters, street food, a rave on a beach.'],
+  choices: [['A rave on a BEACH?', ['Sunset to sunrise.', 'Then a coconut. Then sleep. Then pho.']],
+    ['How was the food?', ['Dom. The food.', 'Pho for breakfast, banh mi for lunch.', 'Still hit my protein. Barely.']],
+    ["Where's next?", ['Japan. Already booked.'], null, () => joepNext()]] });
+const joepNext = () => ({ lines: ['Tokyo, Kyoto, then Osaka.', 'Gyms in Tokyo are open 24 hours, Dom.', 'Twenty. Four. Hours.'],
+  choices: [['Take me with you.', ['Pack light. Bring a shaker.']], ['You go on holiday to work out?', ['I go on holiday to LIVE.', '...and to work out. Balance.']],
+    ['Eat some sushi for me.', ['Sushi is just rice and protein.', 'Perfect meal prep. Japan gets it.']]] });
+addAsk('joep', ['How was Asia?', ['Dom. Sit down.'], null, () => joepTrip()],
+  ['Any holidays coming up?', ['Japan. In spring.', 'Tokyo, Kyoto, Osaka. Twenty-four hour gyms.']],
+  ['Still jetlagged?', ['Woke up at four. Did push-ups.', 'Jetlag is just extra gym time.']]);
+AP2.joep.push(() => ({ lines: ['Dom! Want to see my holiday photos?'], choices: [['Go on then.', ['*swipes*', 'Temple. Beach. Me at a gym in Bangkok.', 'Me at another gym in Bangkok.'], null, () => joepTrip()], ['Later?', ['There are four hundred. Make time.']]] }),
+  () => ({ lines: ['Dom. Japan or Korea next?'], choices: [['Japan.', ['Already booked it. Good answer.']], ['Korea.', ['Ooh. After Japan. Asia twice in a year.', 'Gains AND culture.']]] }));
+
+// ------------------------------------------------------------ Aurelion: charming, and he will talk about food all day
+const CUISINE = [
+  ['the perfect omelette', 'Three eggs. Butter. Low heat. Patience.', 'Barely set, Dominic. Baveuse. Like a cloud that loves you.'],
+  ['bread', 'A real baguette has four ingredients.', 'Flour, water, salt, yeast. And love. So five.'],
+  ['cheese', 'France has more than a thousand cheeses.', 'I have met maybe four hundred. We are friends.'],
+  ['sauces', 'Five mother sauces, Dominic.', 'Béchamel, velouté, espagnole, tomate, hollandaise. Like old aunties.'],
+  ['soup', "Kiara's soup today? Magnifique.", 'A good soup is a hug you can eat.'],
+  ['coffee', 'Espresso. Standing up. At the bar. Two minutes.', 'Coffee is not a drink. It is a moment.'],
+];
+function cuisineTalk(n) {
+  const [topic, a, b] = CUISINE[(n.foodN = (n.foodN || 0) + 1) % CUISINE.length];
+  return { lines: ['Dominic. Let us talk about ' + topic + '.', a, b],
+    choices: [['Tell me more.', ['Ah, you have taste. I knew it.'], null, () => cuisineTalk(n)], ['What should I cook tonight?', [], null, () => aurelionRecipe()],
+      ["I'm starving now.", ['Bon. My work here is done.', 'Go. Eat. Something with butter.']]] };
+}
+const RECIPES = [['Moules marinières.', 'Mussels, white wine, shallots, a little cream.', 'Twenty minutes. Eat it with your hands. Very chic.'],
+  ['Ratatouille.', 'Slowly. Everything slowly. Like a Sunday.', 'Then bread. Always bread.'],
+  ['Croque monsieur.', 'Ham, gruyère, béchamel. Under the grill.', 'Simple. Elegant. Like you, Dominic.'],
+  ['Steak frites.', 'Hot pan. Do not touch it. Trust the pan.', 'Then butter. Then more butter.']];
+const aurelionRecipe = () => ({ lines: [...pick(RECIPES)], choices: [['Merci, chef.', ['Avec plaisir, mon ami.', 'Bring me some tomorrow.']], ['Sounds hard.', ['Nothing is hard with good butter.']]] });
+more('aurelion', 'talk', ['Dominic, you look wonderful today.', 'Have you eaten? You must eat.', 'Butter. The answer is always butter.', 'Ah, the smell from the kitchen. Kiara is an artist.', 'Mon ami! Come, sit. Well. Stand. The booth is small.']);
+more('aurelion', 'mutter', ['...a little more salt...', 'Mm. Gruyère.', '*hums something French*']);
+addAsk('aurelion', ['Talk to me about food.', ['Ah. My favourite subject.', 'After you, of course.'], null, (n) => cuisineTalk(n)],
+  ['What should I cook tonight?', ['For you? Something with butter.'], null, () => aurelionRecipe()],
+  ['Best restaurant in Amsterdam?', ['Ah. A secret.', 'A tiny bistro. Six tables. No sign.', 'I will take you. Bring an appetite.']],
+  ['How do you stay so charming?', ['Good food, good wine, feet up.', 'And I only talk to charming people. Like you.']]);
+AP2.aurelion.push((n) => ({ lines: ['Dominic! Mon ami.', 'Have you eaten today?'], choices: [['Not yet.', ['Non non non. This is a tragedy.'], null, () => cuisineTalk(n)], ['Just a sandwich.', ['A sandwich.', 'Dominic. We need to talk.'], null, () => cuisineTalk(n)]] }),
+  () => ({ lines: ['Ah, Dominic. You look très élégant today.'], choices: [['Merci!', ['Your accent is terrible. I love it.']], ['You too, Aurelion.', ['I know. But thank you, it is kind.']]] }),
+  () => ({ lines: ['Dominic, a question. Very serious.', 'Butter or olive oil?'], choices: [['Butter.', ['Correct. You are a good man.']], ['Olive oil.', ['Hm. Italian of you.', 'I forgive you. Almost.']], ['Both?', ['...Dominic. Genius. Like my grandmother.']]] }));
+PERSONA.aurelion.acts = [...PERSONA.aurelion.acts, [0.12, 'yap', ['kiara', 'joep', 'enzo', 'samira'], ['The soup today, magnifique.', 'Butter. Always butter.', 'Have you tried the bistro on the corner?', 'A little more salt, I think.', 'Ah, you look wonderful today.']]];
 for (const [id, list] of Object.entries(AP2)) {
   const base = APPROACH[id];
   APPROACH[id] = (n, now) => {
@@ -511,7 +557,7 @@ const GATHER = {
     rein: ['Brought my own. Eggs. Avocado.', 'Frietje wants your crust.'], tom: ['Itadakimasu!', 'My daughter would love this. She hates everything.'],
     rob: ['Good.', 'Mm.'], sjoerd: ['Is it Friday? Feels like a Friday.', 'At 42 you appreciate soup.'], erifili: ['...good soup.', '...'],
     sem: ['Bouldering after this. Sick.', 'Owen, about that tool...'], geri: ['Party Saturday. Who is in?', 'This soup is a banger.'],
-    joep: ['Brought my own. Chicken, rice, broccoli.', 'Protein, people.'], aurelion: ['Bon appétit.', 'Mm. The concept of soup.'],
+    joep: ['Brought my own. Chicken, rice, broccoli.', 'Protein, people.', 'In Vietnam lunch was a dollar. Just saying.'], aurelion: ['Bon appétit.', 'Mm. The concept of soup.', 'Kiara. This is a masterpiece.', 'Pass the bread, mon ami.'],
     quirine: ['Hours before Friday, everyone!', "I'll put lunch in the planning."], denise: ['Did everyone fill in their hours?', 'Lovely, Kiara!'],
     liselot: ['Eat mindfully, beautiful souls.', 'Chew... and breathe.'], enzo: ["Chef's kiss, Kiara!", "Counted right, didn't I?", 'Oweeen! Say something nice!'],
     owen: ['Who made this? ...Kiara? Fine. Good.', 'Enzo. Mouth. Closed.', 'We are soooo back.'], kiara: ['Is it good? Be honest. No, lie.', 'Where are my keys? ...oh, my pocket.'],
