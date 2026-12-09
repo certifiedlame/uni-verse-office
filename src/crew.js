@@ -224,7 +224,14 @@ PERSONA.sjoerd.acts = [...PERSONA.sjoerd.acts, [0.06, 'approach', 'sjoerd']];
 PERSONA.erifili.acts = [...PERSONA.erifili.acts, [0.05, 'approach', 'erifili']];
 PERSONA.geri.acts = [...PERSONA.geri.acts, [0.06, 'approach', 'geri']];
 PERSONA.joe.acts = [...PERSONA.joe.acts, [0.05, 'approach', 'joe']];
-PERSONA.samira.acts = [...PERSONA.samira.acts, [0.05, 'approach', 'samira']];
+PERSONA.samira.acts = [[0.35, 'pester'], ...PERSONA.samira.acts, [0.05, 'approach', 'samira']];
+const SAM_PESTER = ['Bente. Bente. BENTE.', 'Are you busy? You look busy. Anyway—', 'Look at my nails. LOOK at them.', 'Would you rather— no, listen.',
+  'Okay so he texted me back.', 'Shut up, this is important.', 'Can I show you one video? One.', 'What are you doing? Boring. Listen.', 'Boiled uncle.',
+  'Do you have a snack? You have a snack.', 'I need your opinion. Now.', 'Okay last thing. For real.'];
+const BENTE_BUSY = ['Samira, I am working.', 'Mm-hm.', 'Kut. I lost my layer.', 'Five minutes. Give me five minutes.', '...okay, what.', 'Samira. Deadline.', 'Haha. No. Go away.', '*keeps typing*', 'Is this about the plumber?'];
+const JIP_BUSY = ['Samira, I have headphones IN.', 'One sec, one sec—', 'Haha stop, I am rendering!', '♪ not listening ♪', 'Okay WHAT. Quickly.', 'That is SO true. Now go.', '*pulls one headphone off*'];
+PERSONA.samira.talk.push('Bente is ignoring me. Rude.', 'Jip has headphones in. I can see her.');
+PERSONA.bente.acts = [...PERSONA.bente.acts, [0.08, 'yap', ['jip', 'samira'], ['Did you see what Samira sent?', 'Okay, five minute break.', 'Haha, no.', 'Lunch together?', 'Coffee?']]];
 PERSONA.tom.acts = [...(PERSONA.tom.acts || []).filter((a) => a[1] !== 'journal'), [0.05, 'approach', 'tom']];
 PERSONA.rein.acts = [...PERSONA.rein.acts, [0.05, 'approach', 'rein']];
 
@@ -774,12 +781,13 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     return [i, j];
   }
   // clear straight line? (the bits right next to either end may sit in a chair or a desk edge: those are ignored)
+  // ...but only while still inside the blocked patch the end itself stands in (sitting in a chair, leaning on a counter)
+  function solid(ax, az, x, z) { const L = Math.hypot(x - ax, z - az), n = Math.ceil(L / 0.08); for (let k = 0; k <= n; k++) if (!isBlocked(ax + (x - ax) * k / n, az + (z - az) * k / n)) return false; return true; }
   function los(ax, az, bx, bz) {
-    const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 0.08);
+    const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 0.08), aIn = isBlocked(ax, az), bIn = isBlocked(bx, bz);
     for (let k = 1; k < n; k++) {
-      const t = k / n, d0 = t * L, d1 = L - d0;
-      if (d0 < 0.3 || d1 < 0.3) continue;
-      if (isBlocked(ax + (bx - ax) * t, az + (bz - az) * t)) return false;
+      const t = k / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t;
+      if (isBlocked(x, z) && !(t * L < 0.45 && aIn && solid(ax, az, x, z)) && !((1 - t) * L < 0.45 && bIn && solid(bx, bz, x, z))) return false;
     }
     return true;
   }
@@ -853,14 +861,17 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
 
   // --- plan helpers
   const facing = (yaw) => [-Math.sin(yaw), -Math.cos(yaw)];
-  function goTo(n, spot, o = {}) {
+  // walk to a spot: the route is worked out when the walk actually starts (from wherever they are by then),
+  // so several walks queued at once (a tour past a few desks) never start from a stale position
+  function goTo(n, spot, o = {}) { return { go: [], lazy: true, spot, arms: o.arms, speed: o.speed }; }
+  function pathTo(n, spot) {
     const pts = [];
     let sx = n.x, sz = n.z;
     if (n.at && n.at.via) for (const p of [...n.at.via].reverse()) { pts.push(p); [sx, sz] = p; }
     const entry = spot.via ? spot.via[0] : [spot.x, spot.z];
     pts.push(...route(sx, sz, entry[0], entry[1]), entry);
     if (spot.via) pts.push(...spot.via.slice(1), [spot.x, spot.z]);
-    return { go: pts, spot, arms: o.arms, speed: o.speed };
+    return pts;
   }
   const stay = (spot, dur, o = {}) => ({ wait: dur, at: spot, pose: spot?.sit ? 'sit' : 'stand', ...o });
   function say(n, text, dur = 2.8) {
@@ -1000,6 +1011,21 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     const p = present();
     switch (name) {
       case 'call': callWalk(n); return true;
+      case 'pester': {                       // Samira, bothering Bente or Jip while they work
+        const t = p.filter((m) => ['bente', 'jip'].includes(m.id) && free(n, m));
+        if (!t.length) return false;
+        const m = pick(t), lines = { a: SAM_PESTER, b: m.id === 'jip' ? JIP_BUSY : BENTE_BUSY };
+        if (m.id === 'bente' && n.at === n.home) {     // Bente sits right next to her: she just leans over
+          const dur = rnd(10, 18); let turn = 0, next = 0.3;
+          m.busy = true; m.held = dur + 1;
+          n.plan.push(stay(n.home, dur, { arms: 'talk', tick: (dt, tt) => {
+            if (tt < next) return;
+            next = tt + rnd(1.8, 2.8); const who = turn++ % 2 ? m : n; say(who, pick(who === n ? lines.a : lines.b), 2.4);
+          }, end: () => { m.busy = false; m.held = 0; } }));
+          return true;
+        }
+        chatWith(n, m, lines, rnd(12, 20)); return true;
+      }
       case 'wander': { const w = pick(WANDER); n.plan.push(goTo(n, w, { speed: 1.5 }), stay(w, rnd(4, 9))); return true; }
       case 'yap': {
         const [ids, lines] = args, t = p.filter((m) => ids.includes(m.id) && free(n, m));
@@ -1397,6 +1423,8 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
         return;
       }
       if (n.step.fn) { const f = n.step.fn; n.step = null; f(); return; }   // clear first: fn may interrupt() this person (a chat), which would re-queue it
+      if (n.step.wait !== undefined && n.step.at && Math.hypot(n.step.at.x - n.x, n.step.at.z - n.z) > 0.3) { n.plan.unshift(n.step); n.step = goTo(n, n.step.at); }   // not there yet: walk, never slide
+      if (n.step.lazy) { n.step.go = pathTo(n, n.step.spot); n.step.lazy = false; n.step.i = 0; }
       if (n.step.go) n.step.i = n.step.i ?? 0;
       if (n.step.start && !n.step._s) { n.step._s = true; n.step.start(); }
     }
