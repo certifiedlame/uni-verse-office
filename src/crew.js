@@ -529,6 +529,77 @@ AP2.aurelion.push((n) => ({ lines: ['Dominic! Mon ami.', 'Have you eaten today?'
   () => ({ lines: ['Ah, Dominic. You look très élégant today.'], choices: [['Merci!', ['Your accent is terrible. I love it.']], ['You too, Aurelion.', ['I know. But thank you, it is kind.']]] }),
   () => ({ lines: ['Dominic, a question. Very serious.', 'Butter or olive oil?'], choices: [['Butter.', ['Correct. You are a good man.']], ['Olive oil.', ['Hm. Italian of you.', 'I forgive you. Almost.']], ['Both?', ['...Dominic. Genius. Like my grandmother.']]] }));
 PERSONA.aurelion.acts = [...PERSONA.aurelion.acts, [0.12, 'yap', ['kiara', 'joep', 'enzo', 'samira'], ['The soup today, magnifique.', 'Butter. Always butter.', 'Have you tried the bistro on the corner?', 'A little more salt, I think.', 'Ah, you look wonderful today.']]];
+// ---- Jip: brand strategist. Taste tests, vibe checks, and questions about men and women ----
+const DRINKS = [
+  ['a can of sparkling yuzu water', 'It has no name yet. That is where you come in.'],
+  ['a matcha oat cold brew', 'It is for "busy creatives". So, you.'],
+  ['a pink hibiscus kombucha', 'Okay be honest. Like, brutally.'],
+  ['a "functional" mushroom soda', 'It has lion\'s mane in it. Do not ask me what that is.'],
+  ['a cucumber mint energy drink', 'It is energy, but make it spa.'],
+];
+const BRAND_Q = [
+  ['Okay. Three words. Go.', [['Fresh, fizzy, fine.', ['Fine is a scary word in branding.', 'Writing it down anyway.']], ['Tastes like Berlin.', ['Oh that is SO good. Stealing that.']], ['Expensive cucumber water.', ['Haha. Premium. I hear premium.']]]],
+  ['Who drinks this? Paint me a picture.', [['A yoga girlie.', ['Yes. Tote bag. Linen pants. Correct.']], ['A tired dad.', ['Hmm. Not the target. But noted.']], ['Owen, after a render.', ['Haha. Niche market. Loyal though.']]]],
+  ['Would you pay four euros for it?', [['Yes.', ['A KING.']], ['Three, max.', ['Okay. Price sensitive. Valid.']], ['Only if it was free.', ['That is not how money works, Dom.']]]],
+  ['Can or bottle?', [['Can. Always can.', ['Same. Cans are having a moment.']], ['Glass bottle.', ['Fancy. Heavy. I respect it.']], ['Do I look like I care?', ['You do now. You are in the focus group.']]]],
+  ['If it was a person, who would it be?', [['Samira.', ['Loud, sweet, slightly too much. Yes.']], ['Aurelion.', ['Charming. French. Overpriced. Perfect.']], ['Enzo.', ['Reliable. Organised. A bit beige. Hmm.']]]],
+  ['Does the logo feel "her" or "him"?', [['Her.', ['Interesting. Is it the pink?']], ['Him.', ['Really? It is literally lilac.']], ['Neither. It is a can.', ['Gender neutral can. Love that for it.']]]],
+  ['Would you post it on your story?', [['Yes.', ['Okay so it has story energy. Big.']], ['No.', ['Ouch. Okay. Fine. Ouch.']], ['Only ironically.', ['Ironic posting still counts. Gen Z will understand.']]]],
+];
+function brandQs(n, left) {
+  if (!left.length) return { lines: ['Okay that is everything!', 'Thank you Dom. You are a very good consumer.'], choices: [['Can I keep the drink?', ['Obviously. It is a sample. Sip sip.']], ['Who is the client?', ['NDA, babe. I would tell you but then Enzo would kill me.']]] };
+  const [q, opts] = left[0];
+  return { lines: [q], choices: opts.map(([label, reply]) => [label, reply, null, () => brandQs(n, left.slice(1))]) };
+}
+function tasteTest(n) {
+  const [drink, note] = DRINKS[(n.drinkN = (n.drinkN || 0) + 1) % DRINKS.length];
+  const qs = [...BRAND_Q].sort(() => Math.random() - 0.5).slice(0, 3);
+  return { lines: ['Dom. Come here. Taste test.', '*hands you ' + drink + '*', note],
+    choices: [['*sip* ...Ooh. Nice.', ['YES. Okay. Quick questions.'], null, () => brandQs(n, qs)],
+      ['*sip* ...Hmm.', ['Hmm good or hmm bad? No, wait. Let me ask properly.'], null, () => brandQs(n, qs)],
+      ['That tastes like a candle.', ['Haha, okay, okay. Valid. But stay with me.'], null, () => brandQs(n, qs)]] };
+}
+const VIBES = [
+  ['Oat milk. Cool or try-hard?', ['Cool.', 'Try-hard.'], ['Correct.', 'Bold. Wrong, but bold.']],
+  ['Is beige a personality?', ['Yes. Enzo.', 'No, it is a colour.'], ['Haha, stop. But yes.', 'That is such a beige answer.']],
+  ['Lowercase logos. Yes or no?', ['yes', 'NO.'], ['you get it.', 'Wow. Okay, boomer.']],
+  ['Tote bags as a personality trait?', ['Love it.', 'Exhausting.'], ['I own eleven.', 'I own eleven. Rude.']],
+  ['Brat summer, is it over?', ['It never ends.', 'Long over.'], ['Thank you. Thank you.', 'Okay but what is the NEXT one then?']],
+  ['Serif fonts: classy or dusty?', ['Classy.', 'Dusty.'], ['Old money. Love.', 'Bente is going to fight you.']],
+  ['A brand mascot. Cute or cringe?', ['Cute.', 'Cringe.'], ['Little guy energy. Yes.', 'Cringe is the new cute though. Think about it.']],
+  ['Is "authentic" still a word or is it dead?', ['Still a word.', 'Dead.'], ['Hmm. Authentically optimistic.', 'Agreed. We say "real" now.']],
+];
+function vibeCheck(n) {
+  const [q, [a, b], [ra, rb]] = VIBES[(n.vibeN = (n.vibeN || 0) + 1) % VIBES.length];
+  return { lines: ['Vibe check.', q],
+    choices: [[a, [ra], null, () => vibeMore(n)], [b, [rb], null, () => vibeMore(n)]] };
+}
+const vibeMore = (n) => ({ lines: ['Okay okay. Another one?'], choices: [['Hit me.', [], null, () => vibeCheck(n)], ['I am vibed out.', ['Fair. You passed, by the way.']]] });
+const GENDER = [
+  ['Would you, as a man, call your bestie your bestie? To other friends?', [['Yes. Proudly.', ['Okay. Secure king.']], ['I would say "my mate".', ['"My mate." So British. So emotionally unavailable.']], ['I do not have a bestie.', ['Dom. That is sad. Who do you call when you cry?']]]],
+  ['When is the last time you cried?', [['Last week.', ['Okay, healthy! What about?']], ['I do not remember.', ['Hmm. That is a very man answer.']], ['At a Pixar movie.', ['Up? It was Up, right? Everyone cries at Up.']]]],
+  ['Do you ever compliment your guy friends? Like on their outfit?', [['All the time.', ['Love that. More of that.']], ['"Nice shoes, bro." Counts?', ['Haha. It counts. Barely.']], ['Why would I?', ['Because they also want to feel pretty, Dom!']]]],
+  ['Would you go to the bathroom together with a friend? At a bar?', [['Yes.', ['Wait, really? Men do that?']], ['Never.', ['Why not! That is where all the gossip happens.']], ['Only to escape a bad date.', ['Okay that is actually smart.']]]],
+  ['Would you share a dessert on a date, or get your own?', [['Share.', ['Romantic.']], ['My own. Always.', ['Haha. Protective of the tiramisu.']], ['Depends who pays.', ['Interesting. Very interesting. Writing that down.']]]],
+  ['Do you have a skincare routine?', [['Water.', ['Water is not a routine, Dom.']], ['Actually, yes. Three steps.', ['Okay glowing king. Tell me everything later.']], ['I borrow from my girlfriend.', ['Classic. They all do that.']]]],
+  ['Can men wear pink?', [['Obviously.', ['Correct answer.']], ['On Wednesdays.', ['Haha. Mean Girls rules. Love.']], ['I would look like a strawberry.', ['A cute strawberry though.']]]],
+  ['Do you text your friends just to ask how they are doing?', [['Yes, often.', ['Okay you are rare. Stay rare.']], ['Only when I need something.', ['Hahaha. So honest. So bad.']], ['We just send memes.', ['A meme is a hug for men. I get it now.']]]],
+  ['Would you ask for directions, or just walk around lost?', [['Ask.', ['Look at you, defying stereotypes.']], ['Google Maps. I am not an animal.', ['Fair. Very fair.']], ['Lost. With confidence.', ['Hahaha. There it is.']]]],
+  ['Who cries more at weddings, men or women?', [['Women.', ['Hmm. Have you SEEN grooms lately?']], ['Men, secretly.', ['YES. The dads. Always the dads.']], ['Me. I cry the most.', ['Okay, I love you for that.']]]],
+];
+function genderQ(n) {
+  const [q, opts] = GENDER[(n.genN = (n.genN || 0) + 1) % GENDER.length];
+  return { lines: ['Okay, question. For research.', q],
+    choices: opts.map(([label, reply]) => [label, reply, null, () => ({ lines: ['Interesting. Next one?'], choices: [['Go on then.', [], null, () => genderQ(n)], ['That is enough research.', ['Fine. But the boys at the office are very interesting data.']]] })]) };
+}
+addAsk('jip', ['Got anything for me to taste?', ['Oh my god, I ALWAYS do.'], null, (n) => tasteTest(n)],
+  ['Vibe check me.', ['Okay. Sit up straight.'], null, (n) => vibeCheck(n)],
+  ['What are you researching?', ['Men. Kind of. Gender stuff. For a brand.', 'Can I ask you something?'], null, (n) => genderQ(n)],
+  ['What does a brand strategist actually do?', ['I ask people how things make them feel.', 'Then I make a slide about it.', 'Then the slide makes everyone cry. In a good way.']]);
+AP2.jip.push((n) => tasteTest(n), (n) => vibeCheck(n), (n) => genderQ(n));
+more('jip', 'talk', ['Vibe check: you. ...Passed.', 'Is this font giving "trust" or "tax return"?', 'Okay but how does it make you FEEL?', 'I have a can of something weird for you.']);
+PERSONA.jip.acts = [...PERSONA.jip.acts, [0.12, 'yap', ['samira', 'bente', 'owen', 'joe', 'perre', 'geri'], ['Quick vibe check.', 'Would you call your bestie your bestie?', 'Taste this. No, just taste it.', 'When did you last cry?', 'Pink or lilac? Gut feeling.', 'How does this logo make you feel?']]];
+
 for (const [id, list] of Object.entries(AP2)) {
   const base = APPROACH[id];
   APPROACH[id] = (n, now) => {
