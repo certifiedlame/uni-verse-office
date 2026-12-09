@@ -339,7 +339,7 @@ const AP2 = {
   yana: [() => ({ lines: ["Dom. What's the tea?"], choices: [['No tea today.', ['You never tell me any fun stories.']], ['*spill the tea*', ['NO. Way.', 'Obsessed. Tell me everything.']]] })],
   luka: [() => ({ lines: ['Gym later?'], choices: [['Every other day.', ["That's my guy."]], ['Skipping.', ['Mid.', 'You look tired anyway.']]] })],
   sjoerd: [() => ({ lines: ["Dom! I'm leaving.", '...well. In a bit.'], choices: [['See you tomorrow.', ['Yes. Well. One more thing first.']], ['Sure you are.', ["I'm 42, I know when I'm leaving.", '...in an hour.']]] })],
-  kiara: [() => ({ lines: ['Dom! Lunch is served!', 'Come come come, before Joep eats everything.'], choices: [['Coming!', ['Yay! Wait, where did I put the ladle?']], ['In a sec.', ['It gets cold, Dom! COLD!']]] })],
+  kiara: [() => ({ lines: ['Dom! Lunch readii!', 'Come come come, before Joep eats everything.'], choices: [['Coming!', ['Yay! Wait, where did I put the ladle?']], ['In a sec.', ['It gets cold, Dom! COLD!']]] })],
 };
 // ------------------------------------------------------------ Joe and Kris: more to say
 more('joe', 'talk', ['Mate. Mate. MATE.', 'Who moved my chair? WHO moved my chair?', 'The printer is fucked again, mate.', 'Every update makes it worse. Every single one.', 'Right. Tea. I need tea.']);
@@ -545,7 +545,13 @@ for (const [id, w] of [['daan', 0.05], ['perre', 0.06], ['bente', 0.05], ['jip',
 const DINE = { x: 3.4, z: -16.7 };
 const LUNCH_SEATS = [[-0.9, -0.95, PI], [0, -0.95, PI], [0.9, -0.95, PI], [-0.9, 0.95, 0], [0, 0.95, 0], [0.9, 0.95, 0], [-1.95, 0, -PI / 2], [1.95, 0, PI / 2]]
   .map(([dx, dz, yaw]) => { const x = DINE.x + dx, z = DINE.z + dz; return { x, z, yaw, sit: true, sitH: 0.06, via: [dz ? [x, z + Math.sign(dz) * 0.65] : [x + Math.sign(dx) * 0.6, z]] }; });
-const lunchNow = (d) => weekday(d) && hours(d) >= 12.83 && hours(d) < 13.4;
+const PLATES_AT = 12 + 48 / 60, CALL_AT = 12 + 49.5 / 60, LUNCH_AT = 12 + 50 / 60, LUNCH_END = 13.4;
+const lunchNow = (d) => weekday(d) && hours(d) >= LUNCH_AT && hours(d) < LUNCH_END;
+const ISLAND_K = { x: 4.85, z: -12.3, yaw: PI / 2 };                          // Kiara behind the island, calling everyone
+const GRAB = [-11.2, -11.75, -12.85, -13.35].map((z) => ({ x: 4.85, z, yaw: PI / 2 }));   // where people pick up a plate
+const JOIN_ASK = ['Enzo! Can I still join lunch?', 'Is there room for one more at lunch?', 'Am I too late for lunch?', 'Enzo. Put me down for lunch?'];
+const JOE_ASK = ['Enzo, mate. Lunch. Am I in?', 'Mate, can I still get in on lunch?', 'Did I miss the lunch list? FUCKING HELL.'];
+const JOIN_YES = ['Okay okay okay. You are in!', 'Counting you. One more!', 'Too late! ...kidding. You are in.', 'Hmm. I will ask Kiara. ...yes. In.'];
 const drinksNow = (d) => wd(d) === 5 && hours(d) >= 17 && hours(d) < 19;
 export const gatherNow = (d) => (lunchNow(d) ? 'lunch' : drinksNow(d) ? 'drinks' : null);
 const GATHER = {
@@ -877,8 +883,16 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     else if ((role !== 'chef' || n.served === dayKey(now)) && (gk !== 'lunch' || byId.kiara.here) && joinGather(n, now, gk)) return;
     if (role === 'chef') {
       const h = hours(now), today = dayKey(now);
-      if (h >= 12.83 && n.served !== today) { n.served = today; n.plan.push(stay(n.at || CLEAN[0], 3, { arms: 'dap', start: () => say(n, 'LUNCH IS SERVED!', 4) })); if (lastP && Math.hypot(lastP.x - DINE.x, lastP.z - DINE.z) > 5) { approachCool = 0; n.apCool = 0; act(n, 'approach', ['kiara']); } return; }
-      if (h < 12.83) { const spot = pick(CLEAN.filter((c) => c !== n.at)); n.plan.push(goTo(n, spot), stay(spot, rnd(7, 14), { arms: 'wipe', start: () => say(n, pick(['Chop chop!', 'Smells good, right?', 'Almost ready!', 'Who ate the croutons?'])) })); return; }
+      if (h >= PLATES_AT && h < LUNCH_AT) {     // plates are out on the island: Kiara stands behind them, and from 12:49:30 calls every 10 seconds
+        if (n.at !== ISLAND_K) n.plan.push(goTo(n, ISLAND_K));
+        n.plan.push(stay(ISLAND_K, 3, { arms: 'none', tick: () => {
+          const t = hours(lastNow) + lastNow.getSeconds() / 3600, b = Math.floor(t * 360);
+          if (t >= CALL_AT && n.readiB !== b) { n.readiB = b; say(n, 'Lunch readii!', 3); }
+        } }));
+        return;
+      }
+      if (h >= LUNCH_AT && n.served !== today) { n.served = today; n.plan.push(stay(n.at || CLEAN[0], 3, { arms: 'dap', start: () => say(n, 'Lunch readii! Come come come!', 4) })); if (lastP && Math.hypot(lastP.x - DINE.x, lastP.z - DINE.z) > 5) { approachCool = 0; n.apCool = 0; act(n, 'approach', ['kiara']); } return; }
+      if (h < LUNCH_AT) { const spot = pick(CLEAN.filter((c) => c !== n.at)); n.plan.push(goTo(n, spot), stay(spot, rnd(7, 14), { arms: 'wipe', start: () => say(n, pick(['Chop chop!', 'Smells good, right?', 'Almost ready!', 'Who ate the croutons?'])) })); return; }
       if (Math.random() < 0.22 && act(n, 'water', [])) return;
       const spot = pick(CLEAN.filter((c) => c !== n.at));
       if (Math.random() < 0.18) { n.plan.push(goTo(n, COFFEE), stay(COFFEE, rnd(5, 9), { arms: 'none', start: () => say(n, pick(['Coffee, anyone?', 'Break time.', 'Mmm.'])) })); return; }
@@ -896,6 +910,7 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       const spot = n.yogaSpot && n.at === n.yogaSpot ? n.yogaSpot : yogaSpot(n);
       if (spot) { n.plan.push(goTo(n, spot), stay(spot, rnd(6, 10), { arms: Math.random() < 0.6 ? 'yoga' : 'none', until: () => !yogaNow(lastNow) })); return; }
     } else n.yogaSpot = null;
+    if (askLunch(n, now)) return;
     if (!atHome) { n.plan.push(goTo(n, n.home), stay(n.home, rnd(20, 60), { arms: 'type', work: role !== 'yana' })); return; }
     const r = Math.random();
     {                                            // mostly at the desk, doing their thing from the character sheet now and then
@@ -1138,6 +1153,36 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     }
     return false;
   }
+  // ~12:00: a few people (Joe nearly every day) walk over to Enzo to ask if they can still join lunch
+  const lunchAsks = { day: '', count: 0, cool: 0 };
+  function askLunch(n, now) {
+    const h = hours(now), e = byId.enzo, today = dayKey(now);
+    if (h < 11.95 || h >= 12.3 || !weekday(now) || n === e || ['chef', 'yoga'].includes(n.def.role)) return false;
+    if (lunchAsks.day !== today) { lunchAsks.day = today; lunchAsks.count = 0; lunchAsks.cool = 0; }
+    if (n.askedLunch === today || lunchAsks.count >= 4 || lunchAsks.cool > 0 || !free(n, e)) return false;
+    if (Math.random() > (n.id === 'joe' ? 0.6 : 0.04)) return false;
+    n.askedLunch = today; lunchAsks.count++; lunchAsks.cool = 25;
+    chatWith(n, e, { a: n.id === 'joe' ? JOE_ASK : JOIN_ASK, b: JOIN_YES }, rnd(6, 8));
+    e.held = 30;                              // Enzo stays at his desk until they get there
+    return true;
+  }
+  // the lunch plates on the island: out at 12:48, one gone for everyone who picks one up
+  const plates = new THREE.Group(), plateMat = new THREE.MeshLambertMaterial({ color: 0xf4f1ea }), foodMats = [0xe0a040, 0x8fb04a, 0xc8603a].map((c) => new THREE.MeshLambertMaterial({ color: c }));
+  for (let i = 0; i < 18; i++) {
+    const p = new THREE.Group();
+    const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.025, 10), plateMat); p.add(dish);
+    const food = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.035, 7), foodMats[i % 3]); food.position.y = 0.025; p.add(food);
+    p.position.set(i % 2 ? 4.38 : 4.12, 0.985, -11.15 - Math.floor(i / 2) * 0.26);
+    plates.add(p);
+  }
+  plates.visible = false; scene.add(plates);
+  const plateDay = { day: '', taken: 0 };
+  function takePlate(now) { if (plateDay.day !== dayKey(now)) { plateDay.day = dayKey(now); plateDay.taken = 0; } plateDay.taken++; }
+  function updatePlates(now) {
+    const h = hours(now), on = weekday(now) && h >= PLATES_AT && h < LUNCH_END && byId.kiara.here;
+    plates.visible = on;
+    if (on) { const left = plateDay.day === dayKey(now) ? Math.max(0, 18 - plateDay.taken) : 18; plates.children.forEach((p, i) => { p.visible = i < left; }); }
+  }
   // lunch / drinks: the chairs round the dining table first, then standing round it
   const gatherSpots = [];
   function gatherSpot(n) {
@@ -1159,6 +1204,9 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
     if (n.gatherSkip) return false;
     const spot = gatherSpot(n); if (!spot) return false;
     const arriving = n.at !== spot;
+    if (arriving && kind === 'lunch' && n.def.role !== 'chef') { const g = pick(GRAB); n.plan.push(goTo(n, g), stay(g, 1.2, { arms: 'none', start: () => takePlate(lastNow) })); }
+    else if (!arriving && kind === 'lunch' && n.plateKey !== n.gatherKey) takePlate(now);   // placed straight at the table by a time jump
+    if (kind === 'lunch') n.plateKey = n.gatherKey;
     if (arriving) n.plan.push(goTo(n, spot));
     n.plan.push(stay(spot, rnd(20, 40), { arms: kind === 'lunch' && Math.random() < 0.7 ? 'eat' : 'talk', until: () => gatherNow(lastNow) !== kind,
       ...(arriving ? { start: () => say(n, pick(kind === 'lunch' ? ['Lunch!', 'Ooh, soup.', 'Smells amazing, Kiara!', 'Finally.'] : ['Cheers!', 'Proost!', 'Friday!', 'Drinks!'])) } : {}),
@@ -1310,6 +1358,28 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
       n.plan.push(stay(h, rnd(3, 40), { arms: n.def.role === 'chef' ? 'wipe' : n.def.role === 'yoga' ? 'yoga' : 'type', work: !!h.sit && n.def.role !== 'yana' }));
     } else { n.x = DOOR.x; n.z = DOOR.z; n.yaw = 0; }
   }
+  // a time jump (the TIME slider, [ ], day buttons): nobody walks, everyone is simply where they'd be
+  function vanish(n) {
+    if (n === owen && smash.phase !== 'idle') { if (smash.phase === 'playing') hooks.onSmashEnd?.(); smash.phase = 'idle'; owen.busy = false; }
+    n.here = false; n.leaving = false; n.away = false; n.av.root.visible = false; n.work.active = false; n.bubble.style.display = 'none';
+    n.plan = []; n.step = null; n.at = null; n.busy = false; n.held = 0; n.gatherSpot = null;
+  }
+  function place(n, now) {
+    if (n === owen && smash.phase !== 'idle') vanish(n);
+    arrive(n, true); n.busy = false; n.held = 0; n.gatherSpot = null; n.talking = false;
+    const role = n.def.role, gk = gatherNow(now);
+    if (role === 'chef') { n.plan = []; if (hours(now) >= LUNCH_AT) n.served = dayKey(now); }   // Kiara decides right away (plates, calling, cleaning)   // no "lunch is ready" if we jumped past it
+    if (gk && (gk !== 'lunch' || byId.kiara.here || role === 'chef')) {
+      const key = gk + dayKey(now);
+      if (n.gatherKey !== key) { n.gatherKey = key; n.gatherSkip = role !== 'chef' && Math.random() < (gk === 'lunch' ? 0.08 : 0.3); }
+      const spot = !n.gatherSkip && gatherSpot(n);
+      if (spot) { n.plan = []; n.x = spot.x; n.z = spot.z; n.yaw = n.yawT = spot.yaw; n.at = spot; joinGather(n, now, gk); return; }
+    }
+    if (!role && Math.random() < 0.2) {        // shuffle a little: some people are up and about
+      const w = pick(WANDER.filter((q) => !npcs.some((m) => m !== n && m.here && m.at === q)));
+      if (w) { n.plan = [stay(w, rnd(4, 12))]; n.x = w.x; n.z = w.z; n.yaw = n.yawT = w.yaw; n.at = w; }
+    }
+  }
   function leave(n) {
     n.leaving = true;
     if (n === owen && smash.phase !== 'idle') { if (smash.phase === 'playing') hooks.onSmashEnd?.(); smash.phase = 'idle'; owen.busy = false; }
@@ -1355,22 +1425,43 @@ export function createCrew({ scene, world, WORKERS, hooks = {} }) {
   }
 
   // ------------------------------------------------------------ public api
-  let first = true, dapCool = 0, lastP = null, lastNow = new Date();
+  let first = true, dapCool = 0, lastP = null, lastNow = new Date(); let lastPhase = null;
   const tmp = new THREE.Vector3();
   const api = {
     npcs, byId, smash, dog,
     // debug: make someone do one of their sheet activities right now (window.__uv.crew.act('owen', 'guitar'))
     act(id, name) { const n = byId[id], a = (PERSONA[id]?.acts || []).find((q) => q[1] === name); n.plan = []; n.step = null; if (name === 'approach') { approachCool = 0; n.apCool = 0; } return act(n, name, a ? a.slice(2) : []); },
     update(dt, now, P, playing, inside = true) {
+      const jump = first ? 1e9 : Math.abs(now - lastNow) / 60e3;   // minutes the clock just skipped (0 while it simply runs)
       lastP = P; lastNow = now;
-      // who should be in right now?
-      for (const n of npcs) {
+      if (jump > 0.5) {                        // the time was changed: put everyone where they'd be, instantly
+        const shuffle = jump >= 2;                 // a real jump (slider / [ ] / day): everyone gets re-placed
+        if (shuffle) for (const n of npcs) n.gatherSpot = null;
+        if (hours(now) < LUNCH_AT) { plateDay.taken = 0; byId.kiara.served = null; for (const n of npcs) n.plateKey = null; }   // back before lunch: all the plates are out again
+        for (const n of [...npcs].sort((a, b) => (b.def.role === 'chef') - (a.def.role === 'chef'))) {   // Kiara first: lunch needs her there
+          const want = n.sched(now);
+          if (want && (!n.here || n.leaving || shuffle)) place(n, now);
+          else if (!want && n.here) vanish(n);
+        }
+      } else for (const n of npcs) {          // who should be in right now?
         const want = n.sched(now);
-        if (want && !n.here) arrive(n, first);
+        if (want && !n.here) arrive(n, false);
         else if (want && n.leaving) { n.leaving = false; n.plan = []; n.step = null; }
         else if (!want && n.here && !n.leaving) leave(n);
       }
       first = false;
+      lunchAsks.cool -= dt;
+      updatePlates(now);
+      // plates out / lunch / drinks just started: people wrap up what they're doing within a few seconds and go
+      const hNow = hours(now), phase = (gatherNow(now) || '') + (weekday(now) && hNow >= PLATES_AT && hNow < LUNCH_AT ? 'plates' : '');
+      if (phase !== lastPhase) {
+        if (lastPhase !== null && phase) for (const n of npcs) {
+          if (!n.here || n.leaving || n.away || n.busy || n.talking || n.held > 0 || (phase === 'plates' && n.def.role !== 'chef')) continue;
+          const st = n.step || n.plan[0], t0 = n.step ? n.t : 0;
+          if (st && st.wait !== undefined && !st.hold) { st.wait = Math.min(st.wait, t0 + (n.def.role === 'chef' ? 0 : rnd(0.5, 8))); n.plan = n.step ? [] : [st]; }
+        }
+        lastPhase = phase;
+      }
       approachCool -= dt;
       for (const n of npcs) {
         if (n.apCool > 0) n.apCool -= dt;
